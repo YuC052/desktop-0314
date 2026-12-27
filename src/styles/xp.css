@@ -1,0 +1,71 @@
+.icon{vertical-align:middle;display:inline-block;flex:none;overflow:visible}
+.shortcuts{position:absolute;left:4px;top:12px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.shortcuts button{display:flex;flex-direction:column;align-items:center;width:78px;height:71px;color:#fff;position:relative;gap:3px}
+.shortcuts .icon{filter:drop-shadow(1px 2px 1px #031e5d76)}
+.shortcuts span{padding:1px 2px;font:12px/14px Tahoma,SimSun,sans-serif;text-shadow:1px 1px 1px #000,0 0 3px #03174f}
+.shortcut-arrow{position:absolute;top:24px;left:19px;background:white;color:#091249;border:1px solid #253b68;font:bold 11px/10px Tahoma;width:12px;height:12px}
+.shortcuts .selected span{outline:1px dotted #fff;background:#144da8}
+.selected .icon{filter:brightness(.67) sepia(.3) hue-rotate(130deg)}
+.tall .shortcuts{top:42px;left:8px;flex-direction:row;gap:1px}
+.raised,.classic{background:#ece9d8;border:1px solid;border-color:white #41413e #41413e white;box-shadow:inset 1px 1px #f7f6ed,inset -1px -1px #ada899}
+.inset{border:1px solid;border-color:#88887f white white #88887f;box-shadow:inset 1px 1px #434340,inset -1px -1px #dddacc}
+.classic:active{border-color:#494942 white white #494942;box-shadow:inset 1px 1px #aaa}
+.xp-btn{background:linear-gradient(#fff 0%,#fcfbf7 40%,#efeee6 86%,#dad6c5);border:1px solid #003c74;box-shadow:inset 0 0 0 1px #fff;border-radius:3px;min-width:75px;height:23px}
+.xp-btn.primary{box-shadow:inset 0 0 0 2px #b5d8ff,inset 0 -3px #6982ee;outline:1px dotted #474747;outline-offset:-5px}
+.xp-btn:hover{box-shadow:inset 0 0 1px 2px #f4bf60}
+.xp-btn:active{background:#dad6c5}
+.window{background:#0055e5;box-shadow:inset 1px 0 #3485fc,inset -1px -1px #001fa9,1px 2px 3px #00134350;position:absolute;display:flex;flex-direction:column;border:1px solid #003bcd;border-radius:8px 8px 1px 1px;overflow:hidden}
+.window.inactive{background:#699be9;border-color:#4f7fda;box-shadow:inset 1px 0 #8bb4fd,inset -1px -1px #3764bc,1px 2px 3px #00134344}
+.caption{flex:none;display:flex;align-items:center;gap:4px;height:28px;padding:0 4px 0 5px;position:relative;touch-action:none;color:white;background:linear-gradient(#479bf9 0%,#1685fe 5%,#0464f3 12%,#0053dc 23%,#0054e4 47%,#025ffe 76%,#0058ee 87%,#0045d9 100%);box-shadow:inset 0 1px #72bbff,inset 2px 0 3px #4883e4,inset -2px 0 2px #002abd;border-radius:7px 7px 0 0}
+.inactive .caption{background:linear-gradient(#a2cafa,#77a7f0 14%,#658be5 50%,#7ba7f5 84%,#5e8ee0);box-shadow:inset 0 1px #bfdbff;color:#e6eeff}
+.caption>b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:bold 13px/18px Tahoma,SimSun,sans-serif;text-shadow:1px 1px #0037a5;letter-spacing:.1px}
+.caption-controls{display:flex;gap:2px;align-items:center;flex:none}
+.caption-controls button{width:21px;height:21px;position:relative;border:1px solid #fff;box-shadow:inset 1px 1px 2px #fff9,inset -1px -1px 2px #0c2786,0 0 0 1px #0547af;border-radius:3px;background:linear-gradient(135deg,#98c3fe,#4386ee 37%,#1362f4 64%,#0348d2)}
+.caption-controls button.close{background:linear-gradient(135deg,#f7ad90,#ea794d 30%,#e84921 58%,#c42405 87%,#eb551b);box-shadow:inset 1px 1px 2px #fffb,inset -1px -1px 2px #9c1905,0 0 0 1px #1426707a}
+.caption-controls button:hover{filter:brightness(1.18)}
+.caption-controls button:active{filter:brightness(.86)}
+.inactive .caption-controls{opacity:.66}
+.caption-controls button:before,.caption-controls button:after{content:'';position:absolute}
+.caption-controls button.close:before,.caption-controls button.close:after{top:2px;left:8px;width:3px;height:15px;background:#fff;transform:rotate(45deg)}
+.caption-controls button.close:after{transform:rotate(-45deg)}
+.min:before{width:8px;height:3px;left:4px;bottom:4px;background:white}
+.maximize:before,.restore:before,.restore:after{width:10px;height:8px;left:3px;top:3px;border:1px solid white;border-top-width:3px}
+.restore:before,.restore:after{width:7px;height:6px;top:3px;left:7px}
+.restore:after{left:3px;top:7px;background:#367eee}
+.window-body{margin:0 2px 2px;background:#ece9d8;min-height:0;flex:1;display:flex;flex-direction:column;position:relative}
+.window.max{border-radius:0}
+.window.max>.window-body{margin:0}
+.dialog .caption{padding-left:8px}
+.dialog .window-body{align-items:center;padding:0 13px 13px}
+.error-desc{display:flex;align-items:center;gap:14px;width:100%;align-self:stretch;white-space:pre-wrap;flex:1;line-height:19px}
+.error-desc .icon{margin-left:3px;filter:drop-shadow(1px 2px 1px #0006)}
+.taskbar{display:flex;position:absolute;bottom:0;left:0;right:0;height:31px;align-items:center;z-index:100000;color:white;box-shadow:inset 0 1px #467CE0;background:linear-gradient(#2167cd,#5799ed 6%,#3985ea 12%,#2366e2 19%,#215ad9 42%,#225ddc 70%,#1a51c6 90%,#123f9d)}
+.start-btn{display:flex;align-items:center;justify-content:center;color:white;width:95px;height:31px;gap:4px;border-radius:0 12px 12px 0;flex:none;padding-right:6px;font:bold italic 16px SimSun,sans-serif;letter-spacing:1px;text-shadow:1px 2px 1px #145018;background:radial-gradient(ellipse at top left,#c5e9815c,transparent 43%),linear-gradient(#65ac55,#87c870 7%,#54ab45 15%,#35952a 31%,#3da23b 67%,#388a2c 86%,#1e6b22 98%);box-shadow:inset -3px 0 5px #25551e,2px 0 3px #133483}
+.start-btn .icon{filter:drop-shadow(1px 1px 1px #0009)}
+.start-btn:hover{filter:brightness(1.12)}
+.quick{display:flex;align-items:center;justify-content:center;gap:5px;width:88px;margin-left:4px;position:relative;flex:none}
+.quick button{width:20px}
+.quick button:hover,.tray button:hover{box-shadow:inset 1px 1px #ffffff8f,1px 1px #143e83}
+.quick:before,.quick:after{position:absolute;top:1px;height:18px;content:'';width:2px;background:repeating-linear-gradient(0deg,#234ebb 0 1px,#69a6fe 1px 2px)}
+.quick:before{left:1px}.quick:after{right:1px}
+.tasks{flex:1;display:flex;min-width:0;padding:0 6px;gap:3px}
+.tasks button{display:flex;align-items:center;min-width:0;width:158px;height:24px;border-radius:3px;gap:4px;padding:1px 7px 0;box-shadow:inset 1px 1px 1px #89b9ff,inset -1px -1px 1px #143ca3,1px 1px #1042ae;background:linear-gradient(#5295fc,#3e80ef 51%,#3980f2)}
+.tasks button:hover{filter:brightness(1.1)}
+.tasks .pressed{background:linear-gradient(#1446ac,#144fb8);box-shadow:inset 2px 2px 3px #0d2c80,1px 1px 1px #669ef7}
+.tasks span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang{font:11px Tahoma;background:#1650b4;padding:2px;margin-right:8px}
+.tray{flex:none;display:flex;align-items:center;gap:4px;text-shadow:1px 1px #0a7ac8;height:31px;padding:1px 10px 0 6px;border-left:1px solid #0f4d9a;box-shadow:inset 1px 0 #27c9fb;min-width:126px;background:linear-gradient(#0e85dd,#18c4ff 7%,#0eacf4 13%,#0b93ea 28%,#0c9df2 72%,#0b8fe5 90%,#0d6ac9)}
+.tray>i{border:1px solid #98d9ff;box-shadow:0 0 0 1px #457bdc;border-radius:50%;background:linear-gradient(130deg,#8ccaff,#1a6bd6);font:bold 16px/13px Tahoma;width:15px;height:15px;text-align:center}
+#clock{display:block;text-align:center;font:12px Tahoma,SimSun,sans-serif;min-width:39px;margin-left:2px}
+.notify{opacity:var(--flash)}
+.start-menu{position:absolute;bottom:30px;width:232px;background:white;border:2px solid #1358ce;z-index:100001;box-shadow:2px 2px 4px #0005}
+.start-menu header{color:white;padding:7px;font:bold 14px SimSun;background:linear-gradient(#0551bb,#348af5);border-bottom:2px solid #f0a447}
+.start-menu header svg{margin-right:12px}
+.start-menu button{display:flex;align-items:center;gap:8px;padding:5px 10px;height:35px;width:100%}
+.start-menu button:hover{background:#235bd1;color:white}
+::-webkit-scrollbar{width:16px;height:15px}
+::-webkit-scrollbar-track{background:linear-gradient(90deg,#f2f1ec,#faf9f4)}
+::-webkit-scrollbar-thumb{border-radius:2px;background:linear-gradient(90deg,#ebf1fa,#c3d4ef 17%,#b5caed 80%,#d2ddf5);border:1px solid #94a9d2;box-shadow:inset 1px 1px white,inset -1px -1px #b8cdeb}
+::-webkit-scrollbar-button:single-button:vertical{display:block;height:16px;border:1px solid #91a5cb;background:#d5e1f5 center no-repeat;box-shadow:inset 1px 1px white}
+::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath fill='%23344e82' d='M0 5L4.5 0 9 5Z'/%3E%3C/svg%3E")}
+::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath fill='%23344e82' d='M0 0L4.5 5 9 0Z'/%3E%3C/svg%3E")}
