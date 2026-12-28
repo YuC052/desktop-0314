@@ -15,6 +15,62 @@ const durations: Record<Sound, number> = {
 }
 
 type Route = { node: AudioBufferSourceNode; gain: GainNode }
+export interface AudioOneShot { timeMs: number; name: Sound }
+export interface TapeSegment { startMs: number; endMs: number; stuck: boolean; offsetSec: number }
+export interface RenderedWav { base64: string; durationSec: number; oneshots: number; tapeSegments: number }
+
+function soundGain(name: Sound): number {
+  return name === 'key' ? 0.56
+    : name === 'error' ? 0.58
+    : name === 'knock' || name === 'heartbeat' ? 0.88
+    : name === 'alarm' ? 0.62
+    : name === 'bsod' ? 0.76
+    : 0.78
+}
+
+function encodeWav16(buffer: AudioBuffer): Uint8Array {
+  const channels = buffer.numberOfChannels
+  const rate = buffer.sampleRate
+  const length = buffer.length
+  const dataBytes = length * channels * 2
+  const out = new Uint8Array(44 + dataBytes)
+  const view = new DataView(out.buffer)
+  const writeStr = (off: number, s: string) => {
+    for (let i = 0; i < s.length; i++) out[off + i] = s.charCodeAt(i)
+  }
+  writeStr(0, 'RIFF')
+  view.setUint32(4, 36 + dataBytes, true)
+  writeStr(8, 'WAVE')
+  writeStr(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, channels, true)
+  view.setUint32(24, rate, true)
+  view.setUint32(28, rate * channels * 2, true)
+  view.setUint16(32, channels * 2, true)
+  view.setUint16(34, 16, true)
+  writeStr(36, 'data')
+  view.setUint32(40, dataBytes, true)
+  const planes = Array.from({ length: channels }, (_, c) => buffer.getChannelData(c))
+  let pos = 44
+  for (let i = 0; i < length; i++) {
+    for (let c = 0; c < channels; c++) {
+      const s = Math.max(-1, Math.min(1, planes[c][i]))
+      view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7fff, true)
+      pos += 2
+    }
+  }
+  return out
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  const chunk = 0x8000
+  const parts: string[] = []
+  for (let i = 0; i < bytes.length; i += chunk) {
+    parts.push(String.fromCharCode(...bytes.subarray(i, i + chunk)))
+  }
+  return btoa(parts.join(''))
+}
 
 function decodeBase64(dataUri: string): ArrayBuffer {
   const comma = dataUri.indexOf(',')
@@ -37,8 +93,31 @@ export class AudioBus {
   private playing = false
   private stuck = false
   private offset = 0
+  private capture = false
+  private recordedShots: AudioOneShot[] = []
+  private recordedTape: TapeSegment[] = []
+  private openTape?: TapeSegment
+
+  setCapture(enabled: boolean) {
+    this.capture = enabled
+    if (enabled) this.resetRecording()
+  }
+
+  resetRecording() {
+    this.recordedShots = []
+    this.recordedTape = []
+    this.openTape = undefined
+  }
+
+  getRecording() {
+    return {
+      oneshots: [...this.recordedShots],
+      tapeSegments: [...this.recordedTape, ...(this.openTape ? [{ ...this.openTape }] : [])]
+    }
+  }
 
   unlock() {
+    if (this.capture) return
     if (!this.ctx && window.AudioContext) {
       const ctx = (this.ctx = new AudioContext())
       this.master = ctx.createGain()
@@ -47,7 +126,7 @@ export class AudioBus {
       for (const name of Object.keys(durations) as Sound[]) {
         this.buffers.set(name, synth(ctx, name))
       }
-      void this.overrides(ctx)
+      void this.overrides(ctx, this.buffers, true)
     }
     if (this.running) {
       void this.ctx?.resume()
@@ -55,17 +134,17 @@ export class AudioBus {
     }
   }
 
-  private async overrides(ctx: AudioContext) {
+  private async overrides(ctx: BaseAudioContext, target: Map<Sound, AudioBuffer>, syncLive: boolean) {
     const embedded = window.__EMBEDDED_SFX__
     if (embedded && typeof embedded === 'object') {
       await Promise.all(
-        ([...this.buffers.keys()] as Sound[]).map(async key => {
+        ([...target.keys()] as Sound[]).map(async key => {
           const uri = embedded[key]
           if (!uri) return
           try {
             const decoded = await ctx.decodeAudioData(decodeBase64(uri))
-            this.buffers.set(key, decoded)
-            if (key === 'tape') this.syncReel()
+            target.set(key, decoded)
+            if (syncLive && key === 'tape') this.syncReel()
           } catch {
             /* Keep synthesized fallback on decoding failure. */
           }
@@ -77,14 +156,14 @@ export class AudioBus {
     try {
       const list: string[] = await (await fetch('./sfx/index.json')).json()
       await Promise.all(
-        [...this.buffers.keys()].map(async key => {
+        [...target.keys()].map(async key => {
           const file = list.find(n => n.split('.')[0].toLowerCase() === key)
           if (!file) return
           try {
             const res = await fetch('./sfx/' + encodeURIComponent(file))
             if (!res.ok) return
-            this.buffers.set(key, await ctx.decodeAudioData(await res.arrayBuffer()))
-            if (key === 'tape') this.syncReel()
+            target.set(key, await ctx.decodeAudioData(await res.arrayBuffer()))
+            if (syncLive && key === 'tape') this.syncReel()
           } catch {
             /* Keep the synthesized sound on decoding failure. */
           }
@@ -107,7 +186,11 @@ export class AudioBus {
     return { node, gain }
   }
 
-  play(name: Sound, interactive = false) {
+  play(name: Sound, interactive = false, timeMs = 0) {
+    if (this.capture) {
+      if (!interactive && this.running) this.recordedShots.push({ timeMs: Math.max(0, timeMs), name })
+      return
+    }
     if (!this.running && !interactive) return
     if (interactive) {
       this.unlock()
@@ -116,13 +199,7 @@ export class AudioBus {
     const route = this.source(name, interactive ? 1 : this.speed)
     if (!route) return
     const { node, gain } = route
-    gain.gain.value =
-      name === 'key' ? 0.56
-      : name === 'error' ? 0.58
-      : name === 'knock' || name === 'heartbeat' ? 0.88
-      : name === 'alarm' ? 0.62
-      : name === 'bsod' ? 0.76
-      : 0.78
+    gain.gain.value = soundGain(name)
     this.active.add(node)
     node.onended = () => {
       this.active.delete(node)
@@ -140,6 +217,7 @@ export class AudioBus {
   transport(running: boolean, speed: Speed) {
     this.running = running
     this.speed = speed
+    if (this.capture) return
     if (running) {
       void this.ctx?.resume()
       this.syncReel()
@@ -151,8 +229,30 @@ export class AudioBus {
     if (this.reel) this.reel.node.playbackRate.value = speed * (this.stuck ? 0.63 : 1)
   }
 
-  tape(playing: boolean, stuck: boolean, offset: number) {
+  tape(playing: boolean, stuck: boolean, offset: number, wallTimeMs = 0) {
     this.offset = offset
+    if (this.capture) {
+      const shouldRun = playing && this.running
+      const cur = this.openTape
+      if (!shouldRun) {
+        if (cur) {
+          cur.endMs = Math.max(cur.startMs, wallTimeMs)
+          if (cur.endMs > cur.startMs) this.recordedTape.push(cur)
+          this.openTape = undefined
+        }
+      } else if (!cur || cur.stuck !== stuck) {
+        if (cur) {
+          cur.endMs = Math.max(cur.startMs, wallTimeMs)
+          if (cur.endMs > cur.startMs) this.recordedTape.push(cur)
+        }
+        this.openTape = { startMs: Math.max(0, wallTimeMs), endMs: Math.max(0, wallTimeMs), stuck, offsetSec: offset }
+      } else {
+        cur.endMs = Math.max(cur.startMs, wallTimeMs)
+      }
+      this.playing = playing
+      this.stuck = stuck
+      return
+    }
     const shouldRun = playing && this.running
     if (this.playing === playing && this.stuck === stuck && !!this.reel === shouldRun) return
     this.playing = playing
@@ -184,10 +284,86 @@ export class AudioBus {
     node.start(0, this.stuck ? node.loopStart : offset)
   }
 
-  clear() {
+  clear(wallTimeMs = 0) {
     for (const n of this.active) n.stop()
     this.active.clear()
-    this.tape(false, false, 0)
+    this.tape(false, false, 0, wallTimeMs)
+  }
+
+  async renderWavBase64(durationMs: number, sampleRate = 44100): Promise<RenderedWav> {
+    if (this.openTape) {
+      const closed = { ...this.openTape, endMs: Math.max(this.openTape.startMs, durationMs) }
+      if (closed.endMs > closed.startMs) this.recordedTape.push(closed)
+      this.openTape = undefined
+    }
+    const durationSec = Math.max(0.1, durationMs / 1000)
+    const frameCount = Math.ceil(durationSec * sampleRate)
+    const offline = new OfflineAudioContext(2, frameCount, sampleRate)
+    const master = offline.createGain()
+    master.gain.value = 0.64
+    const limiter = offline.createDynamicsCompressor()
+    limiter.threshold.value = -2
+    limiter.knee.value = 6
+    limiter.ratio.value = 12
+    limiter.attack.value = 0.002
+    limiter.release.value = 0.08
+    master.connect(limiter).connect(offline.destination)
+
+    const bank = new Map<Sound, AudioBuffer>()
+    for (const name of Object.keys(durations) as Sound[]) {
+      bank.set(name, synth(offline, name))
+    }
+    await this.overrides(offline, bank, false)
+
+    for (const shot of this.recordedShots) {
+      const startSec = shot.timeMs / 1000
+      if (startSec < 0 || startSec >= durationSec) continue
+      const buf = bank.get(shot.name)
+      if (!buf) continue
+      const node = offline.createBufferSource()
+      const gain = offline.createGain()
+      node.buffer = buf
+      gain.gain.value = soundGain(shot.name)
+      node.connect(gain).connect(master)
+      node.start(startSec)
+    }
+
+    const tapeBuf = bank.get('tape')
+    if (tapeBuf) {
+      const bufDur = tapeBuf.duration
+      for (const seg of this.recordedTape) {
+        const startSec = Math.max(0, seg.startMs / 1000)
+        const endSec = Math.min(durationSec, seg.endMs / 1000)
+        const durSec = endSec - startSec
+        if (durSec < 0.005) continue
+        const node = offline.createBufferSource()
+        const gain = offline.createGain()
+        node.buffer = tapeBuf
+        node.loop = true
+        const offset = ((seg.offsetSec % bufDur) + bufDur) % bufDur
+        if (seg.stuck) {
+          node.loopStart = Math.min(offset, Math.max(0, bufDur - 0.145))
+          node.loopEnd = Math.min(bufDur, node.loopStart + 0.145)
+          node.playbackRate.value = 0.63
+        }
+        const level = seg.stuck ? 0.64 : 0.28
+        const fade = Math.min(0.012, durSec * 0.25)
+        gain.gain.setValueAtTime(0, startSec)
+        gain.gain.linearRampToValueAtTime(level, startSec + fade)
+        gain.gain.setValueAtTime(level, Math.max(startSec + fade, endSec - fade))
+        gain.gain.linearRampToValueAtTime(0, endSec)
+        node.connect(gain).connect(master)
+        node.start(startSec, seg.stuck ? node.loopStart : offset, durSec)
+      }
+    }
+
+    const rendered = await offline.startRendering()
+    return {
+      base64: bytesToBase64(encodeWav16(rendered)),
+      durationSec,
+      oneshots: this.recordedShots.length,
+      tapeSegments: this.recordedTape.length
+    }
   }
 
   dispose() {
@@ -204,7 +380,7 @@ const TAPE_BARS: readonly (readonly number[])[] = [
   [164.81, 207.65, 246.94, 329.63, 392.0]
 ]
 
-function synth(ctx: AudioContext, name: Sound) {
+function synth(ctx: BaseAudioContext, name: Sound) {
   const rate = ctx.sampleRate
   const buf = ctx.createBuffer(1, Math.ceil(durations[name] * rate), rate)
   const out = buf.getChannelData(0)

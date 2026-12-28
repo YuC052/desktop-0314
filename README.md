@@ -15,9 +15,29 @@
 npm install
 npm run dev          # 启动 Vite 开发预览（默认 http://127.0.0.1:5173/）
 npm run typecheck    # TypeScript 严格类型检查
-npm test             # 多集引擎与剧本预检单元测试
-npm run test:e2e     # 无头浏览器 EP01/EP02 × 16:9/9:16 全流程 E2E 验收
+npm test             # 多集引擎、虚拟时钟与剧本预检单元测试
+npm run test:e2e     # 无头浏览器 EP01-EP04 × 16:9/9:16 全流程 E2E 验收
+npm run test:render  # 离线 MP4 渲染与音画同步冒烟验证
+npm run render -- --ep=ep01 --aspect=9:16   # 一键导出抖音 1080×1920 高清 MP4 成片
 npm run build:all    # 类型检查 + Vite 构建 + 同步更新 offline/ 与 outputs/0314-Preview.html
+```
+
+### 一键导出高清 MP4 成片（免手动录屏）
+
+内置无头浏览器确定性时钟步进 + `OfflineAudioContext` 离屏混音 + `ffmpeg-static` 封装管线（`tools/render.mjs`），0 掉帧、0ms 音画同步，自动兼容 `public/sfx/` 自定义真声与 BT.709 色彩标定：
+
+```bash
+# 导出单集抖音竖屏（1080×1920, 30fps, H.264 + 192kbps AAC）
+npm run render -- --ep=ep01 --aspect=9:16
+
+# 一键批量导出第一季全部 4 集（输出至 outputs/videos/）
+npm run render -- --ep=all --aspect=9:16
+
+# 导出 B 站横屏 60fps 无损管道母带
+npm run render -- --ep=ep04 --aspect=16:9 --fps=60 --lossless
+
+# 查看全部参数（--crf / --scale / --duration / --out / --aspect=both）
+npm run render -- --help
 ```
 
 - 未安装依赖时运行 `npm run dev` 会自动回退到 `offline/` 预编译快照。

@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 async function loadTsModules() {
   const entry = `
     export { Clock, Cut } from './src/engine/clock.ts'
+    export { AudioBus } from './src/audio/AudioBus.ts'
     export { strokes } from './src/engine/ime.ts'
     export { Store } from './src/engine/store.ts'
     export { validateShow, estimateActionMs, estimateSceneMs, collectScriptSelectors } from './src/engine/validate.ts'
@@ -181,6 +182,54 @@ test('Clock handles skip fast-forward and rejects cancelled jobs with Cut', asyn
   await assert.rejects(pending, err => err instanceof mod.Cut)
   assert.equal(clock.now, 0)
   assert.equal(clock.cursor, 0)
+})
+
+test('Clock manual step mode advances deterministically and honors dropFrames + forceFlush', async () => {
+  const clock = new mod.Clock()
+  clock.manual = true
+  clock.play(true)
+  const samples = []
+  let resolved = false
+  const job = clock.tween(100, p => samples.push(Math.round(p * 100))).then(() => {
+    resolved = true
+  })
+  clock.step(50)
+  assert.equal(clock.now, 50)
+  assert.equal(resolved, false)
+  clock.dropFrames = true
+  clock.step(50, false)
+  assert.equal(clock.now, 50, 'Glitch 3 丢帧模式未满 128ms 时应保持定格')
+  clock.step(0, true)
+  await job
+  assert.equal(clock.now, 100)
+  assert.equal(resolved, true)
+  assert.equal(samples[samples.length - 1], 100)
+})
+
+test('AudioBus capture mode records exact oneshot cues and tape segments without losing cues on clear', () => {
+  const bus = new mod.AudioBus()
+  bus.setCapture(true)
+  bus.transport(true, 1)
+  bus.tape(true, false, 0, 0)
+  bus.play('qq', false, 1250)
+  bus.tape(true, true, 4.2, 4200)
+  bus.play('bsod', false, 6000)
+  bus.clear(6500)
+
+  const rec = bus.getRecording()
+  assert.equal(rec.oneshots.length, 2)
+  assert.deepEqual(rec.oneshots[0], { timeMs: 1250, name: 'qq' })
+  assert.deepEqual(rec.oneshots[1], { timeMs: 6000, name: 'bsod' })
+  assert.equal(rec.tapeSegments.length, 2)
+  assert.equal(rec.tapeSegments[0].stuck, false)
+  assert.equal(rec.tapeSegments[0].endMs, 4200)
+  assert.equal(rec.tapeSegments[1].stuck, true)
+  assert.equal(rec.tapeSegments[1].startMs, 4200)
+  assert.equal(rec.tapeSegments[1].endMs, 6500)
+
+  bus.resetRecording()
+  assert.equal(bus.getRecording().oneshots.length, 0)
+  assert.equal(bus.getRecording().tapeSegments.length, 0)
 })
 
 test('offline bundle exists and contains zero hardcoded machine paths', () => {

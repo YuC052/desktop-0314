@@ -14,6 +14,7 @@ export class Clock {
   running = false
   skip = false
   dropFrames = false
+  manual = false
   private accumulated = 0
   generation = 0
   private last = 0
@@ -22,13 +23,23 @@ export class Clock {
   private frameId = 0
   attach() {
     this.last = performance.now()
-    this.frameId = requestAnimationFrame(this.frame)
+    if (!this.manual) this.frameId = requestAnimationFrame(this.frame)
   }
   detach() { cancelAnimationFrame(this.frameId); this.clear() }
+  step(deltaMs:number, forceFlush=false) {
+    if (!this.running || this.skip) return
+    this.accumulated += Math.max(0, deltaMs) * this.speed
+    if (forceFlush || !this.dropFrames || this.accumulated >= 128) {
+      this.now += this.accumulated
+      this.accumulated = 0
+      this.tick()
+      this.onFrame(this.now)
+    }
+  }
   private frame = (stamp:number) => {
     const delta = Math.max(0, stamp-this.last)
     this.last = stamp
-    if (this.running && !this.skip) {
+    if (!this.manual && this.running && !this.skip) {
       this.accumulated += Math.min(delta,200)*this.speed
       if (!this.dropFrames || this.accumulated>=128) {
         this.now += this.accumulated
@@ -37,7 +48,7 @@ export class Clock {
         this.onFrame(this.now)
       }
     }
-    this.frameId = requestAnimationFrame(this.frame)
+    if (!this.manual) this.frameId = requestAnimationFrame(this.frame)
   }
   play(value:boolean) { this.last = performance.now(); this.running=value }
   clear() {

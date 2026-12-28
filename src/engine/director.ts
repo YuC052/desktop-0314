@@ -53,7 +53,7 @@ export class Director {
     const delta=Math.max(0,t-this.lastFrame)/1000
     this.lastFrame=t
     if(s.playing&&!s.stuck)this.audioTime+=delta
-    this.audio.tape(s.playing,s.stuck,this.audioTime)
+    this.audio.tape(s.playing,s.stuck,this.audioTime,t)
     this.pointer.render(t)
     this.camera.render(t)
     const root=this.root
@@ -98,6 +98,7 @@ export class Director {
       bar.style.height=(s.playing?Math.round(h):2)+'px'
     })
   }
+  paintNow(){this.paint(this.clock.now)}
   setFx(value:Glitch|null){this.manualGlitch=value;this.paint(this.clock.now)}
   play(value:boolean) {
     if(value&&(!this.started||this.status.done||this.status.fault)){this.seek(0,true);return}
@@ -125,7 +126,8 @@ export class Director {
     this.clock.clear()
     this.clock.play(false)
     this.nav++
-    this.audio.clear()
+    this.audio.clear(this.clock.now)
+    this.audio.resetRecording()
     this.audio.transport(run,this.clock.speed)
     if(run)this.audio.unlock()
     this.audioTime=this.lastFrame=0;this.lastPaint=-1
@@ -169,10 +171,10 @@ export class Director {
       }
     }
     this.play(false)
-    this.audio.clear()
+    this.audio.clear(this.duration)
     this.update({done:true,time:this.duration})
   }
-  private sound(key:Sound){ if(!this.clock.skip)this.audio.play(key) }
+  private sound(key:Sound){ if(!this.clock.skip)this.audio.play(key,false,this.clock.now) }
   // Ensure a buddy target is visible even if the viewer switched QQ tabs or folded groups while paused.
   private ensureTarget(selector:string) {
     const match=/^#friend-([a-z0-9_-]+)$/i.exec(selector)
