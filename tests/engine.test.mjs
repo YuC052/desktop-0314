@@ -12,8 +12,9 @@ async function loadTsModules() {
     export { Clock, Cut } from './src/engine/clock.ts'
     export { strokes } from './src/engine/ime.ts'
     export { Store } from './src/engine/store.ts'
-    export { validateShow, estimateSceneMs, collectScriptSelectors } from './src/engine/validate.ts'
+    export { validateShow, estimateActionMs, estimateSceneMs, collectScriptSelectors } from './src/engine/validate.ts'
     export { demo } from './src/scripts/demo.ts'
+    export { episodes, findEpisode } from './src/scripts/episodes/index.ts'
   `
   const result = await build({
     stdin: { contents: entry, resolveDir: root, loader: 'ts' },
@@ -30,34 +31,57 @@ async function loadTsModules() {
 
 const mod = await loadTsModules()
 
-test('demo script passes static preflight validation with exact 60s budget', () => {
-  const issues = mod.validateShow(mod.demo)
-  assert.deepEqual(issues, [])
-  const total = mod.demo.scenes.reduce((sum, s) => sum + s.duration, 0)
-  assert.equal(total, 60000)
-  for (const scene of mod.demo.scenes) {
-    const used = mod.estimateSceneMs(scene)
-    assert.ok(used <= scene.duration, `${scene.title} exceeded duration (${used} > ${scene.duration})`)
+test('all registered episodes pass static preflight validation with exact 60s budget', () => {
+  assert.ok(mod.episodes.length >= 2, '应至少注册两集剧本 (EP01, EP02)')
+  for (const ep of mod.episodes) {
+    const issues = mod.validateShow(ep.show)
+    assert.deepEqual(issues, [], `${ep.code} 存在预检问题: ${JSON.stringify(issues)}`)
+    const total = ep.show.scenes.reduce((sum, s) => sum + s.duration, 0)
+    assert.equal(total, 60000, `${ep.code} 总时长应为 60000ms`)
+    for (const scene of ep.show.scenes) {
+      const used = mod.estimateSceneMs(scene)
+      assert.ok(used <= scene.duration, `${ep.code} ${scene.title} exceeded duration (${used} > ${scene.duration})`)
+    }
   }
-  const selectors = mod.collectScriptSelectors(mod.demo)
-  assert.ok(selectors.includes('#friend-rain'))
-  assert.ok(selectors.includes('#draft'))
-  assert.ok(selectors.includes('#clock'))
+  const ep01Selectors = mod.collectScriptSelectors(mod.findEpisode('ep01').show)
+  assert.ok(ep01Selectors.includes('#friend-rain'))
+  assert.ok(ep01Selectors.includes('#draft'))
+  assert.ok(ep01Selectors.includes('#clock'))
+
+  const ep02Selectors = mod.collectScriptSelectors(mod.findEpisode('ep02').show)
+  assert.ok(ep02Selectors.includes('#visitor-eerie'))
+  assert.ok(ep02Selectors.includes('#shortcut-notepad'))
+  assert.ok(ep02Selectors.includes('#qzone-photo'))
+  assert.ok(ep02Selectors.includes('#send'))
 })
 
-test('validateShow flags duration overflow, unknown friend, invalid IME pick, and empty selector', () => {
+test('findEpisode resolves by id, code, case-insensitively, and falls back safely', () => {
+  assert.equal(mod.findEpisode().id, 'ep01')
+  assert.equal(mod.findEpisode('ep02').id, 'ep02')
+  assert.equal(mod.findEpisode('EP02').id, 'ep02')
+  assert.equal(mod.findEpisode('  Ep01 ').id, 'ep01')
+  assert.equal(mod.findEpisode('non-existent').id, 'ep01')
+})
+
+test('validateShow flags duration overflow, unknown friend, invalid IME pick, empty hijack selector, and unknown sound', () => {
   const broken = structuredClone(mod.demo)
   broken.scenes[0].duration = 100
   broken.scenes[1].actions.push(['chat', 'ghost-user'])
-  broken.scenes[2].actions.push(['move', '   ', 200])
+  broken.scenes[2].actions.push(['hijack', '   ', 200])
   broken.scenes[3].actions.push(['type', [{ spell: 'ni', words: ['你'], pick: 4 }]])
+  broken.scenes[4].actions.push(['sound', 'phantom-sfx'])
 
   const issues = mod.validateShow(broken)
   const msgs = issues.map(i => i.message).join('\n')
   assert.match(msgs, /超出幕长/)
   assert.match(msgs, /聊天对象不存在: ghost-user/)
-  assert.match(msgs, /缺少有效的 DOM 选择器/)
+  assert.match(msgs, /动作 hijack 缺少有效的 DOM 选择器/)
   assert.match(msgs, /无效的输入法候选项: ni/)
+  assert.match(msgs, /未知音效标识: phantom-sfx/)
+
+  // Verify estimateActionMs accounts for hijack and notepadType
+  assert.equal(mod.estimateActionMs(['hijack', '#send', 750]), 750)
+  assert.equal(mod.estimateActionMs(['notepadType', '03:14', 80]), 400)
 })
 
 test('strokes generates deterministic pinyin progression, erase, pause, and literal characters', () => {
@@ -82,19 +106,31 @@ test('strokes generates deterministic pinyin progression, erase, pause, and lite
   assert.throws(() => [...mod.strokes([{ spell: 'x', words: ['啊'], pick: 3 }])], /无效的输入法候选项/)
 })
 
-test('Store.reset restores qqTab, folded groups, dialogs, and increments revision', () => {
-  const store = new mod.Store(mod.demo, 'wide')
+test('Store.reset restores qqTab, folded groups, dialogs (error & av), overlays, notepad, and increments revision', () => {
+  const ep02Show = mod.findEpisode('ep02').show
+  const store = new mod.Store(ep02Show, 'wide')
   assert.equal(store.get().qqTab, 0)
   assert.equal(store.get().revision, 0)
+  assert.equal(store.get().web.page, 'qzone')
 
-  store.patch({ qqTab: 1, folded: [true, false, false, false] })
+  store.patch({
+    qqTab: 1,
+    folded: [true, false, false, false],
+    blackout: true,
+    hijacked: true,
+    bsod: { code: '0x00000314', file: 'X.SYS', lines: ['test'] },
+    titlecard: { title: 'card' },
+    notepad: { file: 'custom.txt', text: 'mutated', typing: true }
+  })
   store.error('测试错误', '内容')
+  store.avAlert('杀毒警报', '拦截失败', { threat: 'Trojan.Test', file: 'C:\\a.exe' })
   store.chat('rain')
   store.patch({ draft: 'hello' })
   store.send()
 
   assert.equal(store.get().qqTab, 1)
-  assert.equal(store.get().dialogs.length, 1)
+  assert.equal(store.get().dialogs.length, 2)
+  assert.equal(store.get().dialogs[1].kind, 'av')
   assert.equal(store.get().messages.length, 1)
 
   store.reset('tall')
@@ -104,6 +140,12 @@ test('Store.reset restores qqTab, folded groups, dialogs, and increments revisio
   assert.equal(after.folded[0], false)
   assert.equal(after.dialogs.length, 0)
   assert.equal(after.messages.length, 0)
+  assert.equal(after.blackout, false)
+  assert.equal(after.bsod, null)
+  assert.equal(after.titlecard, null)
+  assert.equal(after.hijacked, false)
+  assert.equal(after.notepad.typing, false)
+  assert.equal(after.notepad.file, '上机记录.txt')
   assert.equal(after.revision, 1)
 })
 

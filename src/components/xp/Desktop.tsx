@@ -3,14 +3,20 @@ import type { AppId,Page } from '../../engine/types'
 import { Browser } from '../apps/Browser'
 import { Friends,Chat } from '../apps/QQ'
 import { Player,Viewer } from '../apps/Media'
+import { Notepad } from '../apps/Notepad'
 import { useStage } from '../context'
 import { ErrorDialog } from './Window'
 import { Icon,type IconKey } from './Icon'
 
-const shortcuts:[IconKey,string,AppId,Page?][]=[
-  ['folder','我的文档','viewer'],['pc','我的电脑','viewer'],['network','网上邻居','ie','news'],
-  ['trash','回收站','ie','missing'],['ie','Internet Explorer','ie','forum'],['qq','腾讯QQ','qq'],
-  ['player','千千静听','player'],['viewer','我的图片','viewer']
+const shortcuts:[IconKey,string,AppId,Page?,string?][]=[
+  ['folder','我的文档','viewer'],
+  ['pc','我的电脑','viewer'],
+  ['network','网上邻居','ie','news'],
+  ['trash','回收站','ie','missing'],
+  ['ie','Internet Explorer','ie','forum'],
+  ['qq','腾讯QQ','qq'],
+  ['player','千千静听','player'],
+  ['notepad','上机记录.txt','notepad',undefined,'shortcut-notepad']
 ]
 export function Desktop(){
   const {s,store,assets,d}=useStage()
@@ -21,25 +27,32 @@ export function Desktop(){
     if(id==='player')store.patch({playing:true})
     store.open(id)
   }
-  const labels:Record<AppId,string>={ie:assets.web[s.web.page].title,qq:'腾讯QQ 2006',player:assets.track.name,chat:store.friend(s.friend)?.nick??'聊天',viewer:assets.photo.name}
+  const labels:Record<AppId,string>={
+    ie:assets.web[s.web.page].title,
+    qq:'腾讯QQ 2006',
+    player:assets.track.name,
+    chat:store.friend(s.friend)?.nick??'聊天',
+    viewer:assets.photo.name,
+    notepad:s.notepad.file+' - 记事本'
+  }
   return <div className={'desk '+s.aspect} style={{backgroundImage:'url("'+assets.wallpaper+'")'}}
     onPointerDown={e=>{
       if(e.target===e.currentTarget)select(-1)
       if(s.start&&!(e.target as Element).closest('.start-menu,.start-btn'))store.patch({start:false})
     }}>
     <div className="shortcuts">
-      {shortcuts.map(([name,label,app,page],i)=><button key={label} className={selected===i?'selected':''}
+      {shortcuts.map(([name,label,app,page,domId],i)=><button key={label} id={domId} className={selected===i?'selected':''}
         onClick={()=>select(i)} onDoubleClick={()=>launch(app,page)}>
         <Icon name={name} size={36}/>{['player','qq'].includes(name)&&<i className="shortcut-arrow">↗</i>}
         <span>{label}</span>
       </button>)}
     </div>
-    <Browser/><Friends/><Chat/><Player/><Viewer/>
+    <Browser/><Friends/><Chat/><Notepad/><Player/><Viewer/>
     {s.dialogs.map(x=><ErrorDialog key={x.id} data={x}/>)}
     {s.start&&<div className="start-menu">
       <header><Icon name="windows" size={31}/>{assets.me.nick}</header>
-      {([['ie','Internet Explorer','forum'],['ie',assets.news.site,'news'],['ie','浏览历史 · 404','missing'],['ie','上机记录.txt','broken'],
-        ['qq','腾讯QQ'],['player','千千静听'],['viewer','我的图片']] as [AppId,string,Page?][]).map(([id,label,page])=>
+      {([['ie','Internet Explorer','forum'],['ie','QQ 空间 · 听雨','qzone'],['ie',assets.news.site,'news'],
+        ['notepad',s.notepad.file],['qq','腾讯QQ'],['player','千千静听'],['viewer','我的图片']] as [AppId,string,Page?][]).map(([id,label,page])=>
           <button key={label} onClick={()=>launch(id,page)}><Icon name={id} size={23}/>{label}</button>)}
     </div>}
     <footer className="taskbar">
@@ -53,7 +66,7 @@ export function Desktop(){
         <button title="千千静听" onClick={()=>launch('player')}><Icon name="player" size={17}/></button>
       </div>
       <div className="tasks">
-        {(['ie','qq','chat','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
+        {(['ie','qq','chat','notepad','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
           const w=s.windows[id],active=!w.mini&&w.z===store.front()
           return <button key={id} className={active?'pressed':''} onClick={()=>active?store.pane(id,{mini:true}):store.open(id)}>
             <Icon name={id==='chat'?'qq':id}/><span>{labels[id]}</span></button>
@@ -67,6 +80,23 @@ export function Desktop(){
         <time id="clock" title={d.show.initial.date}>{s.clock}</time>
       </div>
     </footer>
-    <div className="ghost"><svg width="15" height="22" viewBox="0 0 15 22"><path d="M.7 1.3v16l4-4 3.4 7.3 3.1-1.5-3.3-7.2h5.5Z" fill="#fff" stroke="#111" strokeWidth="1.35"/></svg></div>
+    {s.blackout&&<div id="blackout" className="blackout-layer" aria-hidden="true"/>}
+    {s.bsod&&<div id="bsod" className="bsod-screen" role="status">
+      <p>A problem has been detected and Windows has been shut down to prevent damage to your computer.</p>
+      <p className="bsod-file">{s.bsod.file}</p>
+      {s.bsod.lines.map((line,i)=><p key={i} className="bsod-note">{line}</p>)}
+      <p>If this is the first time you&apos;ve seen this Stop error screen, restart your computer. If this screen appears again, follow these steps:</p>
+      <p>Check to make sure any new hardware or software is properly installed. Disable BIOS memory options such as caching or shadowing.</p>
+      <p className="bsod-stop">Technical information:<br/><br/>*** STOP: {s.bsod.code}<br/>*** {s.bsod.file} - Address F78A0314 base at F7890000, DateStamp 44e4c314</p>
+      <p className="bsod-dump">Beginning dump of physical memory...<br/>Physical memory dump complete. Contact your system administrator or technical support group for further assistance.</p>
+    </div>}
+    {s.titlecard&&<div id="titlecard" className="titlecard-screen" role="status">
+      <div className="titlecard-inner">
+        {s.titlecard.date&&<div className="titlecard-date">{s.titlecard.date}</div>}
+        <h1>{s.titlecard.title}</h1>
+        {s.titlecard.subtitle&&<p>{s.titlecard.subtitle}</p>}
+      </div>
+    </div>}
+    <div className={['ghost',s.hijacked?'hijacked':'',(s.bsod||s.blackout||s.titlecard)?'hidden':''].filter(Boolean).join(' ')}><svg width="15" height="22" viewBox="0 0 15 22"><path d="M.7 1.3v16l4-4 3.4 7.3 3.1-1.5-3.3-7.2h5.5Z" fill="#fff" stroke="#111" strokeWidth="1.35"/></svg></div>
   </div>
 }

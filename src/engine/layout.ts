@@ -9,11 +9,11 @@ export function layout(aspect:Aspect): Record<AppId,Box> {
   return aspect === 'wide' ? {
     ie:{x:100,y:38,w:774,h:548}, qq:{x:897,y:40,w:232,h:421},
     player:{x:884,y:474,w:255,h:126}, chat:{x:245,y:98,w:581,h:429},
-    viewer:{x:167,y:55,w:704,h:528}
+    viewer:{x:167,y:55,w:704,h:528}, notepad:{x:148,y:68,w:540,h:380}
   } : {
     ie:{x:12,y:123,w:624,h:523}, qq:{x:382,y:660,w:250,h:449},
     player:{x:44,y:772,w:286,h:131}, chat:{x:30,y:357,w:588,h:455},
-    viewer:{x:11,y:301,w:626,h:510}
+    viewer:{x:11,y:301,w:626,h:510}, notepad:{x:24,y:210,w:600,h:420}
   }
 }
 export const people = (show:Show) => show.assets.groups.flatMap(g => g.friends)
@@ -30,12 +30,19 @@ export function initialState(show:Show,aspect:Aspect):State {
     messages:[...init.messages], friend:init.friend, ip:false, unread:'', draft:'', ime:null,
     playing:init.playing, stuck:false, shake:false, glitch:0, typing:false, start:false,
     web:{page:init.page,progress:1,scroll:0,history:[init.page],index:0},
-    folded:show.assets.groups.map(g=>!!g.folded), qqTab:0, photo:{zoom:1,x:.5,y:.5}, revision:0
+    folded:show.assets.groups.map(g=>!!g.folded), qqTab:0, photo:{zoom:1,x:.5,y:.5}, revision:0,
+    notepad:{
+      file:init.notepadFile ?? show.assets.notepad?.file ?? '上机记录.txt',
+      text:init.notepadText ?? show.assets.notepad?.initial ?? '',
+      typing:false
+    },
+    blackout:false, bsod:null, titlecard:null, hijacked:false
   }
 }
-export function errorOrigin(aspect:Aspect,n:number):Box {
+export function errorOrigin(aspect:Aspect,n:number,kind:'error'|'av'='error'):Box {
   const {width,height} = sizes[aspect]
-  const w=354,h=145
+  const w=kind==='av'?396:354,h=kind==='av'?192:145
   const step=n%9
-  return {x:width/2-w/2 + (step-3)*(aspect==='wide'?45:24), y:height/2-h/2+(step-3)*32,w,h}
+  return {x:clamp(width/2-w/2 + (step-3)*(aspect==='wide'?45:22),14,width-w-14),
+    y:clamp(height/2-h/2+(step-3)*30,20,height-barHeight-h-16),w,h}
 }

@@ -20,7 +20,8 @@ export const archive: Props = {
     forum:{title:'百度贴吧_东河吧_有人记得东街的星河网吧吗？',url:'http://post.baidu.com/f?kz=12780314'},
     news:{title:'寻人启事 - 东河新闻网',url:'http://www.dhnews.example/2006/0817/0541.htm'},
     missing:{title:'找不到网页',url:'http://www.xinghe.example/bbs/17.html'},
-    broken:{title:'锟斤拷 - 无标题文档',url:'http://www.xinghe.example/17/log.txt'}
+    broken:{title:'锟斤拷 - 无标题文档',url:'http://www.xinghe.example/17/log.txt'},
+    qzone:{title:'听雨的深夜空间 - Q-Zone 3.0',url:'http://402178691.qzone.qq.com/'}
   },
   forum:{bar:'东河吧',title:'有人记得东街的星河网吧吗？',posts:[
     {author:'风过无痕',date:'2006-8-18 02:47',text:'昨晚通宵拍的，走的时候明明把机器都关了。\n刚把照片导出来，怎么就我坐的那台还亮着？',photo:true},

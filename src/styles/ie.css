@@ -80,3 +80,43 @@
 .tall .bd-header{gap:16px}
 .tall .bd-search>div{gap:10px}
 .tall .post-body{padding-left:10px;padding-right:9px}
+.qzone{background:#0b1630;color:#dbe9ff;min-height:100%;font:12px/1.5 SimSun,serif;padding-bottom:10px}
+.qz-topbar{display:flex;justify-content:space-between;align-items:center;height:20px;padding:0 10px;background:#071024;border-bottom:1px solid #223b6b;color:#8cb2e8;font:11px Tahoma,SimSun}
+.qz-topbar a{color:#9fd0ff}
+.qz-banner{position:relative;padding:8px 14px 0;background:radial-gradient(ellipse at 78% 20%,#295bb588,transparent 58%),linear-gradient(#0b1b42,#163268 68%,#0f234b);border-bottom:2px solid #3d6fb8}
+.qz-stars{position:absolute;right:14px;top:6px;color:#ffd87a;opacity:.75;letter-spacing:4px;font-size:11px}
+.qz-banner h1{font:bold 18px/22px SimSun;color:#fff4b8;text-shadow:1px 1px #040d26;margin:0}
+.qz-banner p{color:#a8c8f5;margin:2px 0 6px;font-size:12px;line-height:16px}
+.qz-nav{display:flex;gap:4px}
+.qz-nav b,.qz-nav a{padding:2px 10px;border:1px solid #3c69ad;border-bottom:0;background:#10295a;color:#d6e8ff;text-decoration:none;font-size:12px;line-height:16px}
+.qz-nav b{background:#1b4386;color:#fff4a8}
+.qz-grid{display:grid;grid-template-columns:188px 1fr;gap:7px;padding:7px 9px}
+.tall .qz-grid{grid-template-columns:168px 1fr;gap:6px;padding:6px 7px}
+.qz-box{border:1px solid #34588f;background:#102145;margin-bottom:6px;padding:5px 7px}
+.qz-box h3{margin:-5px -7px 5px;padding:2px 7px;background:linear-gradient(#1f4685,#143061);border-bottom:1px solid #365c96;font:bold 12px/16px SimSun;color:#ffe691}
+.qz-owner{display:flex;gap:7px;align-items:flex-start}
+.qz-owner b{display:block;color:#fff;font-size:12px;line-height:16px}
+.qz-owner small{display:block;color:#8cb2e5;font:11px/14px Tahoma}
+.qz-owner p{color:#c5dcf8;margin-top:3px;font-size:11px;line-height:14px}
+.qz-visitor{display:flex;align-items:center;gap:6px;padding:3px 3px;border-bottom:1px dashed #24406e}
+.qz-visitor:last-child{border-bottom:0}
+.qz-visitor b{display:block;font-size:12px;line-height:15px;color:#dbe9ff}
+.qz-visitor small{display:block;font:11px/14px Tahoma,SimSun;color:#8db0dc}
+.qz-visitor.eerie{background:#2d0e1a;border:1px solid #a82c3a;padding:3px 5px;margin-top:2px}
+.qz-visitor.eerie b{color:#ff7e88}
+.qz-visitor.eerie small{color:#ffccd2;font-weight:bold}
+.qz-box h4{margin:0 0 2px;font:bold 13px/18px SimSun;color:#fff}
+.qz-date{font:11px/15px Tahoma,SimSun;color:#8db1df;border-bottom:1px dashed #2b4c80;padding-bottom:3px;margin-bottom:4px}
+.qz-box>p{margin:3px 0;font:12px/18px SimSun;color:#e6f0ff}
+.qz-album{margin-top:6px;padding-top:5px;border-top:1px dashed #2b4c80}
+.qz-album-head{display:flex;justify-content:space-between;color:#ffd982;margin-bottom:4px;font-size:12px;line-height:16px}
+.qz-album-head span{color:#9cc1ef;font-size:11px}
+.qz-photo{position:relative;display:block;border:1px solid #6b8fc2;padding:2px;background:#081226;cursor:pointer}
+.qz-photo img{width:214px;max-width:100%;height:112px;object-fit:cover;display:block}
+.tall .qz-photo img{width:190px;height:96px}
+.qz-photo span{position:absolute;right:8px;bottom:6px;color:#ff9e42;font:bold 10px 'Courier New',monospace;text-shadow:1px 1px #281003}
+.qz-msg{padding:5px 0;border-bottom:1px dashed #254373}
+.qz-msg:last-child{border-bottom:0}
+.qz-msg>div{display:flex;justify-content:space-between;color:#8eb7eb;font-size:11px}
+.qz-msg b{color:#ffe49c}
+.qz-msg p{margin:3px 0 0;color:#e3eeff;font-size:12px}

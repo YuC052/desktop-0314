@@ -9,9 +9,11 @@ export interface ValidationIssue {
   message: string
 }
 
-const VALID_APPS = new Set<AppId>(['ie', 'qq', 'chat', 'player', 'viewer'])
-const VALID_PAGES = new Set<Page>(['forum', 'news', 'missing', 'broken'])
-const VALID_SOUNDS = new Set<Sound>(['qq', 'knock', 'key', 'click', 'double', 'error', 'noise', 'tape'])
+const VALID_APPS = new Set<AppId>(['ie', 'qq', 'chat', 'player', 'viewer', 'notepad'])
+const VALID_PAGES = new Set<Page>(['forum', 'news', 'missing', 'broken', 'qzone'])
+const VALID_SOUNDS = new Set<Sound>([
+  'qq', 'knock', 'key', 'click', 'double', 'error', 'noise', 'tape', 'alarm', 'bsod', 'heartbeat'
+])
 
 export function estimateActionMs(action: Action): number {
   switch (action[0]) {
@@ -19,6 +21,7 @@ export function estimateActionMs(action: Action): number {
     case 'shake':
       return Math.max(0, action[1])
     case 'move':
+    case 'hijack':
     case 'scroll':
     case 'navigate':
       return Math.max(0, action[2])
@@ -33,6 +36,8 @@ export function estimateActionMs(action: Action): number {
       for (const s of strokes(action[1])) total += Math.max(0, s.wait)
       return total
     }
+    case 'notepadType':
+      return Array.from(action[1]).length * Math.max(20, action[2] ?? 95)
     case 'zoom':
       return Math.max(0, action[4])
     default:
@@ -50,7 +55,7 @@ export function collectScriptSelectors(show: Show): string[] {
   const seen = new Set<string>()
   for (const scene of show.scenes) {
     for (const action of scene.actions) {
-      if (action[0] === 'move' || action[0] === 'focus') seen.add(action[1])
+      if (action[0] === 'move' || action[0] === 'hijack' || action[0] === 'focus') seen.add(action[1])
     }
   }
   return [...seen]
@@ -84,6 +89,7 @@ export function validateShow(show: Show): ValidationIssue[] {
       const a = scene.actions[ai]
       switch (a[0]) {
         case 'move':
+        case 'hijack':
         case 'focus':
           if (!a[1] || !a[1].trim()) {
             issues.push({ level: 'error', scene: si, action: ai, message: `动作 ${a[0]} 缺少有效的 DOM 选择器` })

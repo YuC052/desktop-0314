@@ -1,5 +1,5 @@
 import { errorOrigin,initialState,layout,people } from './layout'
-import type { AppId,Aspect,Page,Pane,Show,State } from './types'
+import type { AppId,Aspect,AvMeta,Page,Pane,Show,State } from './types'
 
 export class Store {
   private value:State
@@ -18,7 +18,7 @@ export class Store {
     const windows={...this.value.windows}
     const boxes=layout(aspect)
     for(const id of Object.keys(boxes) as AppId[]) windows[id]={...windows[id],...boxes[id]}
-    const dialogs=this.value.dialogs.map((d,i)=>({...d,...errorOrigin(aspect,i)}))
+    const dialogs=this.value.dialogs.map((d,i)=>({...d,...errorOrigin(aspect,i,d.kind)}))
     this.patch({aspect,windows,dialogs})
   }
   pane(id:AppId, delta:Partial<Pane>) {
@@ -38,6 +38,7 @@ export class Store {
     if(id==='chat') this.patch({ip:false,ime:null,typing:false})
     if(id==='player') this.patch({playing:false})
     if(id==='viewer') this.patch({photo:{x:.5,y:.5,zoom:1}})
+    if(id==='notepad') this.patch({notepad:{...this.value.notepad,typing:false}})
   }
   friend(id:string){
     return people(this.show).find(p=>p.id===id)
@@ -54,8 +55,13 @@ export class Store {
   }
   error(title:string,text:string) {
     const s=this.value,z=s.top+1
-    const {x,y}=errorOrigin(s.aspect,s.dialogs.length)
-    this.patch({top:z,dialogs:[...s.dialogs,{id:z,title,text,x,y,z}]})
+    const {x,y}=errorOrigin(s.aspect,s.dialogs.length,'error')
+    this.patch({top:z,dialogs:[...s.dialogs,{id:z,title,text,x,y,z,kind:'error'}]})
+  }
+  avAlert(title:string,text:string,av:AvMeta) {
+    const s=this.value,z=s.top+1
+    const {x,y}=errorOrigin(s.aspect,s.dialogs.length,'av')
+    this.patch({top:z,dialogs:[...s.dialogs,{id:z,title,text,x,y,z,kind:'av',av}]})
   }
   dialog(id:number,pos?:Partial<{x:number;y:number;z:number}>) {
     const s=this.value

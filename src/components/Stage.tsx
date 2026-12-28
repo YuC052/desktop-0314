@@ -1,5 +1,5 @@
 import { useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore } from 'react'
-import type { Glitch,Speed } from '../engine/types'
+import type { Aspect,Episode,Glitch,Speed } from '../engine/types'
 import { sizes } from '../engine/layout'
 import { useDirector,useStage } from './context'
 import { Desktop } from './xp/Desktop'
@@ -29,7 +29,15 @@ function fullscreen(){
   if(document.fullscreenElement)void document.exitFullscreen()
   else void document.documentElement.requestFullscreen().catch(()=>{})
 }
-function Control({clean}:{clean:boolean}){
+interface StageProps {
+  clean: boolean
+  autoplay: boolean
+  episodes?: readonly Episode[]
+  episodeId?: string
+  onEpisodeChange?: (id: string) => void
+  onAspectChange?: (aspect: Aspect) => void
+}
+function Control({clean,episodes,episodeId,onEpisodeChange,onAspectChange}:Omit<StageProps,'autoplay'>){
   const {d,s}=useStage()
   const snap=useSyncExternalStore(d.subscribe,d.get)
   const [hide,setHide]=useState(clean)
@@ -78,9 +86,11 @@ function Control({clean}:{clean:boolean}){
       <span className="counter">{time(snap.time)} / {time(d.duration)}</span>
       <select aria-label="播放倍速" value={snap.speed} onChange={e=>{d.speed(Number(e.target.value) as Speed);e.target.blur()}}>
         {[1,2,4].map(v=><option key={v} value={v}>{v}x</option>)}</select>
+      {episodes&&episodes.length>1&&<select aria-label="选择剧集" value={episodeId??episodes[0].id} onChange={e=>{onEpisodeChange?.(e.target.value);e.target.blur()}}>
+        {episodes.map(ep=><option key={ep.id} value={ep.id}>{ep.code}　{ep.title}</option>)}</select>}
       <select aria-label="选择幕" value={snap.scene} onChange={e=>{d.seek(+e.target.value);e.target.blur()}}>
         {d.show.scenes.map((a,i)=><option key={a.title} value={i}>{'0'+(i+1)}　{a.title}</option>)}</select>
-      <button title="切换画幅并重置本幕" onClick={()=>d.aspect(s.aspect==='wide'?'tall':'wide')}>{s.aspect==='wide'?'16:9':'9:16'}</button>
+      <button title="切换画幅并重置本幕" onClick={()=>{const next=s.aspect==='wide'?'tall':'wide';d.aspect(next);onAspectChange?.(next)}}>{s.aspect==='wide'?'16:9':'9:16'}</button>
       <button onClick={()=>setSettings(!settings)}>滤镜 ▾</button>
       <button title="切换声音" onClick={()=>{d.audio.mute(!muted);setMuted(!muted)}}>{muted?'已静音':'声音'}</button>
       <button onClick={fullscreen} title="全屏 (F)">全屏</button>
@@ -126,7 +136,7 @@ function SceneFrame(){
     <div className="vignette"/><div className="scanlines"/>
   </div>
 }
-export function Stage({clean,autoplay}:{clean:boolean;autoplay:boolean}){
+export function Stage({clean,autoplay,episodes,episodeId,onEpisodeChange,onAspectChange}:StageProps){
   const d=useDirector()
   useEffect(()=>{
     if(autoplay)d.play(true)
@@ -134,5 +144,5 @@ export function Stage({clean,autoplay}:{clean:boolean;autoplay:boolean}){
     window.addEventListener('pointerdown',unlock)
     return ()=>window.removeEventListener('pointerdown',unlock)
   },[autoplay,d])
-  return <><Symbols/><Filters/><main><SceneFrame/></main><Control clean={clean}/></>
+  return <><Symbols/><Filters/><main><SceneFrame/></main><Control clean={clean} episodes={episodes} episodeId={episodeId} onEpisodeChange={onEpisodeChange} onAspectChange={onAspectChange}/></>
 }

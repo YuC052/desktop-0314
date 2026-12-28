@@ -2,6 +2,7 @@ import { useEffect,useLayoutEffect,useRef,useState } from 'react'
 import { useStage } from '../context'
 import { XPWindow } from '../xp/Window'
 import { Icon,type IconKey } from '../xp/Icon'
+import { Face } from './Face'
 import type { Page } from '../../engine/types'
 
 function Forum(){
@@ -36,10 +37,86 @@ function Forum(){
     <p className="forum-end"><a onClick={()=>store.scroll(0)}>返回顶部</a>　|　<a onClick={()=>d.browse('forum')}>返回{forum.bar}</a>　　©2006 Baidu</p>
   </div>
 }
+function Qzone(){
+  const {assets:{qzone,photo},d,store}=useStage()
+  const q=qzone ?? {
+    owner:'听雨的深夜空间',
+    subtitle:'天亮以前，不说再见。',
+    mood:'凌晨三点，机房只剩下一盏灯。',
+    entryTitle:'[置顶] 别再去星河网吧 17 号机了',
+    entryDate:'2006-08-17 03:14',
+    entryLines:['昨晚关灯前我明明把所有机器都关了。','照片里后门站着的那个人，穿的是我的外套。'],
+    albumTitle:'星河网吧_旧相册 (1)',
+    visitors:[
+      {name:'风过无痕',face:'boy' as const,time:'02:49',note:'东河市'},
+      {name:'寂寞沙洲冷',face:'moon' as const,time:'02:56',note:'东河市'},
+      {name:'听雨',face:'cat' as const,time:'03:14',note:'来自 17 号机',eerie:true}
+    ],
+    guestbook:[
+      {author:'夏天的橘子',time:'2006-08-17 21:10',text:'踩踩空间~ 好久没见你上线了，怎么头像一直灰着？'},
+      {author:'218.76.＊.＊',time:'2006-08-18 02:53',text:'别点那张合照，后门封了半年了，里面根本不该有人。'}
+    ]
+  }
+  return <div className="qzone">
+    <div className="qz-topbar">
+      <span>Q-Zone 3.0</span>
+      <div><a onClick={()=>d.browse('forum')}>贴吧</a> | <a onClick={()=>d.browse('news')}>新闻</a> | <a onClick={()=>store.open('qq')}>QQ 面板</a></div>
+    </div>
+    <header className="qz-banner">
+      <div className="qz-stars" aria-hidden="true">✦ ✧ ★ ･ ｡ ﾟ ☆ ∴ ｡ *</div>
+      <h1>{q.owner}</h1>
+      <p>{q.subtitle}</p>
+      <nav className="qz-nav">
+        <b>主页</b><a onClick={()=>store.scroll(0)}>日志</a><a onClick={()=>store.open('viewer')}>相册</a>
+        <a onClick={()=>store.scroll(220)}>留言板</a><a onClick={()=>d.browse('broken')}>个人档</a>
+      </nav>
+    </header>
+    <div className="qz-grid">
+      <aside className="qz-side">
+        <section className="qz-box">
+          <h3>空间主人</h3>
+          <div className="qz-owner">
+            <Face id="cat" size={46} status="离线"/>
+            <div><b>听雨</b><small>402178691</small><p>{q.mood}</p></div>
+          </div>
+        </section>
+        <section className="qz-box" id="qzone-visitors">
+          <h3>最近访客</h3>
+          {q.visitors.map((v,i)=><div key={i} id={v.eerie?'visitor-eerie':undefined} className={'qz-visitor'+(v.eerie?' eerie':'')}>
+            <Face id={v.face} size={22} status={v.eerie?'离线':'在线'}/>
+            <div><b>{v.name}</b><small>{v.time} · {v.note}</small></div>
+          </div>)}
+        </section>
+      </aside>
+      <div className="qz-main">
+        <section className="qz-box" id="qzone-entry">
+          <h3>最新日志</h3>
+          <h4>{q.entryTitle}</h4>
+          <div className="qz-date">发表于 {q.entryDate}　分类：深夜随笔　阅读(17)</div>
+          {q.entryLines.map((line,i)=><p key={i}>{line}</p>)}
+          <div className="qz-album">
+            <div className="qz-album-head"><b>{q.albumTitle}</b><span>点击查看大图</span></div>
+            <button id="qzone-photo" className="qz-photo" onClick={()=>store.open('viewer')} onDoubleClick={()=>store.open('viewer')}>
+              <img src={photo.src} alt={photo.name}/><span>{photo.date}</span>
+            </button>
+          </div>
+        </section>
+        <section className="qz-box" id="qzone-guestbook">
+          <h3>留言板</h3>
+          {q.guestbook.map((g,i)=><div key={i} className="qz-msg">
+            <div><b>{g.author}</b><span>{g.time}</span></div>
+            <p>{g.text}</p>
+          </div>)}
+        </section>
+      </div>
+    </div>
+  </div>
+}
 function WebPage(){
   const {assets:{news},d,s}=useStage()
   switch(s.web.page){
     case 'forum':return <Forum/>
+    case 'qzone':return <Qzone/>
     case 'news':return <div className="news">
       <h1>{news.site}</h1><div className="news-nav"><a onClick={()=>d.browse('forum')}>首页</a>　|　东河新闻　|　社会民生　|　教育　|　服务　|　分类信息</div>
       <h2>{news.title}</h2><div className="news-date">{news.date}　　来源：{news.site}</div>

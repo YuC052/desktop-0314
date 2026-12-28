@@ -44,8 +44,33 @@ export function XPWindow({id,title,children,skin='',fixed}:WindowProps){
 }
 export function ErrorDialog({data}:{data:Dialog}){
   const {s,store}=useStage()
-  const box={x:data.x,y:data.y,w:354,h:145}
+  const isAv=data.kind==='av'
+  const box={x:data.x,y:data.y,w:isAv?396:354,h:isAv?192:145}
   const close=()=>store.dialog(data.id)
+  if(isAv){
+    return <article className={'window dialog av-dialog '+(data.z===store.front()?'active':'inactive')}
+      style={{top:data.y,left:data.x,width:box.w,height:box.h,zIndex:data.z}}
+      onPointerDown={()=>{if(data.z!==store.front())store.dialog(data.id,{z:s.top+1})}}>
+      <div className="caption" onPointerDown={e=>drag(e,box,pos=>store.dialog(data.id,pos))}>
+        <Icon name="shield" size={16}/><b>{data.title}</b>
+        <div className="caption-controls"><button className="close" aria-label="关闭警报" onClick={close}/></div>
+      </div>
+      <div className="window-body">
+        <div className="av-banner"><Icon name="shield" size={32}/><div>
+          <strong>{data.av?.level ?? '高危病毒警报 · 实时监控拦截失败'}</strong>
+          <small>风险对象：{data.av?.threat ?? 'Trojan.Win32.Unknown'}</small>
+        </div></div>
+        <div className="av-meta inset">
+          <div><b>文件路径：</b><code>{data.av?.file ?? 'C:\\WINDOWS\\system32\\xinghe17.exe'}</code></div>
+          <div><b>处理结果：</b><span className="av-fail">{data.text}</span></div>
+        </div>
+        <div className="av-actions">
+          <button className="xp-btn primary" onClick={close}>强行隔离(Q)</button>
+          <button className="xp-btn" onClick={close}>忽略(I)</button>
+        </div>
+      </div>
+    </article>
+  }
   return <article className={'window dialog '+(data.z===store.front()?'active':'inactive')}
     style={{top:data.y,left:data.x,width:box.w,height:box.h,zIndex:data.z}}
     onPointerDown={()=>{if(data.z!==store.front())store.dialog(data.id,{z:s.top+1})}}>

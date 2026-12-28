@@ -79,6 +79,18 @@ const icons={
   error:<><circle cx="24" cy="24" r="21" fill={u('red')} stroke="#9d190e"/><path d="M14 14l20 20m-20 0 20-20" stroke="white" strokeWidth="6"/></>,
   help:<><circle cx="24" cy="24" r="21" fill={u('blue')}/><text fill="white" x="14" y="37" fontSize="36" fontWeight="bold">?</text></>,
   note:<>{doc}<path d="M15 16h18M15 22h18M15 28h18M15 34h13" stroke="#52789b" strokeWidth="2"/></>,
+  notepad:<g strokeLinejoin="round">
+    <path d="M9 8h30v36H9z" fill={u('paper')} stroke="#48668b" strokeWidth="1.6"/>
+    <path d="M9 8h30v7H9z" fill={u('aqua')} stroke="#1c5d99" strokeWidth="1.4"/>
+    <path d="M14 4v7M21 4v7M28 4v7M35 4v7" stroke="#2c3e5a" strokeWidth="2.4" strokeLinecap="round"/>
+    <path d="M14 21h20M14 27h20M14 33h15" stroke="#5b7aa1" strokeWidth="2"/>
+  </g>,
+  shield:<g strokeLinejoin="round">
+    <path d="M24 3L6 10v13c0 12 8 19 18 22 10-3 18-10 18-22V10z" fill={u('red')} stroke="#7c0a08" strokeWidth="1.8"/>
+    <path d="M24 7L10 12.5v10c0 9 6 14.8 14 17.4 8-2.6 14-8.4 14-17.4v-10z" fill={u('gold')} opacity=".92"/>
+    <path d="M24 14v12" stroke="#990c08" strokeWidth="4.4" strokeLinecap="round"/>
+    <circle cx="24" cy="32.5" r="2.6" fill="#990c08"/>
+  </g>,
   disc:<><circle cx="24" cy="24" r="20" fill={u('steel')} stroke="#454c65"/><path d="M24 24L6 16Q7 9 18 5L24 24l16 8-8 9" fill="#f8f1c4"/><circle cx="24" cy="24" r="5" fill="#e2ebff" stroke="#384b74"/></>
 } satisfies Record<string,ReactNode>
 

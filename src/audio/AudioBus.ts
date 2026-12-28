@@ -8,7 +8,10 @@ const durations: Record<Sound, number> = {
   qq: 0.48,
   error: 0.72,
   noise: 0.62,
-  tape: 8
+  tape: 8,
+  alarm: 0.92,
+  bsod: 0.95,
+  heartbeat: 0.78
 }
 
 type Route = { node: AudioBufferSourceNode; gain: GainNode }
@@ -113,7 +116,13 @@ export class AudioBus {
     const route = this.source(name, interactive ? 1 : this.speed)
     if (!route) return
     const { node, gain } = route
-    gain.gain.value = name === 'key' ? 0.56 : name === 'error' ? 0.58 : name === 'knock' ? 0.88 : 0.78
+    gain.gain.value =
+      name === 'key' ? 0.56
+      : name === 'error' ? 0.58
+      : name === 'knock' || name === 'heartbeat' ? 0.88
+      : name === 'alarm' ? 0.62
+      : name === 'bsod' ? 0.76
+      : 0.78
     this.active.add(node)
     node.onended = () => {
       this.active.delete(node)
@@ -266,6 +275,30 @@ function synth(ctx: AudioContext, name: Sound) {
         v =
           (mid - low) * 0.38 * (0.65 + 0.35 * Math.sin(62 * t)) * Math.exp(-t * 2.6) +
           0.11 * Math.sin(tau * 100 * t) * Math.exp(-t * 3.8)
+        break
+      case 'alarm':
+        // Classic 2006 antivirus shrill dual-tone siren alert
+        for (const start of [0, 0.24, 0.48]) {
+          const a = t - start
+          if (a >= 0 && a < 0.2) {
+            const hi = a < 0.1 ? 1240 : 880
+            const env = Math.min(1, a * 260) * Math.exp(-a * 6.5)
+            v += (0.42 * Math.sin(tau * hi * a) + 0.16 * Math.sin(tau * hi * 3 * a)) * env
+          }
+        }
+        break
+      case 'bsod':
+        // CRT relay power-off snap + descending coil whine + deep sub thump
+        v =
+          0.55 * pulse(0, 82, 9.5, 0.12, -38) +
+          0.26 * pulse(0.01, 1650, 26, 0.45, -1200) +
+          (mid - low) * 0.32 * Math.exp(-t * 6.5)
+        break
+      case 'heartbeat':
+        // Double low-end lub-dub horror pulse
+        v =
+          0.78 * pulse(0, 62, 11.5, 0.02, -24) +
+          0.58 * pulse(0.24, 54, 10.5, 0.02, -18)
         break
       case 'tape': {
         // Warm melancholic midnight cassette radio loop (8s); turns eerie when snagged at 0.63x

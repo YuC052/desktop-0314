@@ -72,7 +72,7 @@ export class Pointer {
   }
   home() {
     this.at={x:this.surface.width*.57,y:this.surface.height*.46}
-    this.el.classList.remove('down')
+    this.el.classList.remove('down','hijacked')
     this.render(0)
   }
   move(selector:string,duration:number,x?:number,y?:number) {
@@ -90,6 +90,25 @@ export class Pointer {
       this.at={x:axis(start.x,end.x,nx,t),y:axis(start.y,end.y,ny,t)}
       this.render(this.clock.now)
     })
+  }
+  // Eerie cursor hijack: fights user resistance in the first third, then snaps forcefully to target.
+  async hijack(selector:string,duration:number,x?:number,y?:number) {
+    const start=this.at, end=this.surface.target(selector,x,y)
+    const token=this.clock.generation
+    this.el.classList.add('hijacked')
+    try {
+      await this.clock.tween(duration,t=>{
+        const resist=t<.32 ? -Math.sin(t/.32*Math.PI)*.09 : 0
+        const snap=curve.out(clamp((t-.18)/.82,0,1))
+        const p=clamp(snap+resist, -0.08, 1)
+        const tremor=Math.sin(t*58)*(1-t)*9.5
+        const tremorY=Math.cos(t*43)*(1-t)*7.5
+        this.at={x:mix(start.x,end.x,p)+tremor, y:mix(start.y,end.y,p)+tremorY}
+        this.render(this.clock.now)
+      })
+    } finally {
+      if(token===this.clock.generation) this.el.classList.remove('hijacked')
+    }
   }
   render(t:number){
     const x=this.at.x+Math.sin(t*.024)*.32+Math.cos(t*.013)*.35

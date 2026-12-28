@@ -196,6 +196,11 @@ export class Director {
       case 'wait':return c.wait(a[1])
       case 'sound':return this.sound(a[1])
       case 'move':this.ensureTarget(a[1]);return this.pointer.move(a[1],a[2],a[3],a[4])
+      case 'hijack':
+        this.ensureTarget(a[1])
+        patch({hijacked:true})
+        try { return await this.pointer.hijack(a[1],a[2],a[3],a[4]) }
+        finally { if(c.generation===token)patch({hijacked:false}) }
       case 'click':this.sound(a[1]==='double'?'double':'click');return this.pointer.press(a[1]==='double')
       case 'focus':this.ensureTarget(a[1]);return this.camera.focus(a[1],{scale:a[2],duration:a[3],ease:a[4]})
       case 'reset':return this.camera.reset(a[1])
@@ -235,6 +240,30 @@ export class Director {
       case 'play':return patch({playing:a[1]})
       case 'glitch':return patch({glitch:a[1]})
       case 'error':this.sound('error');return flushSync(()=>store.error(a[1],a[2]))
+      case 'av':
+        this.sound('alarm')
+        return flushSync(()=>store.avAlert(a[1].title,a[1].detail,{threat:a[1].threat,file:a[1].file,level:a[1].level}))
+      case 'notepad':
+        return patch({notepad:{...store.get().notepad,text:a[1],file:a[2]??store.get().notepad.file,typing:false}})
+      case 'notepadType':{
+        const chars=Array.from(a[1])
+        const stepMs=Math.max(20,a[2]??95)
+        patch({notepad:{...store.get().notepad,typing:true}})
+        for(const ch of chars){
+          if(token!==c.generation)throw new Cut()
+          if(ch.trim())this.sound('key')
+          const cur=store.get().notepad
+          patch({notepad:{...cur,text:cur.text+ch,typing:true}})
+          await c.wait(stepMs)
+        }
+        if(token===c.generation)patch({notepad:{...store.get().notepad,typing:false}})
+        return
+      }
+      case 'blackout':return patch({blackout:a[1]})
+      case 'bsod':
+        if(a[1])this.sound('bsod')
+        return patch({bsod:a[1],playing:a[1]?false:s.playing,stuck:a[1]?false:s.stuck})
+      case 'titlecard':return patch({titlecard:a[1]})
     }
   }
   browse(page:Page,index?:number) {
