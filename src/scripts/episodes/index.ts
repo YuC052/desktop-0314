@@ -11,11 +11,16 @@ import { ep09 } from './ep09'
 import { ep10 } from './ep10'
 import { ep11 } from './ep11'
 import { ep12 } from './ep12'
+import { ep13 } from './ep13'
+import { ep14 } from './ep14'
+import { ep15 } from './ep15'
+import { ep16 } from './ep16'
 
 export const episodes: readonly Episode[] = [
   ep01, ep02, ep03, ep04,
   ep05, ep06, ep07, ep08,
-  ep09, ep10, ep11, ep12
+  ep09, ep10, ep11, ep12,
+  ep13, ep14, ep15, ep16
 ]
 
 export interface SeasonMeta {
@@ -25,7 +30,7 @@ export interface SeasonMeta {
   episodes: readonly Episode[]
 }
 
-export const seasons: readonly SeasonMeta[] = [1, 2, 3].map(num => {
+export const seasons: readonly SeasonMeta[] = Array.from(new Set(episodes.map(ep => ep.season))).map(num => {
   const list = episodes.filter(ep => ep.season === num)
   return {
     season: num,

@@ -10,7 +10,8 @@ export function MailClient() {
   const selected = items.find(m => m.id === s.mail.selectedId) ?? items[0]
   const unreadCount = items.filter(m => m.unread).length
   const folder = assets.mail?.folder ?? '收件箱'
-  const account = assets.mail?.account ?? 'Outlook Express'
+  const clientTitle = assets.mail?.clientTitle ?? 'Outlook Express'
+  const account = assets.mail?.account ?? clientTitle
 
   useLayoutEffect(() => {
     if (preview.current) preview.current.scrollTop = 0
@@ -23,7 +24,7 @@ export function MailClient() {
   }
 
   return (
-    <XPWindow id="mail" title={`${folder} - Outlook Express`}>
+    <XPWindow id="mail" title={`${folder} - ${clientTitle}`}>
       <div className="mail-menu tool-row">
         <i className="grip" />
         {['文件(F)', '编辑(E)', '查看(V)', '工具(T)', '邮件(M)', '帮助(H)'].map(label => (
@@ -35,7 +36,7 @@ export function MailClient() {
         <button onClick={() => store.open('qq')}><Icon name="mail" size={20} />创建邮件</button>
         <button onClick={() => store.open('ie')}><Icon name="refresh" size={20} />发送/接收</button>
         <i className="divider" />
-        <button onClick={() => store.error('Outlook Express', '服务器拒绝删除归档记录。')}><Icon name="stop" size={19} />删除</button>
+        <button onClick={() => store.error(clientTitle, '服务器拒绝删除归档记录。')}><Icon name="stop" size={19} />删除</button>
         <span className="mail-account">{account}</span>
       </div>
       <div className="mail-layout">

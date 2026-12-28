@@ -40,6 +40,7 @@ export class Store {
     if(id==='viewer') this.patch({photo:{x:.5,y:.5,zoom:1}})
     if(id==='notepad') this.patch({notepad:{...this.value.notepad,typing:false}})
     if(id==='cmd') this.patch({cmd:{...this.value.cmd,typing:false}})
+    if(id==='his') this.patch({his:{...this.value.his,typing:false}})
   }
   friend(id:string){
     return people(this.show).find(p=>p.id===id)

@@ -116,6 +116,46 @@
 .mail-body{padding:8px 11px;font:13px/21px SimSun,serif;color:#111}
 .mail-body p{margin:0 0 6px}
 .mail-empty{padding:16px;color:#777}
+.his-menu{height:22px}
+.his-menu button{padding:2px 6px}
+.his-term{margin-left:auto;font:11px Tahoma,SimSun;color:#1c477a;padding-right:6px}
+.his-search{height:30px;gap:5px;padding:2px 6px;font:12px SimSun;color:#1b2e47}
+.his-query-box{flex:1;min-width:0;height:22px;background:#fff;display:flex;align-items:center;padding:0 5px;position:relative}
+.his-query-box input{flex:1;min-width:0;border:0;background:transparent;font:bold 12px/18px 'Courier New',SimSun,monospace;color:#0e2c59}
+.his-caret{width:2px;height:14px;background:#0e2c59;opacity:var(--blink);flex:none}
+.his-search .classic{height:22px;padding:0 8px;font:12px SimSun;color:#111}
+.his-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding:4px 6px;background:#ece9d8}
+.his-list{height:88px;flex:none;background:#fff;overflow-y:auto}
+.his-list table{width:100%;border-collapse:collapse;table-layout:fixed;font:12px/17px SimSun,Tahoma,sans-serif}
+.his-list th{position:sticky;top:0;background:linear-gradient(#fff,#ece9d8);border-right:1px solid #cbc7b8;border-bottom:1px solid #aba698;padding:2px 6px;text-align:left;font-weight:normal;color:#222}
+.his-list td{padding:2px 6px;border-bottom:1px solid #edf0f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.his-list code{font:11px 'Courier New',monospace;color:#16407a}
+.his-list tbody tr{cursor:pointer}
+.his-list tbody tr.eerie{background:#fff0f2;color:#a10c14;font-weight:bold}
+.his-list tbody tr.eerie code{color:#a10c14}
+.his-list tbody tr.selected{background:#316ac5;color:#fff}
+.his-list tbody tr.selected code{color:#fff}
+.his-detail{flex:1;min-height:0;background:#fff;overflow-y:auto;padding:5px 8px;user-select:text}
+.his-chart-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #2b5a99;padding-bottom:3px;margin-bottom:4px;font:bold 13px/17px SimSun;color:#11366b}
+.his-badge{padding:1px 6px;border:1px solid #6b91c2;background:#e8f2ff;color:#144685;font:bold 11px SimSun}
+.his-badge.eerie{border-color:#c22d37;background:#ffe8ea;color:#a80d16}
+.his-meta-table{width:100%;border-collapse:collapse;table-layout:fixed;font:12px/16px SimSun,Tahoma,sans-serif;margin-bottom:4px}
+.his-meta-table th,.his-meta-table td{border:1px solid #b8c6d9;padding:2px 5px;vertical-align:middle}
+.his-meta-table th{width:14%;background:#eef4fc;color:#27446b;text-align:left;font-weight:normal;white-space:nowrap}
+.his-meta-table td{width:36%;color:#141414;overflow-wrap:break-word}
+.his-meta-table td.eerie-val{color:#b00d15;background:#fff4f5;font-weight:bold}
+.his-evidence-bar{display:flex;align-items:center;gap:6px;padding:3px 6px;background:#f4f7fb;border:1px solid #c2d2e6;margin-bottom:4px;font:12px SimSun;color:#284266}
+.his-evidence-btn{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;background:#fff;border:1px solid #7f9db9;color:#0b429c;text-decoration:underline;cursor:pointer;font:12px SimSun}
+.his-evidence-btn:hover{background:#e9f2ff}
+.his-notes{border-top:1px dashed #b5c4d6;padding-top:4px;font:12px/17px SimSun,serif;color:#1a1a1a}
+.his-notes-title{font-weight:bold;color:#1c3d6e;margin-bottom:2px}
+.his-notes p{margin:0 0 3px}
+.his-notes p.eerie-note{color:#9e0b13;font-weight:bold}
+.his-empty{padding:16px;color:#777}
+.his-status{display:flex;justify-content:space-between;align-items:center;height:20px;flex:none;background:#ece9d8;border-top:1px solid #c7c4b8;padding:0 8px;font:11px Tahoma,SimSun;color:#333}
+.tall .his-list{height:82px}
+.tall .his-meta-table th{width:17%;padding:2px 4px}
+.tall .his-meta-table td{width:33%;padding:2px 4px}
 .taskbar{display:flex;position:absolute;bottom:0;left:0;right:0;height:31px;align-items:center;z-index:100000;color:white;box-shadow:inset 0 1px #467CE0;background:linear-gradient(#2167cd,#5799ed 6%,#3985ea 12%,#2366e2 19%,#215ad9 42%,#225ddc 70%,#1a51c6 90%,#123f9d)}
 .start-btn{display:flex;align-items:center;justify-content:center;color:white;width:95px;height:31px;gap:4px;border-radius:0 12px 12px 0;flex:none;padding-right:6px;font:bold italic 16px SimSun,sans-serif;letter-spacing:1px;text-shadow:1px 2px 1px #145018;background:radial-gradient(ellipse at top left,#c5e9815c,transparent 43%),linear-gradient(#65ac55,#87c870 7%,#54ab45 15%,#35952a 31%,#3da23b 67%,#388a2c 86%,#1e6b22 98%);box-shadow:inset -3px 0 5px #25551e,2px 0 3px #133483}
 .start-btn .icon{filter:drop-shadow(1px 1px 1px #0009)}

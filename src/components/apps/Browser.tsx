@@ -180,12 +180,54 @@ function RadioPage(){
     </div>
   </div>
 }
+function TianyaPage(){
+  const {assets:{tianya,photo},d,store}=useStage()
+  const t=tianya ?? {
+    board:'莲蓬鬼话',
+    title:'深夜在市医院地下旧病案库值班，1999年的封存袋里掉出一张去年失踪主播的工牌',
+    clicks:314,
+    replies:17,
+    year:'2009',
+    posts:[]
+  }
+  return <div className="tianya">
+    <div className="ty-topbar">
+      <span><Icon name="tianya" size={14}/> <b>天涯社区</b> · tianya.cn</span>
+      <div><a onClick={()=>d.browse('tianya')}>天涯首页</a> | <a onClick={()=>d.browse('forum')}>东河贴吧</a> | <a onClick={()=>d.browse('news')}>东河新闻</a> | <a onClick={()=>store.open('his')}>病案终端</a></div>
+    </div>
+    <div className="ty-crumb">
+      <span>当前位置：<a onClick={()=>d.browse('tianya')}>天涯社区</a> &gt; <a>天涯杂谈</a> &gt; <b>{t.board}</b></span>
+      <small>点击：{t.clicks}　回复：{t.replies}</small>
+    </div>
+    <header className="ty-title-bar">
+      <h1>{t.title}</h1>
+      <div className="ty-sub"><span>只看楼主</span>　|　<a onClick={()=>store.open('viewer')}>看图模式</a>　|　<span>收藏本帖</span></div>
+    </header>
+    <div className="ty-posts">
+      {t.posts.map((p,i)=><article key={i} id={'ty-post-'+(i+1)} className={'ty-post'+(p.eerie?' eerie':'')}>
+        <div className="ty-post-meta">
+          <span>{i===0?'【楼主】':`${i}楼`}　作者：<b>{p.author}</b></span>
+          <time className="ty-date">回复日期：{p.date}</time>
+        </div>
+        <div className="ty-post-body">
+          <div className="ty-copy">{p.text}</div>
+          {p.photo&&<button id="ty-photo" className="ty-photo" onClick={()=>store.open('viewer')} onDoubleClick={()=>store.open('viewer')}>
+            <img src={photo.src} alt={photo.name}/><span>{photo.date}</span>
+          </button>}
+          {p.page&&<a className="ty-link" onClick={()=>d.browse(p.page!)}>{p.link}</a>}
+        </div>
+      </article>)}
+    </div>
+    <p className="ty-end"><a onClick={()=>store.scroll(0)}>返回顶部</a>　|　<a onClick={()=>d.browse('tianya')}>返回{t.board}</a>　　©1999-{t.year ?? '2009'} 天涯社区 Tianya.cn</p>
+  </div>
+}
 function WebPage(){
   const {assets:{news,brokenText},d,s}=useStage()
   switch(s.web.page){
     case 'forum':return <Forum/>
     case 'qzone':return <Qzone/>
     case 'radio':return <RadioPage/>
+    case 'tianya':return <TianyaPage/>
     case 'news':return <div className="news">
       <h1>{news.site}</h1><div className="news-nav"><a onClick={()=>d.browse('forum')}>首页</a>　|　东河新闻　|　社会民生　|　教育　|　服务　|　分类信息</div>
       <h2>{news.title}</h2><div className="news-date">{news.date}　　来源：{news.site}</div>
@@ -204,7 +246,7 @@ function WebPage(){
 export function Browser(){
   const {s,assets,store,d}=useStage()
   const {page,scroll,progress,history,index}=s.web
-  const site=assets.web[page] ?? {title:'东河午夜网络电台 FM 93.14',url:'http://fm9314.dh-radio.example/live/'}
+  const site=assets.web[page] ?? {title:'天涯社区 - 莲蓬鬼话',url:'http://www.tianya.cn/publicforum/content/no16/1/314005.shtml'}
   const [address,setAddress]=useState(site.url)
   const [menu,setMenu]=useState('')
   const [status,setStatus]=useState('')
@@ -220,7 +262,7 @@ export function Browser(){
   const menuItems=['文件(F)','编辑(E)','查看(V)','收藏(A)','工具(T)','帮助(H)'] as const
   const menuOffsets:Record<string,number>={'文件(F)':8,'编辑(E)':58,'查看(V)':108,'收藏(A)':158,'工具(T)':208,'帮助(H)':258,'历史记录':192}
   const pageEntries=(Object.keys(assets.web) as Page[]).filter(k=>assets.web[k]).map(k=>({
-    icon:(k==='radio'?'radio':'ie') as IconKey, label:assets.web[k]!.title, run:()=>d.browse(k)
+    icon:(k==='radio'?'radio':k==='tianya'?'tianya':'ie') as IconKey, label:assets.web[k]!.title, run:()=>d.browse(k)
   }))
   const menuActions:Record<string,{icon:IconKey;label:string;run:()=>void}[]>={
     '文件(F)':[

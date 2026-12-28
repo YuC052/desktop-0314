@@ -158,3 +158,28 @@
 .rd-post.eerie .rd-post-head{border-bottom-color:#7d2632;color:#ffbfc5}
 .rd-post.eerie .rd-post-head b{color:#ff7e88}
 .rd-post.eerie p{color:#ffe4e7;font-weight:bold}
+.tianya{background:#f5f9fc;color:#1a1a1a;min-height:100%;font:12px/1.5 SimSun,serif;padding-bottom:14px}
+.ty-topbar{display:flex;justify-content:space-between;align-items:center;height:24px;padding:0 10px;background:linear-gradient(#e7f2fc,#d2e6f7);border-bottom:1px solid #96bce0;color:#18477d;font:12px SimSun}
+.ty-topbar b{color:#0b3b75}
+.ty-crumb{display:flex;justify-content:space-between;align-items:center;padding:5px 12px;background:#eef5fb;border-bottom:1px solid #c3d9ee;color:#334c66}
+.ty-crumb small{color:#5e738a;font:11px Tahoma,SimSun}
+.ty-title-bar{padding:10px 14px 8px;background:#fff;border-bottom:2px solid #7aa7d6;text-align:center}
+.ty-title-bar h1{margin:0 0 5px;font:bold 17px/24px SimSun,serif;color:#0e3366}
+.ty-sub{font:12px SimSun;color:#556b82}
+.ty-posts{padding:8px 12px;display:flex;flex-direction:column;gap:8px}
+.ty-post{border:1px solid #c2d6ea;background:#fff}
+.ty-post-meta{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#e9f2fa;border-bottom:1px solid #c9dcf0;color:#27476b;font:12px SimSun}
+.ty-post-meta b{color:#003399}
+.ty-date{font:11px Tahoma,SimSun;color:#556b85}
+.ty-post-body{padding:9px 12px}
+.ty-copy{font:13px/22px SimSun,serif;white-space:pre-wrap;color:#111}
+.ty-photo{position:relative;display:block;max-width:100%;margin:7px 0 3px;border:1px solid #889fb8;padding:2px;cursor:pointer;background:#fff}
+.ty-photo img{width:248px;height:142px;object-fit:cover;display:block}
+.tall .ty-photo img{width:214px;height:122px}
+.ty-photo span{position:absolute;right:8px;bottom:6px;color:#ff9e42;font:bold 10px 'Courier New',monospace;text-shadow:1px 1px #281003;pointer-events:none}
+.ty-link{display:inline-block;margin-top:6px;font:12px SimSun}
+.ty-post.eerie{border-color:#c23842;background:#fff6f7}
+.ty-post.eerie .ty-post-meta{background:#ffe5e8;border-bottom-color:#e5a5ab;color:#8c0d16}
+.ty-post.eerie .ty-post-meta b,.ty-post.eerie .ty-date{color:#a80d16;font-weight:bold}
+.ty-post.eerie .ty-copy{color:#75070e;font-weight:bold}
+.ty-end{text-align:center;padding:12px 0 4px;color:#5b7085;font:12px SimSun}
