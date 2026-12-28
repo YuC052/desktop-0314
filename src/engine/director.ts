@@ -4,6 +4,7 @@ import { Clock, Cut } from './clock'
 import { Camera, Pointer, Surface } from './motion'
 import { strokes } from './ime'
 import { Store } from './store'
+import { validateShow, type ValidationIssue } from './validate'
 import type { Action,Aspect,Glitch,Page,Show,Snapshot,Sound,Speed } from './types'
 
 export class Director {
@@ -12,6 +13,7 @@ export class Director {
   readonly audio=new AudioBus()
   readonly duration:number
   readonly starts:number[]=[]
+  readonly issues:ValidationIssue[]
   camera!:Camera
   pointer!:Pointer
   private surface!:Surface
@@ -27,6 +29,7 @@ export class Director {
   constructor(readonly show:Show,aspect:Aspect) {
     this.store=new Store(show,aspect)
     this.duration=show.scenes.reduce((sum,scene)=>{this.starts.push(sum);return sum+scene.duration},0)
+    this.issues=validateShow(show)
   }
   subscribe=(fn:()=>void)=>{this.listeners.add(fn);return ()=>{this.listeners.delete(fn)}}
   get=()=>this.status
@@ -170,6 +173,21 @@ export class Director {
     this.update({done:true,time:this.duration})
   }
   private sound(key:Sound){ if(!this.clock.skip)this.audio.play(key) }
+  // Ensure a buddy target is visible even if the viewer switched QQ tabs or folded groups while paused.
+  private ensureTarget(selector:string) {
+    const match=/^#friend-([a-z0-9_-]+)$/i.exec(selector)
+    if(!match)return
+    const s=this.store.get()
+    const groupIndex=this.show.assets.groups.findIndex(g=>g.friends.some(f=>f.id===match[1]))
+    const needsTab=s.qqTab!==0
+    const needsUnfold=groupIndex>=0&&s.folded[groupIndex]
+    if(needsTab||needsUnfold) {
+      flushSync(()=>this.store.patch({
+        qqTab:0,
+        folded:needsUnfold?s.folded.map((v,i)=>i===groupIndex?false:v):s.folded
+      }))
+    }
+  }
   // Commit before measuring a new selector. Cursor and camera stay outside React.
   private async perform(a:Action,token:number) {
     const store=this.store,s=store.get(),c=this.clock
@@ -177,9 +195,9 @@ export class Director {
     switch(a[0]){
       case 'wait':return c.wait(a[1])
       case 'sound':return this.sound(a[1])
-      case 'move':return this.pointer.move(a[1],a[2],a[3],a[4])
+      case 'move':this.ensureTarget(a[1]);return this.pointer.move(a[1],a[2],a[3],a[4])
       case 'click':this.sound(a[1]==='double'?'double':'click');return this.pointer.press(a[1]==='double')
-      case 'focus':return this.camera.focus(a[1],{scale:a[2],duration:a[3],ease:a[4]})
+      case 'focus':this.ensureTarget(a[1]);return this.camera.focus(a[1],{scale:a[2],duration:a[3],ease:a[4]})
       case 'reset':return this.camera.reset(a[1])
       case 'clock':return patch({clock:a[1]})
       case 'scroll':return c.tween(a[2],p=>flushSync(()=>store.scroll(s.web.scroll+(a[1]-s.web.scroll)*p*p*(3-2*p))))

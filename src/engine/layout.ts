@@ -30,7 +30,7 @@ export function initialState(show:Show,aspect:Aspect):State {
     messages:[...init.messages], friend:init.friend, ip:false, unread:'', draft:'', ime:null,
     playing:init.playing, stuck:false, shake:false, glitch:0, typing:false, start:false,
     web:{page:init.page,progress:1,scroll:0,history:[init.page],index:0},
-    folded:show.assets.groups.map(g=>!!g.folded), photo:{zoom:1,x:.5,y:.5}
+    folded:show.assets.groups.map(g=>!!g.folded), qqTab:0, photo:{zoom:1,x:.5,y:.5}, revision:0
   }
 }
 export function errorOrigin(aspect:Aspect,n:number):Box {

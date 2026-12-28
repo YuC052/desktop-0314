@@ -1,27 +1,34 @@
 # 03:14 · 千禧年中文互联网桌面怪谈
 
-原创演示，共六幕，60 秒。人物、消息、网址和故事为虚构。建议在装有宋体的 Windows 桌面浏览器上录屏。
+原创演示，共六幕，60 秒。人物、消息、网址和故事为虚构。建议在装有宋体的桌面浏览器上录屏。
 
-## 启动
+## 启动与构建
 
-在解压后的工程目录运行 `npm run dev`，建议使用 Node.js 22.12 以上版本。浏览器打开终端显示的本地地址，默认 http://127.0.0.1:5173/ 。
+```bash
+npm install
+npm run dev          # 启动 Vite 开发预览（默认 http://127.0.0.1:5173/）
+npm run typecheck    # TypeScript 严格类型检查
+npm test             # 引擎与剧本预检单元测试
+npm run test:e2e     # 无头浏览器 16:9 / 9:16 全流程 E2E 验收
+npm run build:all    # 类型检查 + Vite 构建 + 同步更新 offline/ 与 outputs/0314-Preview.html
+```
 
-未安装依赖时，命令使用 offline 目录的预编译版本。可直接双击另附的 0314-Preview.html 进行独立预览。它不读取项目目录或外部音效。
+- 未安装依赖时运行 `npm run dev` 会自动回退到 `offline/` 预编译快照。
+- 运行 `npm run build:all` 会生成独立可双击预览的单文件 `outputs/0314-Preview.html`（自动内嵌 `public/images/` 与 `public/sfx/` 中放入的自定义音效）。
 
-联网执行 `npm install` 后，再运行 `npm run dev` 会使用 Vite，并实时加载 src 源码改动。用 `npm run build` 做 TypeScript 类型检查及构建，用 `npm run preview` 预览构建结果。offline 中的副本是本次交付的快照。
+## 录屏控制
 
-## 录屏
+- 初始画面停在第一帧，点击 **播放** 或按 `Space` 开始（首次交互解锁浏览器音效）。
+- `H` 隐藏/显示导演控制条，`F` 全屏，`R` 重播，`Shift + R` 隐藏控制条并重播，`←` / `→` 按幕跳转；输入框内先按 `Esc` 退出编辑。
+- 支持 **16:9 横屏（1920×1080）** 与 **9:16 竖屏（1080×1920）** 一键切换，且竖屏聚焦宽元素（如聊天输入框）时会自动保护左侧输入区不被裁切。
+- 网址参数：`?aspect=9:16&clean` 直接进入竖版净屏；`?autoplay` 自动播放。
 
-- 初始画面停在第一帧，点播放或按空格，允许浏览器启用音效。
-- H 隐藏或显示控制条，F 切换全屏，R 重播，Shift + R 隐藏控制条并重播。左右方向键切幕。输入框内先按 Esc 退出编辑。
-- 选择 16:9 或 9:16 后，当前幕从头开始。内部画幅为 1920×1080 或 1080×1920，按浏览器视口等比缩放，录制时请匹配视口比例或裁去黑边。
-- 可在网址后添加 ?aspect=9:16&clean 进入竖版净屏，按空格开始。?autoplay 可以自动播放，浏览器可能在首次点击前限制声音。
-- 暂停时可拖动标题栏、切换应用、展开好友、双击头像、点击帖子照片与链接、试用 IE 收藏夹。手动操作改变了演出所需的窗口时，重新选幕可还原。
+## 改剧本与换音效
 
-## 改剧本
+- `src/scripts/demo.ts`：定义演出顺序与幕长（毫秒）；`src/scripts/archive.ts`：定义角色、贴吧帖子、新闻、照片路径与歌词。
+- `src/engine/validate.ts`：自动预检幕长溢出、无效好友/页面/窗口 ID 与输入法候选项越界。
+- `public/sfx/`：放入 `qq / knock / key / click / double / error / noise / tape`（`.wav / .mp3 / .ogg / .m4a`）即可自动覆盖内置 Web Audio 合成音效；见 `public/sfx/README.txt`。
 
-- src/scripts/demo.ts 为演出顺序和幕长，单位毫秒。每幕空余的时长会自动停留。超时会在调试栏提示。点击动作只控制鼠标与声音，打开窗口、发送消息等状态变化单独写入序列。
-- src/scripts/archive.ts 存放网页、聊天角色、照片路径、歌词。src/engine/types.ts 定义动作及数据。换故事可从这两个剧本文件开始。
-- src/engine/director.ts 解释队列，跳幕时静默重建之前的动作。motion.ts 的 Camera 支持 focus(selector, { scale, duration, ease }) 和 reset()。目标选择器应指向已显示的元素。
-- src/components/xp/、src/components/apps/ 和 src/styles/ 管理舞台。它们是供表演使用的模拟界面，部分菜单和装饰图标没有实现真实系统功能。
-- 占位音轨为合成磁带底噪，卡带时截取约 145 毫秒循环并降低播放速率。见 public/sfx/README.txt 了解替换方法。开发预览重载页面即可更新本地录音。
+## 云端 Remote Agents 支持
+
+仓库已配置 `.agents/environment.json` 与 `AGENTS.md`。在 Antigravity App / Web / Mobile 中将目标环境切换到 **Remote** 并关联本 GitHub 仓库后，云端环境会自动安装依赖并启动预览服务，关掉电脑也可持续在云端执行任务。

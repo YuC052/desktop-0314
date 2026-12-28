@@ -9,27 +9,39 @@ const curve:Record<Ease,(p:number)=>number> = {
   slow:p=>p*p*p*(p*(p*6-15)+10),
   out:p=>1-(1-p)**3
 }
+export interface TargetBox extends Point { left: number; top: number; width: number; height: number }
 export class Surface {
   constructor(readonly root:HTMLElement) {}
   get width(){return this.root.offsetWidth}
   get height(){return this.root.offsetHeight}
-  target(selector:string, x=.5, y=.5):Point {
+  targetBox(selector:string, x=.5, y=.5):TargetBox {
     const element=this.root.querySelector(selector)
     if (!element || !element.getClientRects().length) throw Error('找不到舞台目标 '+selector)
     const local=element.getBoundingClientRect(), world=this.root.getBoundingClientRect()
-    return {x:(local.left-world.left+local.width*x)*this.width/world.width,
-      y:(local.top-world.top+local.height*y)*this.height/world.height}
+    const sx=this.width/world.width, sy=this.height/world.height
+    const left=(local.left-world.left)*sx, top=(local.top-world.top)*sy
+    const width=local.width*sx, height=local.height*sy
+    return {x:left+width*x, y:top+height*y, left, top, width, height}
+  }
+  target(selector:string, x=.5, y=.5):Point {
+    const box=this.targetBox(selector,x,y)
+    return {x:box.x,y:box.y}
   }
 }
-interface Shot { scale:number; duration?:number; ease?:Ease }
+interface Shot { scale:number; duration?:number; ease?:Ease; x?:number; y?:number }
 export class Camera {
   private pose = {x:0,y:0,scale:1}
   constructor(private surface:Surface, private clock:Clock){}
-  focus(selector:string, {scale,duration=1100,ease='inOut'}:Shot) {
+  focus(selector:string, {scale,duration=1100,ease='inOut',x,y}:Shot) {
     const {width:w,height:h}=this.surface
-    const at=this.surface.target(selector)
+    const box=this.surface.targetBox(selector,x??.5,y??.5)
     const s=clamp(scale,1,6)
-    return this.to({scale:s,x:clamp(w/2-at.x*s,w-w*s,0),y:clamp(h/2-at.y*s,h-h*s,0)},duration,ease)
+    const pad=14
+    // If an element is wider/taller than the zoomed viewport (e.g. #draft in 9:16),
+    // keep its leading edge visible rather than cropping typed text & IME off-screen.
+    const desiredX=x===undefined&&box.width*s>w-pad*2 ? -(box.left-pad)*s : w/2-box.x*s
+    const desiredY=y===undefined&&box.height*s>h-pad*2 ? -(box.top-pad)*s : h/2-box.y*s
+    return this.to({scale:s,x:clamp(desiredX,w-w*s,0),y:clamp(desiredY,h-h*s,0)},duration,ease)
   }
   reset(duration=970){return this.to({x:0,y:0,scale:1},duration,'inOut')}
   private to(end:Point & {scale:number},duration:number,ease:Ease){

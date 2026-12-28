@@ -30,13 +30,14 @@ export interface Initial {
   clock: string; date: string; friend: string; page: Page; windows: AppId[]
   messages: ChatLine[]; playing: boolean
 }
+export type QQTab = 0 | 1 | 2
 export interface State {
   aspect: Aspect; clock: string; friend: string; messages: ChatLine[]
   windows: Record<AppId, Pane>; top: number; dialogs: Dialog[]
   web: { page: Page; progress: number; scroll: number; history: Page[]; index: number }
-  folded: boolean[]; unread: string; ip: boolean; draft: string; ime: IME | null
+  folded: boolean[]; qqTab: QQTab; unread: string; ip: boolean; draft: string; ime: IME | null
   playing: boolean; stuck: boolean; shake: boolean; typing: boolean; start: boolean
-  photo: Point & { zoom: number }; glitch: Glitch
+  photo: Point & { zoom: number }; glitch: Glitch; revision: number
 }
 export type Ease = 'linear' | 'inOut' | 'out' | 'slow'
 export type Speed = 1 | 2 | 4

@@ -3,11 +3,17 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "engines": {"node": ">=20.19.0"},
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "node tools/dev.mjs",
     "typecheck": "tsc --noEmit",
+    "test": "node --test tests/engine.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
     "build": "npm run typecheck && vite build",
+    "build:offline": "node tools/build-offline.mjs",
+    "build:all": "npm run typecheck && vite build && node tools/build-offline.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

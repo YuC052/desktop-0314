@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect,useState } from 'react'
 import type { AppId,Page } from '../../engine/types'
 import { Browser } from '../apps/Browser'
 import { Friends,Chat } from '../apps/QQ'
@@ -15,6 +15,7 @@ const shortcuts:[IconKey,string,AppId,Page?][]=[
 export function Desktop(){
   const {s,store,assets,d}=useStage()
   const [selected,select]=useState(-1)
+  useEffect(()=>{select(-1)},[s.revision])
   function launch(id:AppId,page?:Page) {
     if(page)d.browse(page)
     if(id==='player')store.patch({playing:true})

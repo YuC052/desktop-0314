@@ -11,7 +11,9 @@ export class Store {
     this.value={...this.value,...changes}
     this.listeners.forEach(fn=>fn())
   }
-  reset(aspect:Aspect){this.patch(initialState(this.show,aspect))}
+  reset(aspect:Aspect){
+    this.patch({...initialState(this.show,aspect), revision:this.value.revision+1})
+  }
   fit(aspect:Aspect){
     const windows={...this.value.windows}
     const boxes=layout(aspect)

@@ -14,7 +14,7 @@ main{display:flex;align-items:center;justify-content:center;background:#060709}
 .raster,.signal,.world,.desk,.vignette,.scanlines{position:absolute;inset:0;transform-origin:0 0}
 .raster,.signal,.world{overflow:hidden}
 .world{will-change:transform}
-.desk{background-position:center;background-size:cover;overflow:hidden}
+.desk{background-position:center;background-size:cover;overflow:hidden;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .running .world{pointer-events:none}
 .running,.clean,body:has(.clean){cursor:none!important}
 .clean *{cursor:none!important}
@@ -27,8 +27,9 @@ main{display:flex;align-items:center;justify-content:center;background:#060709}
 .signal[data-fx="2"]{filter:url(#tear) url(#rgb) contrast(1.19)}
 .signal[data-fx="2"]:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 40px,#68ffff55 40px 42px,#fe267722 42px 45px,transparent 45px 97px);mix-blend-mode:screen}
 .hud{position:fixed;top:6px;right:8px;z-index:5;color:white;font:12px Tahoma,SimSun,sans-serif;max-width:calc(100vw - 16px)}
-.transport,.settings,.hud [role=alert]{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px;background:#07172dd9;border:1px solid #7194c0b0;box-shadow:1px 2px 3px #00102e55;padding:4px;position:relative}
+.transport,.settings,.hud [role=alert],.hud .preflight{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px;background:#07172dd9;border:1px solid #7194c0b0;box-shadow:1px 2px 3px #00102e55;padding:4px;position:relative}
 .hud [role=alert]{background:#802222}
+.hud .preflight{background:#735014;margin-top:3px;font-size:11px}
 .transport i{position:absolute;bottom:-1px;height:2px;left:0;background:#8fd03c}
 .hud button,.hud select{font:inherit;height:22px;padding:0 5px;cursor:pointer;color:#f5faff;border:1px solid #587398;background:#1c385d;outline:none}
 .hud button:hover,.hud select:hover{background:#305888}

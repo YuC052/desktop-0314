@@ -1,12 +1,13 @@
-import { useLayoutEffect,useRef,useState } from 'react'
+import { useEffect,useLayoutEffect,useRef,useState } from 'react'
 import { useStage } from '../context'
 import { XPWindow } from '../xp/Window'
-import { Icon } from '../xp/Icon'
+import { Icon,type IconKey } from '../xp/Icon'
 import type { Page } from '../../engine/types'
 
 function Forum(){
-  const {assets:{forum,photo},d,store}=useStage()
+  const {assets:{forum,photo},d,store,s}=useStage()
   const [search,setSearch]=useState(forum.bar.replace(/吧$/,''))
+  useEffect(()=>{setSearch(forum.bar.replace(/吧$/,''))},[s.revision,forum.bar])
   return <div className="forum">
     <div className="bd-nav"><a onClick={()=>d.browse('forum')}>百度首页</a> | <a>登录</a> | <a>注册</a> | <a>帮助</a></div>
     <div className="bd-header">
@@ -62,6 +63,7 @@ export function Browser(){
   const [menu,setMenu]=useState('')
   const [status,setStatus]=useState('')
   const content=useRef<HTMLDivElement>(null)
+  useEffect(()=>{setMenu('');setStatus('')},[s.revision])
   useLayoutEffect(()=>{setAddress(site.url);setMenu('')},[site.url])
   useLayoutEffect(()=>{if(content.current)content.current.scrollTop=scroll},[scroll,page,s.aspect])
   function go(){
@@ -69,11 +71,42 @@ export function Browser(){
     d.browse(key??'missing')
   }
   const historyGo=(i:number)=>{if(history[i])d.browse(history[i],i)}
-  const menuItems=['文件(F)','编辑(E)','查看(V)','收藏(A)','工具(T)','帮助(H)']
+  const menuItems=['文件(F)','编辑(E)','查看(V)','收藏(A)','工具(T)','帮助(H)'] as const
+  const menuOffsets:Record<string,number>={'文件(F)':8,'编辑(E)':58,'查看(V)':108,'收藏(A)':158,'工具(T)':208,'帮助(H)':258,'历史记录':192}
+  const pageEntries=(Object.keys(assets.web) as Page[]).map(k=>({
+    icon:'ie' as IconKey, label:assets.web[k].title, run:()=>d.browse(k)
+  }))
+  const menuActions:Record<string,{icon:IconKey;label:string;run:()=>void}[]>={
+    '文件(F)':[
+      {icon:'ie',label:'新建窗口 · 百度贴吧',run:()=>d.browse('forum')},
+      {icon:'refresh',label:'重新加载当前页',run:()=>d.browse(page,index)},
+      {icon:'print',label:'打印(P)...',run:()=>store.error('打印','尚未安装打印机。')},
+      {icon:'stop',label:'关闭(C)',run:()=>store.close('ie')}
+    ],
+    '编辑(E)':[
+      {icon:'search',label:'在当前页查找...',run:()=>store.scroll(Math.min(364,scroll+180))},
+      {icon:'note',label:'查看原始记录',run:()=>d.browse('broken')}
+    ],
+    '查看(V)':[
+      {icon:'refresh',label:'刷新(R)',run:()=>d.browse(page,index)},
+      {icon:'home',label:'回到页面顶部',run:()=>store.scroll(0)},
+      {icon:'note',label:'源文件(C)',run:()=>d.browse('broken')}
+    ],
+    '收藏(A)':pageEntries,
+    '历史记录':pageEntries,
+    '工具(T)':[
+      {icon:'mail',label:'打开腾讯 QQ',run:()=>store.open('qq')},
+      {icon:'player',label:'打开千千静听',run:()=>store.open('player')},
+      {icon:'viewer',label:'Windows 图片查看器',run:()=>store.open('viewer')}
+    ],
+    '帮助(H)':[
+      {icon:'ie',label:'关于 Internet Explorer',run:()=>store.error('关于 Internet Explorer','Microsoft Internet Explorer 6.0\n版本：6.0.2900.2180.xpsp_sp2')}
+    ]
+  }
   const busy=progress<1
   return <XPWindow title={site.title+' - Microsoft Internet Explorer'} id="ie">
     <div className="ie-menu tool-row"><i className="grip"/>
-      {menuItems.map(k=><button key={k} onClick={()=>setMenu(menu===k?'':k)}>{k}</button>)}
+      {menuItems.map(k=><button key={k} className={menu===k?'menu-open':''} onClick={()=>setMenu(menu===k?'':k)}>{k}</button>)}
       <span className="ie-flag"><Icon name="windows" size={19}/></span>
     </div>
     <div className="ie-tools tool-row">
@@ -84,13 +117,13 @@ export function Browser(){
       <button title="刷新" onClick={()=>d.browse(page,index)}><Icon name="refresh" size={23}/></button>
       <button title="主页" onClick={()=>d.browse('forum')}><Icon name="home" size={23}/></button>
       <i className="divider"/><button onClick={()=>d.browse('news')}><Icon name="search" size={24}/>搜索</button>
-      <button onClick={()=>setMenu(menu?'':'收藏(A)')}><Icon name="star" size={23}/>收藏夹</button>
-      <button title="历史记录" onClick={()=>setMenu(menu?'':'历史记录')}><Icon name="history" size={22}/></button>
+      <button onClick={()=>setMenu(menu==='收藏(A)'?'':'收藏(A)')}><Icon name="star" size={23}/>收藏夹</button>
+      <button title="历史记录" onClick={()=>setMenu(menu==='历史记录'?'':'历史记录')}><Icon name="history" size={22}/></button>
       <i className="divider"/><button title="邮件" onClick={()=>store.open('qq')}><Icon name="mail" size={22}/><span className="caret"/></button>
       <button title="打印" onClick={()=>store.error('打印','尚未安装打印机。')}><Icon name="print" size={23}/></button>
     </div>
-    {menu&&<div className="ie-dropdown raised" onMouseLeave={()=>setMenu('')}>{(Object.keys(assets.web) as Page[]).map(k=>
-      <button key={k} onClick={()=>{setMenu('');d.browse(k)}}><Icon name="ie"/>{assets.web[k].title}</button>)}</div>}
+    {menu&&<div className="ie-dropdown raised" style={{left:menuOffsets[menu]??145}} onMouseLeave={()=>setMenu('')}>{(menuActions[menu]??pageEntries).map(item=>
+      <button key={item.label} onClick={()=>{setMenu('');item.run()}}><Icon name={item.icon}/>{item.label}</button>)}</div>}
     <div className="address tool-row"><i className="grip"/>地址(D)
       <div className="address-edit inset"><Icon name="ie"/><input aria-label="地址" value={address} onChange={e=>setAddress(e.target.value)}
         onFocus={e=>e.target.select()} onKeyDown={e=>{if(e.key==='Enter')go()}}/>

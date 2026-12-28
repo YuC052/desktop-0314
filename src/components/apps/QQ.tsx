@@ -1,4 +1,5 @@
-import { useLayoutEffect,useRef,useState } from 'react'
+import { useEffect,useLayoutEffect,useRef,useState } from 'react'
+import type { QQTab } from '../../engine/types'
 import { useStage } from '../context'
 import { Icon } from '../xp/Icon'
 import { XPWindow } from '../xp/Window'
@@ -6,7 +7,8 @@ import { Face } from './Face'
 
 export function Friends(){
   const {s,assets,store,d}=useStage()
-  const [tab,setTab]=useState(0)
+  const tab=s.qqTab
+  const setTab=(next:QQTab)=>store.patch({qqTab:next})
   const {me,groups}=assets
   const displayed=tab===0?groups:tab===1?groups.slice(1,2):[{name:'最近联系人',friends:groups.flatMap(g=>g.friends).filter(p=>s.messages.some(m=>m.from===p.id||m.to===p.id))}]
   return <XPWindow id="qq" title="腾讯QQ 2006" skin="qq-skin" fixed>
@@ -18,7 +20,7 @@ export function Friends(){
         </div>
       </div>
     </div>
-    <div className="tabs">{['好友','群','最近'].map((label,i)=><button key={i} className={tab===i?'on':''} onClick={()=>setTab(i)}>
+    <div className="tabs">{['好友','群','最近'].map((label,i)=><button key={i} className={tab===i?'on':''} onClick={()=>setTab(i as QQTab)}>
       <Icon name={i===0?'qq':i===1?'chat':'history'}/>{label}</button>)}</div>
     <div className="buddy-list">
       {displayed.map((g,i)=>{
@@ -49,6 +51,7 @@ export function Chat(){
   const log=useRef<HTMLDivElement>(null)
   const input=useRef<HTMLTextAreaElement>(null)
   const messages=s.messages.filter(m=>m.from===s.friend||(m.from==='me'&&m.to===s.friend))
+  useEffect(()=>{setFont(false);setFaces(false);setHover(false);setColor('#141414')},[s.revision])
   useLayoutEffect(()=>{
     if(log.current)log.current.scrollTop=log.current.scrollHeight
   },[s.messages,s.friend,s.windows.chat.open,s.windows.chat.mini])
@@ -102,6 +105,6 @@ export function Chat(){
       </aside>
     </div>
     <div className="chat-foot"><span>{s.typing?'智能 ABC 输入法':f.status==='离线'?'对方不在线，您可以发送离线消息。':''}</span>
-      <button onClick={()=>store.close('chat')}>关闭(C)</button><button id="send" onClick={()=>{store.send();d.audio.play('click')}}>发送(S)　▾</button></div>
+      <button onClick={()=>store.close('chat')}>关闭(C)</button><button id="send" onClick={()=>{store.send();d.audio.play('click',true)}}>发送(S)　▾</button></div>
   </XPWindow>
 }

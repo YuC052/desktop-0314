@@ -97,6 +97,7 @@ function Control({clean}:{clean:boolean}){
         <option value="1">1 色差抖动</option><option value="2">2 局部撕裂</option><option value="3">3 画面丢帧</option>
       </select>
     </div>}
+    {d.issues.length>0&&!snap.fault&&<div className="preflight" role="status">剧本预检提示：{d.issues[0].message}</div>}
     {snap.fault&&<div role="alert">{snap.fault}　请重播或重新选幕</div>}
   </div>
 }

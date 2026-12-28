@@ -6,12 +6,13 @@
 .grip{border:0;width:3px;height:15px;background:repeating-linear-gradient(#9b998d 0 1px,#fff 1px 2px,transparent 2px 3px)}
 .ie-menu{height:22px}
 .ie-menu button{padding:2px 7px}
+.ie-menu button.menu-open{background:#316ac5;color:white;border-color:#2355a8}
 .ie-flag{margin-left:auto;background:#111;width:40px;display:flex;justify-content:center}
 .ie-tools{height:36px}
 .ie-tools button{height:31px;min-width:28px;padding:2px 3px}
 .ie-tools .icon{filter:drop-shadow(1px 1px 0 #ffffffa0)}
 .caret{display:inline-block;width:0;height:0;border:4px solid transparent;border-bottom:0;border-top-color:currentColor;margin:1px 2px}
-.ie-dropdown{position:absolute;z-index:3;top:21px;left:145px;padding:3px}
+.ie-dropdown{position:absolute;z-index:3;top:21px;left:145px;min-width:148px;padding:3px}
 .ie-dropdown button{display:block;padding:5px 7px;text-align:left;width:100%;white-space:nowrap}
 .ie-dropdown button:hover{background:#316ac5;color:white}
 .ie-dropdown .icon{margin-right:7px}
