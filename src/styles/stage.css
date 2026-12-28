@@ -53,4 +53,4 @@ main{display:flex;align-items:center;justify-content:center;background:#060709}
 .hud .counter{white-space:nowrap;font:12px 'Courier New',monospace;font-weight:bold;margin:0 5px;color:#deedff}
 .settings{width:max-content;max-width:100%;margin:3px 0 0 auto;gap:9px;padding:7px}
 .settings label{display:flex;align-items:center;gap:3px}
-@media(max-width:650px){.hud{font-size:11px}.hud button,.hud select{padding:1px 3px}.hud .counter{font-size:10px}}
+@media(max-width:650px){.hud{font-size:11px}.hud button,.hud select{padding:1px 3px}.hud select[aria-label="选择剧集"],.hud select[aria-label="选择幕"]{max-width:118px}.hud .counter{font-size:10px;margin:0 2px}}

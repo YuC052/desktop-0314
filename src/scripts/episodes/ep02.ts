@@ -217,7 +217,11 @@ export const ep02Show: Show = {
 export const ep02: Episode = {
   id: 'ep02',
   code: 'EP02',
+  season: 1,
+  seasonTitle: '星河网吧',
+  era: '2006',
   title: '深夜空间访客',
   tagline: 'QQ空间 · 自打字记事本 · 鼠标夺权 · 杀毒警报 · 蓝屏',
+  aliases: ['s1e02'],
   show: ep02Show
 }

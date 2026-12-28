@@ -120,3 +120,41 @@
 .qz-msg>div{display:flex;justify-content:space-between;color:#8eb7eb;font-size:11px}
 .qz-msg b{color:#ffe49c}
 .qz-msg p{margin:3px 0 0;color:#e3eeff;font-size:12px}
+.radio-page{background:#0a111f;color:#dce8f9;min-height:100%;font:12px/1.45 SimSun,serif;padding-bottom:8px}
+.rd-topbar{display:flex;justify-content:space-between;align-items:center;height:20px;padding:0 10px;background:#050a14;border-bottom:1px solid #223557;color:#8bb0de;font:11px Tahoma,SimSun}
+.rd-topbar a{color:#9fd0ff}
+.rd-banner{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(#13233d,#0c182c);border-bottom:2px solid #2f558c;gap:10px}
+.rd-freq-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rd-freq-box b{font:bold 20px/22px 'Courier New',monospace;color:#7ef6ff;letter-spacing:1px;text-shadow:0 0 6px #188cff88}
+.rd-freq-box small{font:12px SimSun;color:#c3d8f2}
+.rd-lamp{padding:2px 7px;font:bold 11px/14px Tahoma;border:1px solid}
+.rd-lamp.on{background:#8c1118;border-color:#ff7b82;color:#fff0f0}
+.rd-lamp.off{background:#2d3440;border-color:#697487;color:#b8c0cc}
+.rd-stat{text-align:right;border:1px solid #35588a;background:#07101f;padding:3px 9px;flex:none}
+.rd-stat span{display:block;font:11px SimSun;color:#8db1de}
+.rd-stat strong{display:block;font:bold 16px/20px 'Courier New',SimSun,monospace;color:#8cff8a}
+.rd-stat strong.eerie{color:#ff5c66}
+.rd-grid{display:grid;grid-template-columns:198px 1fr;gap:7px;padding:7px 9px}
+.tall .rd-grid{grid-template-columns:178px 1fr;gap:6px;padding:6px 7px}
+.rd-box{border:1px solid #2d4c7c;background:#0e1b33;padding:5px 7px;margin-bottom:6px}
+.rd-box:last-child{margin-bottom:0}
+.rd-box h3{margin:-5px -7px 5px;padding:2px 7px;background:linear-gradient(#1c3a69,#12274a);border-bottom:1px solid #32548a;font:bold 12px/16px SimSun;color:#ffd982}
+.rd-meter{display:flex;align-items:flex-end;gap:2px;height:20px;background:#050c17;border:1px solid #223b63;padding:2px 4px;margin-bottom:4px}
+.rd-meter i{flex:1;background:linear-gradient(#ff6a45,#ffd559 42%,#63f08c 80%)}
+.rd-sub{font:11px/15px Tahoma,SimSun;color:#9fc2eb;margin:0 0 3px}
+.rd-notice{font:11px/15px SimSun;color:#ffd58c;margin:0}
+.rd-photo{position:relative;display:block;width:100%;border:1px solid #597eb3;padding:2px;background:#060c18;cursor:pointer}
+.rd-photo img{width:100%;height:102px;object-fit:cover;display:block}
+.tall .rd-photo img{height:92px}
+.rd-photo span{position:absolute;right:7px;bottom:5px;color:#ff9e42;font:bold 10px 'Courier New',monospace;text-shadow:1px 1px #1e0a00}
+.rd-wall{display:flex;flex-direction:column;gap:5px}
+.rd-post{border:1px solid #284673;background:#122342;padding:5px 7px}
+.rd-post-head{display:flex;align-items:center;gap:6px;font:11px/15px Tahoma,SimSun;color:#94b7e6;border-bottom:1px dashed #26436e;padding-bottom:2px;margin-bottom:3px}
+.rd-post-head b{color:#ffe694;font-size:12px}
+.rd-post-head time{margin-left:auto;color:#7da2d4}
+.rd-song{background:#1a3661;border:1px solid #3c65a3;color:#9eeeff;padding:0 5px;font-size:11px}
+.rd-post p{margin:0;font:12px/18px SimSun;color:#e6f0ff}
+.rd-post.eerie{background:#2d0e1a;border-color:#b83141}
+.rd-post.eerie .rd-post-head{border-bottom-color:#7d2632;color:#ffbfc5}
+.rd-post.eerie .rd-post-head b{color:#ff7e88}
+.rd-post.eerie p{color:#ffe4e7;font-weight:bold}

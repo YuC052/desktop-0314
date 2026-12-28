@@ -9,9 +9,9 @@ export function Friends(){
   const {s,assets,store,d}=useStage()
   const tab=s.qqTab
   const setTab=(next:QQTab)=>store.patch({qqTab:next})
-  const {me,groups}=assets
+  const {me,groups,qqTitle}=assets
   const displayed=tab===0?groups:tab===1?groups.slice(1,2):[{name:'最近联系人',friends:groups.flatMap(g=>g.friends).filter(p=>s.messages.some(m=>m.from===p.id||m.to===p.id))}]
-  return <XPWindow id="qq" title="腾讯QQ 2006" skin="qq-skin" fixed>
+  return <XPWindow id="qq" title={qqTitle ?? '腾讯QQ 2006'} skin="qq-skin" fixed>
     <div className="qq-user">
       <Face id={me.face} size={44} status={me.status}/>
       <div><b>{me.nick}</b><span className="level">☀ ★★</span>

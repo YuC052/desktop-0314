@@ -240,7 +240,11 @@ export const ep03Show: Show = {
 export const ep03: Episode = {
   id: 'ep03',
   code: 'EP03',
+  season: 1,
+  seasonTitle: '星河网吧',
+  era: '2006',
   title: '追踪 17 号机',
   tagline: 'cmd反控 · 诡异歌词 · 自己发来QQ · 黑屏反光',
+  aliases: ['s1e03'],
   show: ep03Show
 }

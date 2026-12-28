@@ -1,36 +1,31 @@
-# desktop-0314 — 千禧年中文互联网桌面怪谈自动演出引擎
+# desktop-0314 — 千禧年中文互联网桌面怪谈自动演出引擎（长期连载多季版）
 
 ## 项目定位
-基于 Vite + React 19 + TypeScript 搭建的 2006 年 Windows XP 复古桌面怪谈自动演出引擎（《03:14 · 千禧年中文互联网桌面怪谈》），支持多集剧集切换与 16:9（1920×1080）/ 9:16（1080×1920）双画幅录屏成片输出。
+基于 Vite + React 19 + TypeScript 搭建的多季千禧年中文互联网复古桌面怪谈自动演出引擎（《03:14 · 东河环网档案》），目前已实装 **第一季～第三季共 12 集**（2004 / 2006 / 2008 三时代，每集 6 幕精准 60 秒），并在 `docs/STORY_BIBLE.md` 中完整规划了 S1–S7 七节点长篇连载架构。
 
 ## 视觉铁律（修改 UI 时必须严格遵守）
 - 严禁现代扁平化、毛玻璃、大圆角卡片风。
 - 严格保持 Windows XP Luna 蓝主题、3D 凸起/凹陷 1px 边框、草绿“开始”按钮与亮蓝托盘。
-- 主字体保持 `SimSun`（宋体）12px 及经典表格排版（2006 百度贴吧 / QQ 空间 3.0 / 地方新闻 / 404 / 乱码页 / 瑞星风格红黄杀毒警报 / XP 经典蓝屏 BSOD）。
-- 剧情与 UI 彻底解耦：所有演出顺序与台词均写在 `src/scripts/episodes/` 与 `src/scripts/archive.ts`。
+- 主字体保持 `SimSun`（宋体）12px 及经典表格排版（2004–2008 百度贴吧 / QQ 空间 3.0 / FM 93.14 网络电台直播页 / 飞鸽传书 IPMSG 2004 / Outlook Express 6 / 瑞星红黄杀毒警报 / XP 经典蓝屏 BSOD）。
+- 剧情与 UI 彻底解耦：所有演出顺序与台词均写在 `src/scripts/episodes/` 与分季资产文件（`archive.ts`、`season2.ts`、`season3.ts`）。
 
 ## 目录结构
-- `src/engine/`：`clock.ts`（虚拟时钟）、`director.ts`（剧本导演与跳幕重建）、`ime.ts`（智能 ABC 拼音模拟）、`motion.ts`（贝塞尔鼠标、光标夺权 `hijack` 与虚拟摄像机）、`store.ts`、`layout.ts`、`types.ts`、`validate.ts`（剧本静态预检）。
-- `src/components/xp/`：`Desktop.tsx`（含 BSOD / 黑屏闪断 / 字幕卡 / 夺权光标层）、`Window.tsx`（含 XP 报错窗与 2006 杀毒警报窗）、`Icon.tsx`。
-- `src/components/apps/`：`QQ.tsx`（QQ 2006，支持本人头像离线灰化）、`Browser.tsx`（IE 6.0，含贴吧 / 2006 QQ 空间 / 新闻 / 404 / 乱码）、`Notepad.tsx`（XP 记事本）、`CommandPrompt.tsx`（XP 黑底白字 `cmd.exe`）、`Media.tsx`（千千静听 & 图片查看器）、`Face.tsx`。
-- `src/audio/AudioBus.ts`：Web Audio 11 种合成音效（含 8 秒午夜磁带旋律、`alarm`、`bsod`、`heartbeat`）+ `public/sfx/` 自动覆盖 + 单页 HTML 内嵌音效（`window.__EMBEDDED_SFX__`）。
-- `src/scripts/`：`episodes/index.ts`（第一季 4 集注册表）、`episodes/ep01.ts`～`ep04.ts`、`demo.ts`、`archive.ts`。
-- `tools/`：`dev.mjs`（有依赖走 Vite、无依赖回退 `offline/`）、`build-offline.mjs`（零硬编码生成 `offline/` 与单页 `outputs/0314-Preview.html`）、`render.mjs`（Headless Chrome 虚拟时钟 + `OfflineAudioContext` 离屏混音 + `ffmpeg-static` 一键导出 1080p MP4 成片）、`sounds.mjs`。
-- `tests/`：`engine.test.mjs`（多集引擎、虚拟时钟与音轨录制单测）、`e2e.mjs`（真实无头浏览器 EP01-EP04 × 16:9/9:16 回归验收）、`render.test.mjs`（离线 MP4 编码、BT.709 与非静音 AAC 音轨校验）。
+- `docs/`：`STORY_BIBLE.md`（S1–S7 长期连载世界观、七节点版图、人物档案与跨季伏笔矩阵）、`SEASON2_SEASON3_SCRIPTS.md`（第二、三季 8 集完整分幕剧本手稿）。
+- `src/engine/`：`clock.ts`（虚拟时钟）、`director.ts`（剧本导演与跳幕重建）、`ime.ts`（智能 ABC 拼音模拟）、`motion.ts`（贝塞尔鼠标、光标夺权 `hijack` 与虚拟摄像机）、`store.ts`、`layout.ts`、`types.ts`、`validate.ts`（静态预检，覆盖 9 大应用、6 类网页、14 种音效与邮件 ID）。
+- `src/components/xp/`：`Desktop.tsx`（含 8 图标安全槽 `desktopSlot`、BSOD / 黑屏闪断 / 字幕卡 / 夺权光标层）、`Window.tsx`、`Icon.tsx`。
+- `src/components/apps/`：`QQ.tsx`（支持 2004/2006/2008 时代标题与离线灰化）、`Browser.tsx`（IE 6.0，含贴吧 / 动态主人 QQ 空间 / **FM 93.14 午夜电台直播页** / 新闻 / 404 / 自定义乱码页）、`LanMessenger.tsx`（**飞鸽传书 IPMSG 2004**）、`MailClient.tsx`（**Outlook Express 6**）、`Notepad.tsx`、`CommandPrompt.tsx`、`Media.tsx`、`Face.tsx`。
+- `src/audio/AudioBus.ts`：Web Audio 14 种合成音效（含 `lan` / `radio` / `dialup` 及 8 秒午夜磁带旋律）+ `public/sfx/` 自动覆盖 + 单页 HTML 内嵌音效。
+- `src/scripts/`：`episodes/index.ts`（三季 12 集注册表，支持 `ep01`–`ep12` 与 `s1e01`–`s3e04` 别名）、`episodes/ep01.ts`～`ep12.ts`、`archive.ts`（S1）、`season2.ts`（S2）、`season3.ts`（S3）。
+- `public/images/`：`cafe.png` / `wall.png`（S1）、`lab.jpg` / `wall-s2.jpg`（S2）、`radio.jpg` / `wall-s3.jpg`（S3）。
+- `tests/`：`engine.test.mjs`（三季 12 集引擎与预检单测）、`e2e.mjs`（无头 Chrome 三季全 12 集 × 16:9/9:16 与单页预览 E2E 回归）、`render.test.mjs`。
 
 ## 常用命令
-- `npm run dev` — 启动开发预览（默认 `http://127.0.0.1:5173/`，支持 `?ep=ep02&aspect=9:16&clean`）
+- `npm run dev` — 启动开发预览（支持 `?ep=s2e01&aspect=9:16&clean`）
 - `npm run typecheck` — TypeScript 严格类型检查
-- `npm test` — 运行多集引擎与剧本单测
-- `npm run test:e2e` — 运行无头 Chrome/Chromium EP01-EP04 横竖屏 E2E 回归验收（`QA_SHOTS=1` 输出截图）
-- `npm run test:render` — 运行离线 MP4 渲染与音画同步校验
-- `npm run render -- --ep=all --aspect=9:16` — 批量导出第一季全 4 集 1080×1920 高清 MP4 成片至 `outputs/videos/`
+- `npm test` — 运行三季 12 集引擎与剧本预检单测
+- `npm run test:e2e` — 运行无头 Chrome 三季全流程 E2E 回归验收（`QA_SHOTS=1` 输出实机截图）
 - `npm run build:all` — 执行类型检查 + Vite 构建 + 同步生成 `offline/` 与 `outputs/0314-Preview.html`
 
-## 云端 Remote Agent 接管说明
-- 仓库已内置 `.agents/environment.json`，云端会话启动后会自动执行 `npm ci` 并启动 `dev` 预览服务。
-- 已完成里程碑：
-  1. 1.0 引擎迁移、Git 初始化、QQ 切页重播失靶修复、暂态弹窗重置、IE6 菜单完善、剧本预检、9:16 竖屏特写防左裁切、无硬编码离线/单页构建管线。
-  2. 内容与道具扩展：XP 记事本（自打字）、XP 命令提示符 `cmd.exe`、2006 QQ 空间、杀毒警报弹窗、经典 XP 蓝屏（BSOD）、黑屏闪断、开/结尾字幕卡、鼠标夺权物理动效、3 种新增恐怖合成音效，以及完整的第一季 4 集连贯剧本（EP01～EP04 终章大反转）。
-  3. 成片渲染管线：虚拟时钟步进（`?capture`）+ `OfflineAudioContext` 离屏 44.1kHz 立体声混音 + `ffmpeg-static` H.264（BT.709）/ AAC 一键批量导出 1080p MP4（`npm run render`）。
-- 下一步高价值方向：接入 `public/sfx/` 真实拟音素材包，或开启第二季新题材剧集（校园贴吧 / 午夜电台 / Windows 98 机房）。
+## 下一步高价值连载方向
+- **第四季《NODE-05 · 市医院旧病案库 17 号检索机》（2009）**：承接 EP12 周宇与许言结盟线索，回收三季伏笔人物「寂寞沙洲冷」，新增复古 HIS 病案检索终端与飞信道具。
+- **第五季《NODE-06 · 东河老火车站调度室》（2010）** & **第六季《NODE-01 · 1999 东河旧邮电局》**（Windows 98 / 163 拨号模式）。
