@@ -120,6 +120,13 @@ export function Desktop(){
         {s.titlecard.subtitle&&<p>{s.titlecard.subtitle}</p>}
       </div>
     </div>}
-    <div className={['ghost',s.hijacked?'hijacked':'',(s.bsod||s.blackout||s.titlecard)?'hidden':''].filter(Boolean).join(' ')}><svg width="15" height="22" viewBox="0 0 15 22"><path d="M.7 1.3v16l4-4 3.4 7.3 3.1-1.5-3.3-7.2h5.5Z" fill="#fff" stroke="#111" strokeWidth="1.35"/></svg></div>
+    <div className={'pointers'+(s.bsod||s.blackout||s.titlecard?' hidden':'')} aria-hidden="true">
+      {['hand','remote'].map(mode=><div key={mode} className={'ghost '+mode}>
+        <svg width="18" height="25" viewBox="0 0 16 23">
+          <path d="M1 1.5v16l4-4 3.4 7.3 3.1-1.5-3.3-7.2h5.5Z"
+            fill={mode==='hand'?'#fff':'#080808'} stroke={mode==='hand'?'#111':'white'} strokeWidth="1.35"/>
+        </svg>
+      </div>)}
+    </div>
   </div>
 }

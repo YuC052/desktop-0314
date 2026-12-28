@@ -65,20 +65,60 @@ export class Camera {
 }
 const bezier=(a:number,b:number,c:number,d:number,t:number)=>
   (1-t)**3*a+3*t*(1-t)**2*b+3*t*t*(1-t)*c+t**3*d
+// Both positions share the same virtual time. The first tug is one silhouette,
+// then the inverted XP pointer tears out and the user's hand pulls back twice.
+const pulls: [number,number,number][] = [
+  // progress, white (hand), black (remote)
+  [0,0,0], [.09,0,0], [.22,.42,.42], [.34,.035,.19],
+  [.41,.01,.27], [.57,.60,.83], [.70,-.08,.54], [.77,0,.58],
+  [.87,.015,1], [.92,0,1], [1,0,1]
+]
+export function struggle(start:Point,end:Point,t:number) {
+  const i=pulls.findIndex(k=>k[0]>=t)
+  const b=pulls[i<0?pulls.length-1:Math.max(1,i)], a=pulls[i<0?pulls.length-2:Math.max(0,i-1)]
+  const u=curve.inOut(clamp((t-a[0])/(b[0]-a[0]),0,1))
+  const hand=mix(a[1],b[1],u), machine=mix(a[2],b[2],u)
+  const shake=Math.sin(t*56)*Math.sin(Math.PI*t)
+  const x=mix(start.x,end.x,hand)+shake*3.1
+  const y=mix(start.y,end.y,hand)+Math.sin(t*38)*Math.sin(Math.PI*t)*5.6
+  return {
+    hand:{x,y},
+    machine:{x:mix(start.x,end.x,machine),y:mix(start.y,end.y,machine)},
+    split:t>.235, pulling:hand<.11, arrived:machine>.985
+  }
+}
 export class Pointer {
   private at:Point={x:0,y:0}
   private el:HTMLElement
+  private remote:HTMLElement
+  private aimed?:HTMLElement
+  private forced?:HTMLElement
+  private split=false
+  private clearTarget() {
+    this.aimed?.removeAttribute('data-aim')
+    this.forced?.removeAttribute('data-aim')
+    this.aimed=this.forced=undefined
+    this.el.classList.remove('down')
+    this.remote.classList.remove('split','down')
+    this.split=false
+  }
+  private button(selector:string) {
+    return this.surface.root.querySelector(selector)?.closest<HTMLElement>('button') ?? undefined
+  }
   constructor(private surface:Surface, private clock:Clock) {
-    this.el=surface.root.querySelector<HTMLElement>('.ghost')!
+    this.el=surface.root.querySelector<HTMLElement>('.ghost.hand')!
+    this.remote=surface.root.querySelector<HTMLElement>('.ghost.remote')!
     this.home()
   }
   home() {
     this.at={x:this.surface.width*.57,y:this.surface.height*.46}
-    this.el.classList.remove('down','hijacked')
+    this.clearTarget()
     this.render(0)
   }
   move(selector:string,duration:number,x?:number,y?:number) {
     const start=this.at, end=this.surface.target(selector,x,y)
+    this.clearTarget()
+    this.aimed=this.button(selector)
     const dx=end.x-start.x,dy=end.y-start.y,d=Math.hypot(dx,dy)
     const swing=Math.sin(this.clock.cursor*.01+dx)*Math.min(58,d*.14)
     const nx=-dy/(d||1), ny=dx/(d||1)
@@ -90,27 +130,26 @@ export class Pointer {
     }
     return this.clock.tween(duration,t=>{
       this.at={x:axis(start.x,end.x,nx,t),y:axis(start.y,end.y,ny,t)}
+      if(t===1)this.aimed?.setAttribute('data-aim','hover')
       this.render(this.clock.now)
     })
   }
-  // Eerie cursor hijack: fights user resistance in the first third, then snaps forcefully to target.
-  async hijack(selector:string,duration:number,x?:number,y?:number) {
-    const start=this.at, end=this.surface.target(selector,x,y)
-    const token=this.clock.generation
-    this.el.classList.add('hijacked')
-    try {
-      await this.clock.tween(duration,t=>{
-        const resist=t<.32 ? -Math.sin(t/.32*Math.PI)*.09 : 0
-        const snap=curve.out(clamp((t-.18)/.82,0,1))
-        const p=clamp(snap+resist, -0.08, 1)
-        const tremor=Math.sin(t*58)*(1-t)*9.5
-        const tremorY=Math.cos(t*43)*(1-t)*7.5
-        this.at={x:mix(start.x,end.x,p)+tremor, y:mix(start.y,end.y,p)+tremorY}
-        this.render(this.clock.now)
-      })
-    } finally {
-      if(token===this.clock.generation) this.el.classList.remove('hijacked')
-    }
+  // Stay split through the following click, then leave the real hand where
+  // it resisted. Playback never operates the viewer's own system pointer.
+  hijack(selector:string,duration:number,x?:number,y?:number) {
+    const start=this.at,end=this.surface.target(selector,x,y)
+    this.forced=this.button(selector)
+    return this.clock.tween(duration,t=>{
+      const path=struggle(start,end,t)
+      this.at=path.hand
+      this.split=path.split
+      this.remote.classList.toggle('split',path.split)
+      this.remote.style.transform='translate('+path.machine.x+'px,'+path.machine.y+'px)'
+      if(path.pulling)this.aimed?.setAttribute('data-aim',t<.82?'held':'hover')
+      else this.aimed?.removeAttribute('data-aim')
+      if(path.arrived)this.forced?.setAttribute('data-aim','hover')
+      this.render(this.clock.now)
+    })
   }
   render(t:number){
     const x=this.at.x+Math.sin(t*.024)*.32+Math.cos(t*.013)*.35
@@ -119,13 +158,18 @@ export class Pointer {
   }
   async press(double=false) {
     const token=this.clock.generation
+    const actor=this.split?this.remote:this.el
+    const target=this.split?this.forced:this.aimed
     for(let i=0;i<(double?2:1);i++){
-      this.el.classList.add('down')
+      actor.classList.add('down')
+      target?.setAttribute('data-aim','held')
       await this.clock.wait(64)
       if(token!==this.clock.generation) return
-      this.el.classList.remove('down')
+      actor.classList.remove('down')
+      target?.setAttribute('data-aim','hover')
       await this.clock.wait(65)
       if(token!==this.clock.generation) return
     }
+    this.clearTarget()
   }
 }

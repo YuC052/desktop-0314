@@ -56,6 +56,7 @@ export function initialState(show:Show,aspect:Aspect):State {
     radio:{
       listeners:show.assets.radio?.listeners ?? 16,
       live:show.assets.radio?.live ?? true,
+      micMuted:show.assets.radio?.live===false,
       posts:(show.assets.radio?.posts ?? []).map(p => ({...p}))
     },
     blackout:false, bsod:null, titlecard:null, hijacked:false

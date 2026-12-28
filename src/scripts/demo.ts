@@ -17,7 +17,7 @@ export const demo:Show={
       ['wait',1390],['reset',910]
     ]},
     {title:'灰头像',duration:8000,actions:[
-      ['wait',310],['alert',{from:'rain',time:'03:14',text:'在吗？你坐的还是17号吧。'}],
+      ['wait',310],['alert',{from:'rain',time:'03:14',text:'林默，在吗？耳机还在你包里吧。'}],
       ['wait',990],['move','#tray-qq',1080],['wait',430],['click'],['open','qq'],
       ['move','#friend-rain',910,.34,.78],['focus','#friend-rain',1.87,690],['wait',1530],
       ['click','double'],['chat','rain'],['reset',780],['shake',350],['wait',510]
@@ -48,17 +48,14 @@ export const demo:Show={
       ['wait',750],['clock','03:14'],['sound','knock'],['glitch',1],['wait',380],['glitch',0],
       ['wait',1150],['reset',1040]
     ]},
-    {title:'请勿回头',duration:8000,actions:[
-      ['tape',true],['open','player'],['sound','noise'],['focus','#player',1.96,630,'out'],['glitch',2],
-      ['wait',460],['glitch',0],['wait',590],['reset',560],
-      ['error','千千静听','读取文件时发生错误。\n无法播放“末班车 - 夜间电台.mp3”。'],
-      ['wait',750],['error','Windows - 系统错误','网络上有重名。\n计算机名：XINGHE-17'],
-      ['wait',500],['glitch',1],['error','腾讯QQ','您的号码已在另一地点登录。'],
-      ['wait',360],['error','Windows - 系统错误','检测到重复的登录会话。'],
-      ['wait',320],['glitch',3],['error','Windows - 系统错误','已有用户正在使用本机。'],
-      ['wait',330],['error','Windows - 系统错误','已有用户正在使用本机。'],
-      ['wait',310],['glitch',2],['sound','noise'],['wait',360],['glitch',0],
-      ['error','来自 17 号机的消息','你刚才删掉的那句，我看见了。\n我是听雨。'],['focus','.dialog:last-of-type',1.48,800]
+    {title:'停在关闭键',duration:8000,actions:[
+      ['tape',true],['open','player'],['sound','noise'],['focus','#player',1.88,560,'out'],['glitch',2],
+      ['wait',340],['glitch',0],['wait',520],['reset',520],
+      ['open','chat'],
+      ['message',{from:'rain',time:'03:14',text:'你刚才删掉的那句，我看见了。'}],
+      ['shake',320],['wait',1100],
+      ['message',{from:'rain',time:'03:14',text:'别急着关窗，耳机放桌角就行。'}],
+      ['wait',850],['move','#dismiss-chat',980],['focus','#chat',1.38,900,'slow'],['wait',950]
     ]}
   ]
 }

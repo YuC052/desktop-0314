@@ -24,9 +24,9 @@ const ep07Assets: Props = {
         eerie: true,
         body: [
           '老陈：',
-          '三号机房 17 号终端已录得非授权驻留会话，03:14 采样溢出到校园广播功放。',
-          '请立即焊死四楼西侧消防门，严禁清空 C:\\FERRY 镜像，等东街买家接手这批机器——节点 #03 已就位。',
-          '—— 沈砚（NODE-01）'
+          '三号机房 17 号机已经录进了不该录的人声，03:14 的底噪直接串到了校园广播功放里。',
+          '请立刻焊死四楼西侧消防门，别清空 C:\\FERRY 里的备份盘，等东街买家把这批机器拉走。',
+          '—— 沈砚（老邮电局）'
         ]
       },
       ...season2Archive.mail!.items
@@ -106,16 +106,18 @@ export const ep07Show: Show = {
         ['open', 'notepad'],
         ['wait', 320],
         ['focus', '#notepad', 1.48, 680, 'out'],
-        ['notepadType', '\n[03:12] 异常底噪：混入 FM 93.14 载波\n', 74],
+        ['clock', '03:12'],
+        ['notepadType', '\n[03:12] 归还状态：磁带留在四楼机房\n', 74],
         ['wait', 420],
-        ['notepadType', '[03:13] 借用人：苏禾（未归还 · 滞留四楼）\n', 74],
+        ['clock', '03:13'],
+        ['notepadType', '[03:13] 借用人：苏禾（西侧消防门反锁，联系不上）\n', 74],
         ['sound', 'heartbeat'],
         ['wait', 1500],
         ['reset', 600]
       ]
     },
     {
-      title: '强行开门',
+      title: '消防门外',
       duration: 11000,
       actions: [
         ['alert', { from: 'suhe', time: '03:13', text: '我被锁在四楼消防门外了……不对，锁门的怎么是里面的我？' }],
@@ -129,79 +131,47 @@ export const ep07Show: Show = {
         ['focus', '#draft', 1.82, 660],
         ['type', [
           { spell: 'bie', words: ['别', '憋', '瘪'] },
-          { spell: 'kai', words: ['开', '凯', '楷'] },
-          { spell: 'men', words: ['门', '们', '闷'], hold: 260 },
-          { pause: 380 },
-          { erase: 3 },
-          { pause: 220 },
+          { spell: 'peng', words: ['碰', '捧', '棚'] },
+          { spell: 'men', words: ['门', '们', '闷'] },
+          { literal: '，' },
           { spell: 'wo', words: ['我', '握', '卧'] },
-          { spell: 'kai', words: ['开', '凯', '楷'] },
-          { spell: 'men', words: ['门', '们', '闷'], hold: 240 }
+          { spell: 'shang', words: ['上', '尚', '伤'] },
+          { spell: 'lou', words: ['楼', '漏', '露'], hold: 240 }
         ]],
-        ['hijack', '#send', 540],
+        ['move', '#send', 500],
         ['click'],
         ['send'],
         ['reset', 520]
       ]
     },
     {
-      title: '杀毒与反锁',
+      title: '门开了',
       duration: 9000,
       actions: [
         ['tape', true],
         ['clock', '03:14'],
         ['sound', 'knock'],
         ['open', 'lan'],
-        ['lanHost', { id: 'suhe_lan', host: 'LAB3-17', user: '苏禾 (门外)', ip: '10.14.0.17', group: 'NODE-02', online: true, eerie: true }],
-        ['lanMsg', { fromHost: 'LAB3-17', fromIp: '10.14.0.17', time: '03:14', text: '门开了。许言，你怎么一直背对着我？', eerie: true }],
-        ['wait', 1100],
-        ['av', {
-          title: '瑞星杀毒软件 2004 - 实时监控',
-          level: '节点 #02 采样完成',
-          threat: 'Backdoor.Ferry.Node02',
-          file: 'C:\\FERRY\\suhe_0314.dat',
-          detail: '拦截失败：新会话已写入渡口环网。'
-        }],
-        ['wait', 1800],
-        ['av', {
-          title: '瑞星杀毒软件 2004 - 核心防护失效',
-          level: '外部节点介入',
-          threat: 'Observer.ShenYan.01',
-          file: 'C:\\WINDOWS\\system32\\winlogon.exe',
-          detail: '来自 NODE-01 的远程连接已锁定消防门。'
-        }],
-        ['wait', 1800]
+        ['focus', '#lan', 1.4, 660, 'out'],
+        ['lanHost', { id: 'suhe_lan', host: 'LAB3-17', user: '苏禾 (四楼消防门)', ip: '10.14.0.17', group: '三号机房', online: true, eerie: true }],
+        ['lanMsg', { fromHost: 'LAB3-17', fromIp: '10.14.0.17', time: '03:14', text: '消防门从里面开了。许言，你怎么一直背对着我不回头？', eerie: true }],
+        ['sound', 'heartbeat'],
+        ['wait', 2800],
+        ['reset', 560]
       ]
     },
     {
-      title: '里面的封条',
+      title: '留给许言的半句话',
       duration: 9500,
       actions: [
-        ['glitch', 3],
-        ['error', 'Windows - 访问被拒绝', '实验楼四楼西侧消防门已从内部封闭。'],
-        ['wait', 620],
-        ['blackout', true],
-        ['sound', 'noise'],
-        ['glitch', 0],
-        ['wait', 900],
+        ['open', 'chat'],
+        ['focus', '#chat', 1.46, 680, 'out'],
+        ['wait', 560],
+        ['message', { from: 'suhe', time: '03:14', text: '许言，消防门自己合上了。借你的橡皮我放你桌肚里了，明天放学别——' }],
         ['sound', 'knock'],
-        ['wait', 620],
-        ['blackout', false],
-        ['bsod', {
-          code: '0x00000314 (0x20041114, 0x00000002, 0x53554845, 0x00009314)',
-          file: 'NODE02_DOOR_0314.SYS',
-          lines: [
-            '节点 #02（东河二中三号微机室）驻留采样已满载。',
-            '正在等待载体移交至节点 #03（东街星河网吧）。'
-          ]
-        }],
-        ['wait', 2500],
-        ['titlecard', {
-          date: '2004-11-14  03:14',
-          title: '那天晚上，四楼消防门的封条，是从里面贴上的。',
-          subtitle: '第二季 EP07 完 · 下集季终《EP08 二手机房拍卖单》'
-        }],
-        ['wait', 2400]
+        ['wait', 1900],
+        ['sound', 'heartbeat'],
+        ['wait', 3600]
       ]
     }
   ]

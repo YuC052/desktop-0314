@@ -77,3 +77,6 @@
 .chat-foot button{border:1px solid #528abb;background:linear-gradient(#fff,#daf4ff 47%,#8bcdfb 52%,#c8eafe);box-shadow:inset 0 0 0 1px #f4faff;border-radius:3px;justify-content:center;width:72px;height:23px}
 .chat-foot #send{width:86px}
 .chat-foot button:hover{filter:brightness(1.05)}
+#chat-choice{display:flex;gap:6px}
+.chat-foot button[data-aim]{background:linear-gradient(#fffdf1,#fff3c7 48%,#ffc96c 52%,#fff2cf);border-color:#644a20;box-shadow:inset 0 0 0 1px #ffbd52}
+.chat-foot button[data-aim=held]{padding:2px 1px 0 3px;background:#a8c6de;border-color:#354d68;box-shadow:inset 2px 2px 2px #678aab;outline:1px dotted #182c40;outline-offset:-4px}

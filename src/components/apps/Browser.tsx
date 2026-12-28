@@ -151,9 +151,14 @@ function RadioPage(){
     <div className="rd-grid">
       <aside className="rd-side">
         <section className="rd-box">
-          <h3>播控台状态</h3>
+          <h3>播控台状态
+            <button id="radio-mic" aria-pressed={s.radio.micMuted}
+              onClick={()=>store.patch({radio:{...s.radio,micMuted:!s.radio.micMuted}})}>
+              {s.radio.micMuted?'■ 话筒已关':'● 话筒开'}
+            </button>
+          </h3>
           <div className="rd-meter" aria-hidden="true">
-            {Array.from({length:18},(_,i)=><i key={i} style={{height:live?`${6+((i*7)%12)}px`:'3px'}}/>)}
+            {Array.from({length:18},(_,i)=><i key={i} style={{height:live&&!s.radio.micMuted?`${6+((i*7)%12)}px`:'3px'}}/>)}
           </div>
           <p className="rd-sub">{r.statusText}</p>
           <p className="rd-notice">{r.notice}</p>

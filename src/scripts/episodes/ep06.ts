@@ -74,7 +74,8 @@ export const ep06Show: Show = {
         ['wait', 520],
         ['lanHost', { id: 'lab17', host: 'LAB3-17', user: '[已占用:许言]', ip: '10.14.0.17', group: 'NODE-02', online: true, eerie: true }],
         ['lanHost', { id: 'node00', host: 'NODE-00', user: '东河旧邮电局', ip: '10.14.0.0', group: '1999 环网', online: true, eerie: true }],
-        ['lanMsg', { fromHost: 'NODE-00', fromIp: '10.14.0.0', time: '03:09', text: '全机房 24 台终端已同步。不要拔网线，母带还没录完。', eerie: true }],
+        ['clock', '03:09'],
+        ['lanMsg', { fromHost: 'NODE-00', fromIp: '10.14.0.0', time: '03:09', text: '24 台旧机已全部通电备份。不要拔网线，17 号机还没记完。', eerie: true }],
         ['sound', 'heartbeat'],
         ['wait', 2000],
         ['reset', 620]
@@ -110,6 +111,7 @@ export const ep06Show: Show = {
         ['wait', 240],
         ['blackout', false],
         ['focus', '#notepad', 1.46, 680, 'out'],
+        ['clock', '03:12'],
         ['notepadType', '\n[03:12] 别让陈老师把这批电脑卖去东街。\n', 74],
         ['wait', 460],
         ['notepadType', '[03:12] 硬盘里的 0314 镜像删不掉。\n', 74],
@@ -128,6 +130,7 @@ export const ep06Show: Show = {
       title: '苏禾求救',
       duration: 11000,
       actions: [
+        ['clock', '03:13'],
         ['alert', { from: 'suhe', time: '03:13', text: '许言！广播站录音机自己转了，里面有个男生在喊“星河网吧17号机”！' }],
         ['wait', 560],
         ['move', '#tray-qq', 560],
@@ -138,16 +141,15 @@ export const ep06Show: Show = {
         ['click'],
         ['focus', '#draft', 1.82, 660],
         ['type', [
+          { spell: 'bie', words: ['别', '憋', '瘪'] },
+          { spell: 'ting', words: ['听', '停', '厅'] },
+          { spell: 'dai', words: ['带', '待', '代'] },
+          { spell: 'zi', words: ['子', '字', '自'] },
+          { literal: '，' },
           { spell: 'kuai', words: ['快', '块', '筷'] },
-          { spell: 'zou', words: ['走', '奏', '骤'], hold: 240 },
-          { pause: 360 },
-          { erase: 2 },
-          { pause: 220 },
-          { spell: 'qu', words: ['去', '取', '区'] },
-          { spell: 'ji', words: ['机', '记', '及'] },
-          { spell: 'fang', words: ['房', '放', '方'], hold: 240 }
+          { spell: 'zou', words: ['走', '奏', '骤'], hold: 240 }
         ]],
-        ['hijack', '#send', 540],
+        ['move', '#send', 500],
         ['click'],
         ['send'],
         ['reset', 540],
@@ -156,41 +158,31 @@ export const ep06Show: Show = {
       ]
     },
     {
-      title: '镜像锁定',
+      title: '老邮电局的备份说明',
       duration: 9500,
       actions: [
-        ['glitch', 2],
-        ['error', 'Windows - 局域网冲突', '主机 NODE-00 已接管三号机房全部端口。'],
-        ['wait', 520],
-        ['glitch', 3],
-        ['av', {
-          title: '瑞星杀毒软件 2004 - 严重警报',
-          level: '系统时钟被外部同步',
-          threat: 'Ring.Sync.1999',
-          file: 'C:\\WINDOWS\\drivers\\ferry02.sys',
-          detail: '检测到 2006 年远程会话回流至本机。'
-        }],
-        ['wait', 640],
-        ['blackout', true],
-        ['sound', 'noise'],
-        ['glitch', 0],
-        ['wait', 360],
-        ['blackout', false],
-        ['bsod', {
-          code: '0x00000314 (0x20041113, 0x10140000, 0x00000002, 0x19990314)',
-          file: 'LAB3_GHO_0314.SYS',
-          lines: [
-            '检测到 10.14.0.0 环网强行回写硬盘扇区，系统已锁定。',
-            '警告：镜像包含尚未发生的时间节点 [XINGHE-17]。'
+        ['open', 'mail'],
+        ['mailReceive', {
+          id: 'm_backup_note',
+          from: '陈老师',
+          fromAddr: 'chenjg@dh2z.edu.example',
+          to: '许言 <xuyan@dh2z.edu.example>',
+          subject: '老邮电局留下的备份说明，你看一眼就走',
+          date: '2004-11-13 03:14',
+          unread: true,
+          eerie: true,
+          body: [
+            '小许，九十九年邮电局来装备份，说是怕停电。',
+            '昨晚我把十七号机还原到三点十四分。',
+            '文件回来了。坐那儿的人也回来了。'
           ]
         }],
-        ['wait', 2600],
-        ['titlecard', {
-          date: '2004-11-13  03:14',
-          title: '2004 年的东河东街上，根本还没有叫“星河”的网吧。',
-          subtitle: '第二季 EP06 完 · 下集《EP07 未发出的退学邮件》'
-        }],
-        ['wait', 2400]
+        ['mailSelect', 'm_backup_note'],
+        ['focus', '#mail-preview', 1.44, 700, 'out'],
+        ['sound', 'heartbeat'],
+        ['wait', 4000],
+        ['sound', 'knock'],
+        ['wait', 2200]
       ]
     }
   ]

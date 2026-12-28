@@ -6,12 +6,12 @@ const ep02Assets: Props = {
   qzone: {
     owner: '听雨的深夜空间',
     subtitle: '天亮以前，不说再见。',
-    mood: '后门已经封了半年，为什么还有人敲门？',
-    entryTitle: '[已加密日志] 17 号机上机记录（请勿外传）',
+    mood: '耳机和上机卡忘在 17 号机了，明天去取。',
+    entryTitle: '[置顶日志] 昨晚在星河 17 号机',
     entryDate: '2006-08-18 03:14',
     entryLines: [
-      '昨晚网管说我凌晨三点往后门走了，可我根本没离开过座位。',
-      '如果你在相册里看到 17 号机还亮着，千万不要点开放大。'
+      '半夜家里来电话催我回宿舍，网吧卡和白耳机都忘在 17 号机桌角了。',
+      '老林说帮我续到天亮。奇怪的是，刚看上机记录，那台机子一直没下过线。'
     ],
     albumTitle: '星河网吧_凌晨监控快照 (1)',
     visitors: [
@@ -20,13 +20,13 @@ const ep02Assets: Props = {
       { name: '你（本机）', face: 'cat', time: '03:14', note: '来自 17 号机', eerie: true }
     ],
     guestbook: [
-      { author: '夏天的橘子', time: '2006-08-18 22:14', text: '听说你失踪了？怎么今天空间还换了置顶日志啊，别吓人……' },
-      { author: '218.76.＊.＊', time: '2006-08-19 02:51', text: '别看最近访客！那台 17 号机早就被网管断电搬走了。' }
+      { author: '夏天的橘子', time: '2006-08-18 22:14', text: '东河新闻网怎么在找你？你不是回宿舍了吗，凌晨三点谁在登你空间……' },
+      { author: '218.76.＊.＊', time: '2006-08-19 02:51', text: '别翻最近访客了，星河 17 号机昨天白天就断电封存了。' }
     ]
   },
   notepad: {
     file: '上机记录.txt',
-    initial: '=== 星河网吧 机房日志 ===\n日期：2006-08-18\n机位：XINGHE-17（已断电封存）\n备注：03:14 异常未登出\n'
+    initial: '=== 星河网吧 机房日志 ===\n日期：2006-08-18\n开卡人：周宇（听雨）\n机位：XINGHE-17（已断电封存）\n备注：03:14 异常未登出\n'
   }
 }
 
@@ -46,169 +46,123 @@ export const ep02Show: Show = {
   scenes: [
     {
       title: '访客记录',
-      duration: 9000,
+      duration: 10000,
       actions: [
-        ['titlecard', { date: '2006-08-19  02:58', title: '删掉的 QQ 空间，又多了一条访客记录', subtitle: 'EP02 · 17 号机最后一次登录' }],
-        ['wait', 2100],
+        ['titlecard', { date: '2006-08-19  02:58', title: '听雨的 QQ 空间，多了一条本机访客', subtitle: 'EP02 · 17 号机未登出记录' }],
+        ['wait', 2000],
         ['sound', 'noise'],
         ['titlecard', null],
-        ['wait', 400],
+        ['wait', 380],
         ['move', '#qzone-entry', 680, 0.45, 0.3],
         ['wait', 650],
         ['move', '#visitor-eerie', 780, 0.55, 0.5],
         ['focus', '#visitor-eerie', 2.05, 860, 'slow'],
         ['sound', 'heartbeat'],
-        ['wait', 1750],
-        ['reset', 780]
-      ]
-    },
-    {
-      title: '自己敲字的记事本',
-      duration: 10500,
-      actions: [
-        ['move', '#shortcut-notepad', 620],
-        ['click', 'double'],
-        ['open', 'notepad'],
-        ['wait', 520],
-        ['blackout', true],
-        ['sound', 'noise'],
-        ['wait', 260],
-        ['blackout', false],
-        ['focus', '#notepad', 1.48, 720, 'out'],
-        ['sound', 'heartbeat'],
-        ['notepadType', '\n[03:14] 我昨晚明明已经下机了。\n', 88],
-        ['wait', 720],
-        ['notepadType', '[03:14] 那现在坐在电脑前的，是谁？\n', 92],
-        ['wait', 1550],
+        ['wait', 1850],
         ['reset', 720]
       ]
     },
     {
-      title: '鼠标失控',
+      title: '留言与寻人',
       duration: 9500,
       actions: [
-        ['move', '#notepad .close', 640],
-        ['wait', 320],
-        ['sound', 'noise'],
-        ['glitch', 1],
-        ['open', 'ie'],
-        ['hijack', '#qzone-photo', 1120, 0.45, 0.5],
-        ['glitch', 0],
-        ['click', 'double'],
-        ['open', 'viewer'],
         ['wait', 420],
-        ['move', '#photo-image', 560, 0.23, 0.32],
-        ['click'],
-        ['zoom', 3.1, 0.23, 0.32, 780],
-        ['sound', 'heartbeat'],
-        ['wait', 2350],
-        ['close', 'viewer'],
-        ['wait', 450]
+        ['scroll', 260, 820],
+        ['wait', 2100],
+        ['move', '#ie .ie-tools button[title="刷新"]', 580],
+        ['navigate', 'news', 760],
+        ['focus', '#ie .news h2', 1.56, 780, 'slow'],
+        ['scroll', 90, 680],
+        ['wait', 1600],
+        ['reset', 620]
       ]
     },
     {
-      title: '杀毒狂报',
-      duration: 10000,
+      title: '自己敲字的记事本',
+      duration: 11000,
       actions: [
-        ['tape', true],
-        ['open', 'player'],
-        ['glitch', 2],
+        ['move', '#shortcut-notepad', 620],
+        ['click', 'double'],
+        ['open', 'notepad'],
+        ['wait', 460],
+        ['blackout', true],
+        ['sound', 'noise'],
+        ['wait', 240],
+        ['blackout', false],
+        ['focus', '#notepad', 1.48, 700, 'out'],
+        ['sound', 'heartbeat'],
+        ['notepadType', '\n[03:14] 开卡的是周宇，可他半夜就走了。\n', 75],
+        ['wait', 620],
+        ['notepadType', '[03:14] 留到三点十四分的，是戴着耳机的人。\n', 75],
+        ['wait', 1450],
+        ['reset', 640]
+      ]
+    },
+    {
+      title: '后台进程',
+      duration: 9000,
+      actions: [
+        ['glitch', 1],
         ['wait', 360],
         ['glitch', 0],
         ['av', {
           title: '瑞星杀毒软件 2006 - 实时监控',
-          level: '高危木马警报 · 无法终止进程',
-          threat: 'Backdoor.Win32.TingYu.0314',
+          level: '异常驻留进程',
+          threat: 'Session.Win32.Seat17.0314',
           file: 'C:\\WINDOWS\\system32\\xinghe17.exe',
-          detail: '清除失败：该进程正在注视当前桌面。'
+          detail: '提示：检测到本机存在未注销的上机句柄。'
         }],
-        ['focus', '.av-dialog:last-of-type', 1.56, 760, 'out'],
-        ['wait', 1550],
-        ['reset', 620],
-        ['av', {
-          title: '瑞星杀毒软件 2006 - 实时监控',
-          level: '系统防御已失效',
-          threat: 'Rootkit.XingHe.Seat17',
-          file: 'C:\\WINDOWS\\drivers\\xinghe17.sys',
-          detail: '警告：检测到本地键盘与鼠标被外部接管。'
-        }],
-        ['wait', 950],
-        ['alert', { from: 'rain', time: '03:14', text: '别关杀毒，它拦不住我。' }],
+        ['focus', '.av-dialog:last-of-type', 1.52, 720, 'out'],
+        ['wait', 1650],
+        ['reset', 600],
+        ['alert', { from: 'rain', time: '03:14', text: '你还在翻我的空间？' }],
         ['wait', 680],
         ['move', '#tray-qq', 740],
         ['click'],
         ['chat', 'rain'],
-        ['shake', 380],
-        ['wait', 1350]
-      ]
-    },
-    {
-      title: '替你回复',
-      duration: 11000,
-      actions: [
-        ['move', '#draft', 600, 0.15, 0.31],
-        ['click'],
-        ['focus', '#draft', 1.84, 820],
-        ['type', [
-          { spell: 'ni', words: ['你', '尼', '拟'] },
-          { spell: 'shi', words: ['是', '时', '事'] },
-          { spell: 'shui', words: ['谁', '水', '睡'], hold: 340 },
-          { pause: 460 },
-          { erase: 3 },
-          { pause: 260 },
-          { spell: 'hui', words: ['回', '会', '灰'], hold: 260 },
-          { spell: 'tou', words: ['头', '偷', '投'], hold: 280 }
-        ]],
-        ['hijack', '#send', 580],
-        ['click'],
-        ['send'],
-        ['reset', 640],
-        ['clock', '03:14'],
-        ['sound', 'knock'],
-        ['glitch', 2],
-        ['wait', 420],
-        ['glitch', 0],
-        ['message', { from: 'rain', time: '03:14', text: '很好。别关机，我正在你后面。' }],
+        ['shake', 360],
         ['wait', 1200]
       ]
     },
     {
-      title: '蓝屏 · 03:14',
-      duration: 10000,
+      title: '改写的一句',
+      duration: 11000,
       actions: [
-        ['glitch', 3],
-        ['error', 'Windows - 系统错误', '检测到 17 号机存在重复登录会话。'],
-        ['wait', 360],
-        ['av', {
-          title: '瑞星杀毒软件 2006 - 严重错误',
-          level: '防护模块已崩溃',
-          threat: 'Backdoor.Win32.TingYu.0314',
-          file: 'C:\\WINDOWS\\system32\\winlogon.exe',
-          detail: '系统核心已被接管，拒绝关机请求。'
-        }],
-        ['wait', 460],
-        ['error', '来自 17 号机的消息', '你回过头了吗？'],
-        ['wait', 620],
-        ['blackout', true],
-        ['sound', 'noise'],
-        ['glitch', 0],
-        ['wait', 320],
-        ['blackout', false],
-        ['bsod', {
-          code: '0x00000314 (0x00000017, 0xF78A0314, 0x00000000, 0x20060819)',
-          file: 'XINGHE_17.SYS',
-          lines: [
-            '检测到 17 号机身后存在未注册用户，系统已强制锁定。',
-            '请勿关闭电源，请勿回头。'
-          ]
-        }],
-        ['wait', 3600],
-        ['titlecard', {
-          date: '2006-08-19  03:14',
-          title: '你的电脑，现在几点？',
-          subtitle: 'EP02 完 · 留言区告诉我你看到第几秒发现的'
-        }],
-        ['wait', 2800]
+        ['move', '#draft', 540, 0.15, 0.31],
+        ['click'],
+        ['focus', '#draft', 1.84, 720],
+        ['type', [
+          { literal: '你不是回家了吗？' },
+          { pause: 650 },
+          { erase: 8 },
+          { pause: 350 },
+          { spell: 'wo', words: ['我', '握', '卧'], hold: 240 },
+          { spell: 'mei', words: ['没', '美', '每'], hold: 240 },
+          { spell: 'zou', words: ['走', '奏', '邹'], hold: 260 }
+        ]],
+        ['move', '#send', 520],
+        ['click'],
+        ['send'],
+        ['reset', 580],
+        ['clock', '03:14'],
+        ['sound', 'knock'],
+        ['wait', 900]
+      ]
+    },
+    {
+      title: '无人状态',
+      duration: 9500,
+      actions: [
+        ['message', { from: 'rain', time: '03:14', text: '那你把桌上的记事本看一眼吧。' }],
+        ['wait', 1100],
+        ['open', 'notepad'],
+        ['focus', '#notepad', 1.52, 700, 'slow'],
+        ['sound', 'heartbeat'],
+        ['notepadType', '\n[03:14] 17号机当前状态：计费中　座位无人\n', 78],
+        ['tape', true],
+        ['wait', 1200],
+        ['move', '#notepad .close', 880],
+        ['wait', 1400]
       ]
     }
   ]
@@ -221,7 +175,7 @@ export const ep02: Episode = {
   seasonTitle: '星河网吧',
   era: '2006',
   title: '深夜空间访客',
-  tagline: 'QQ空间 · 自打字记事本 · 鼠标夺权 · 杀毒警报 · 蓝屏',
+  tagline: 'QQ空间 · 留言疑点 · 自打字记事本 · 无人状态',
   aliases: ['s1e02'],
   show: ep02Show
 }

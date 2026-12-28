@@ -22,161 +22,151 @@ export const ep11Show: Show = {
       title: '许言亮明身份',
       duration: 9000,
       actions: [
-        ['titlecard', { date: '2008-10-18  03:07', title: '我们反查了 10.14 环网的总表，结果吐出了七个东河地址', subtitle: '第三季 EP11 · 渡口环网全图曝光' }],
+        ['titlecard', { date: '2008-10-18  03:07', title: '匿名发件人报了名字，硬盘里翻出一份 1999 年的老台账', subtitle: '第三季 EP11 · 七个节点' }],
         ['wait', 1900],
         ['sound', 'noise'],
         ['titlecard', null],
         ['wait', 240],
-        ['alert', { from: 'xuyan', time: '03:07', text: '陆沉，我就是 NODE-02，我叫许言，2004 年东河二中的学生。' }],
+        ['alert', { from: 'xuyan', time: '03:07', text: '陆沉，我叫许言，04 年东河二中的，苏禾是我同学。' }],
         ['wait', 560],
-        ['move', '#tray-qq', 580],
+        ['move', '#tray-qq', 560],
         ['click'],
         ['chat', 'xuyan'],
         ['shake', 320],
         ['wait', 620],
-        ['message', { from: 'xuyan', time: '03:08', text: '你现在打开 cmd 查 C:\\FERRY\\nodes.ini，陈老师藏的七节点总表在里面！' }],
-        ['wait', 1900]
+        ['message', { from: 'xuyan', time: '03:08', text: '旧硬盘里藏着一份老台账，开 cmd 看 C:\\FERRY\\nodes.ini。' }],
+        ['wait', 2000]
       ]
     },
     {
-      title: '七节点总表',
-      duration: 12000,
+      title: '1999 旧台账',
+      duration: 11500,
       actions: [
         ['open', 'cmd'],
-        ['focus', '#cmd', 1.44, 660, 'out'],
-        ['cmdType', 'type C:\\FERRY\\nodes.ini\n', 50],
-        ['wait', 280],
-        ['cmdLine', '\n[DONGHE FERRYMAN RING :: 7 NODES]\n'],
+        ['focus', '#cmd', 1.44, 640, 'out'],
+        ['cmdType', 'type C:\\FERRY\\nodes.ini\n', 46],
+        ['wait', 260],
+        ['cmdLine', '\n东河市专用线路台账（1999年建档）\n'],
+        ['wait', 300],
+        ['cmdLine', '01  旧邮电局交换机房      1999  在用\n'],
         ['wait', 320],
-        ['cmdLine', '01 东河旧邮电局交换机房  [1999 ACTIVE]\n'],
+        ['cmdLine', '02  东河二中三号微机室    2004  已封存\n'],
+        ['wait', 320],
+        ['cmdLine', '03  东街星河网吧17号      2006  已拆迁\n'],
+        ['wait', 320],
+        ['cmdLine', '04  广电塔午夜直播间      2008  接入中\n'],
         ['wait', 340],
-        ['cmdLine', '02 东河二中三号微机室    [2004 SEALED]\n'],
+        ['cmdLine', '05  市人民医院旧病案库    ----  待核对\n'],
         ['wait', 340],
-        ['cmdLine', '03 东街星河网吧17号机    [2006 DEMOLISHED]\n'],
+        ['cmdLine', '06  老火车站调度室        ----  待核对\n'],
         ['wait', 340],
-        ['cmdLine', '04 东河广电塔午夜直播间  [2008 LIVE]\n'],
-        ['wait', 380],
-        ['cmdLine', '05 东河市人民医院旧病案库 [STANDBY]\n'],
-        ['wait', 380],
-        ['cmdLine', '06 东河老火车站调度终端  [STANDBY]\n'],
-        ['wait', 380],
-        ['cmdLine', '07 [权限不足 · 东河市外]  [UNKNOWN]\n'],
+        ['cmdLine', '07  [东河市外·字迹已涂黑] ----  未知\n'],
         ['sound', 'heartbeat'],
-        ['wait', 2600],
-        ['reset', 600]
+        ['wait', 2800],
+        ['reset', 560]
       ]
     },
     {
-      title: '来自2009的自己',
-      duration: 10000,
+      title: '2009 年的工牌',
+      duration: 9000,
       actions: [
         ['open', 'ie'],
         ['radioState', { listeners: 17, live: true }],
         ['radioPost', {
-          author: '夜班DJ阿沉 (未来缓存)',
+          author: '夜班DJ阿沉',
           time: '2009-03-14 03:14',
-          text: '如果谁在市医院旧病案库捡到我的广电工牌，千万别开 17 号检索机！',
+          text: '谁要是在市医院旧病案库捡到我的广电工牌，千万别开 17 号机。',
           eerie: true
         }],
-        ['move', '#radio-post-1', 600, 0.88, 0.78],
-        ['focus', '#radio-post-1', 1.72, 820, 'slow'],
+        ['move', '#radio-post-1', 580, 0.88, 0.78],
+        ['focus', '#radio-post-1', 1.49, 780, 'slow'],
         ['sound', 'heartbeat'],
-        ['wait', 2900],
-        ['reset', 620]
+        ['wait', 3200],
+        ['reset', 580]
       ]
     },
     {
-      title: '沈砚的实时邮件',
-      duration: 10500,
+      title: '沈砚来信',
+      duration: 9500,
       actions: [
         ['open', 'mail'],
         ['mailReceive', {
           id: 'r_shen_live',
-          from: '沈砚 (NODE-01)',
+          from: '沈砚',
           fromAddr: 'shenyan@dhpost.example',
           to: '许言; 周宇; 陆沉',
-          subject: '【NODE-01】停止追踪，渡口还没到收班的时候',
+          subject: '别再往下查了',
           date: '2008-10-18 03:12',
           unread: true,
           eerie: true,
           body: [
             '许言、周宇、陆沉：',
-            '你们查得太近了。你们真以为 1999 年建这套环网，只是为了吓唬几个熬夜的人？',
-            '顺便说一句——陆沉，别急着给许言转发邮件，先看看你背后导播窗的玻璃。'
+            '1999 年铺这条线，不是为了吓唬谁。查到这儿就够了。',
+            '陆沉，别急着回消息。先看看你背后导播玻璃。'
           ]
         }],
         ['mailSelect', 'r_shen_live'],
         ['sound', 'dialup'],
-        ['focus', '#mail', 1.34, 720, 'out'],
+        ['focus', '#mail', 1.34, 680, 'out'],
         ['sound', 'heartbeat'],
-        ['wait', 3600],
-        ['reset', 620]
+        ['wait', 3800],
+        ['reset', 580]
       ]
     },
     {
-      title: '最后转发',
-      duration: 9500,
+      title: '别来这',
+      duration: 11500,
       actions: [
         ['chat', 'rain'],
-        ['move', '#draft', 480, 0.15, 0.31],
+        ['move', '#draft', 420, 0.15, 0.31],
         ['click'],
-        ['focus', '#draft', 1.82, 640],
+        ['focus', '#draft', 1.84, 540],
         ['type', [
-          { spell: 'kuai', words: ['快', '块', '筷'] },
-          { spell: 'lai', words: ['来', '赖', '莱'] },
-          { spell: 'dian', words: ['电', '点', '店'] },
-          { spell: 'tai', words: ['台', '太', '抬'], hold: 220 },
-          { pause: 340 },
+          { literal: '快来电台' },
+          { pause: 950 },
           { erase: 4 },
-          { pause: 200 },
-          { spell: 'bie', words: ['别', '憋', '瘪'] },
-          { spell: 'lai', words: ['来', '赖', '莱'] },
-          { spell: 'zhe', words: ['这', '着', '折'], hold: 200 }
+          { pause: 420 },
+          { spell: 'bie', words: ['别', '憋', '瘪'], interval: 78, hold: 180 },
+          { spell: 'lai', words: ['来', '赖', '莱'], interval: 78, hold: 180 },
+          { spell: 'zhe', words: ['这', '着', '折'], interval: 78, hold: 200 },
+          { pause: 550 }
         ]],
-        ['hijack', '#send', 520],
+        ['focus', '#chat-choice', 2.65, 450],
+        ['move', '#dismiss-chat', 470, 0.25, 0.6],
+        ['wait', 320],
+        ['hijack', '#send', 2400, 0.8, 0.6],
         ['click'],
         ['send'],
-        ['reset', 480],
+        ['reset', 500],
         ['clock', '03:14'],
         ['sound', 'knock']
       ]
     },
     {
-      title: '第四盏灯亮了',
-      duration: 9000,
+      title: '我去拉闸',
+      duration: 9500,
       actions: [
-        ['tape', true],
-        ['glitch', 2],
-        ['av', {
-          title: '瑞星杀毒软件 2008 - 零号节点强制接管',
-          level: 'NODE-01 远程覆写',
-          threat: 'Node01.Remote.Override',
-          file: 'C:\\FERRY\\nodes.ini',
-          detail: '警告：节点 #04 已完成登记，正在切断广电老楼电源。'
-        }],
-        ['wait', 620],
+        ['chat', 'xuyan'],
+        ['message', { from: 'me', to: 'xuyan', time: '03:14', text: '我去配线间拉总闸，你先别下线。' }],
+        ['wait', 2200],
+        ['sound', 'knock'],
         ['blackout', true],
         ['sound', 'noise'],
-        ['glitch', 0],
-        ['wait', 860],
-        ['sound', 'knock'],
-        ['wait', 520],
+        ['wait', 720],
         ['blackout', false],
-        ['bsod', {
-          code: '0x00000314 (0x00000001, 0x00000004, 0x00000005, 0x20081018)',
-          file: 'RING_7NODES.SYS',
-          lines: [
-            '东河环网七节点点亮进度：4 / 7。',
-            '节点 #04（夜班DJ阿沉）已并入 03:14 同步层。'
-          ]
+        ['open', 'ie'],
+        ['radioState', { listeners: 17, live: true }],
+        ['radioPost', {
+          author: '夜班DJ阿沉',
+          time: '03:14',
+          song: '末班车',
+          text: '配线间门打不开了。刚才拉闸的时候，我看见话筒前还坐着一个人。',
+          eerie: true
         }],
-        ['wait', 2100],
-        ['titlecard', {
-          date: '2008-10-18  03:14',
-          title: '七个节点已经亮了四个。下一封来信，会寄自哪里？',
-          subtitle: '第三季 EP11 完 · 下集季终《EP12 凌晨三点十四分的直播间》'
-        }],
-        ['wait', 2200]
+        ['move', '#radio-post-1', 560, 0.88, 0.78],
+        ['focus', '#radio-post-1', 1.49, 760, 'slow'],
+        ['sound', 'heartbeat'],
+        ['wait', 3500]
       ]
     }
   ]
@@ -189,7 +179,7 @@ export const ep11: Episode = {
   seasonTitle: 'FM 93.14 午夜电台',
   era: '2008',
   title: '七个节点',
-  tagline: '许言现身 · 七节点总表 · 2009未来留言 · 沈砚首次来信',
+  tagline: '许言现身 · 1999 旧台账 · 2009 工牌留言 · 沈砚来信 · 夺权改字 · 拉闸后的人',
   aliases: ['s3e03'],
   show: ep11Show
 }
