@@ -7,6 +7,7 @@ import { Notepad } from '../apps/Notepad'
 import { CommandPrompt } from '../apps/CommandPrompt'
 import { LanMessenger } from '../apps/LanMessenger'
 import { MailClient } from '../apps/MailClient'
+import { HisArchive } from '../apps/HisArchive'
 import { useStage } from '../context'
 import { ErrorDialog } from './Window'
 import { Icon,type IconKey } from './Icon'
@@ -35,6 +36,7 @@ export function Desktop(){
       ?[assets.desktopSlot.app,assets.desktopSlot.label,assets.desktopSlot.app,undefined,assets.desktopSlot.domId]
       :item
   )
+  const mailClient=assets.mail?.clientTitle ?? 'Outlook Express'
   const labels:Record<AppId,string>={
     ie:assets.web[s.web.page]?.title ?? 'Internet Explorer',
     qq:assets.qqTitle ?? '腾讯QQ 2006',
@@ -44,14 +46,20 @@ export function Desktop(){
     notepad:s.notepad.file+' - 记事本',
     cmd:'C:\\WINDOWS\\system32\\cmd.exe',
     lan:assets.lan?.title ?? '飞鸽传书 IPMSG',
-    mail:(assets.mail?.folder ?? '收件箱')+' - Outlook Express'
+    mail:(assets.mail?.folder ?? '收件箱')+' - '+mailClient,
+    his:assets.his?.title ?? 'HIS 病案检索终端'
   }
   const startItems:[AppId,string,Page?][]=[
-    ['ie','Internet Explorer','forum'],
-    assets.radio?['ie','FM 93.14 午夜电台','radio']:['ie',assets.qzone?.owner ?? 'QQ 空间','qzone'],
+    ['ie','Internet Explorer',assets.tianya?'tianya':'forum'],
+    assets.tianya
+      ?['ie','天涯社区 · 莲蓬鬼话','tianya']
+      :assets.radio
+        ?['ie','FM 93.14 午夜电台','radio']
+        :['ie',assets.qzone?.owner ?? 'QQ 空间','qzone'],
     ['ie',assets.news.site,'news'],
+    ...(assets.his?[['his','HIS 病案检索终端'] as [AppId,string]]:[]),
     ...(assets.lan?[['lan','飞鸽传书 IPMSG'] as [AppId,string]]:[]),
-    ...(assets.mail?[['mail','Outlook Express'] as [AppId,string]]:[]),
+    ...(assets.mail?[['mail',mailClient] as [AppId,string]]:[]),
     ['notepad',s.notepad.file],
     ['cmd','命令提示符'],
     ['qq',assets.qqTitle ?? '腾讯QQ'],
@@ -67,11 +75,11 @@ export function Desktop(){
         const text=app==='notepad'?s.notepad.file:label
         return <button key={label} id={domId} className={selected===i?'selected':''}
         onClick={()=>select(i)} onDoubleClick={()=>launch(app,page)}>
-        <Icon name={name} size={36}/>{['player','qq','lan'].includes(name)&&<i className="shortcut-arrow">↗</i>}
+        <Icon name={name} size={36}/>{['player','qq','lan','his'].includes(name)&&<i className="shortcut-arrow">↗</i>}
         <span>{text}</span>
       </button>})}
     </div>
-    <Browser/><Friends/><Chat/><Notepad/><CommandPrompt/><LanMessenger/><MailClient/><Player/><Viewer/>
+    <Browser/><Friends/><Chat/><Notepad/><CommandPrompt/><LanMessenger/><MailClient/><HisArchive/><Player/><Viewer/>
     {s.dialogs.map(x=><ErrorDialog key={x.id} data={x}/>)}
     {s.start&&<div className="start-menu">
       <header><Icon name="windows" size={31}/>{assets.me.nick}</header>
@@ -89,7 +97,7 @@ export function Desktop(){
         <button title="千千静听" onClick={()=>launch('player')}><Icon name="player" size={17}/></button>
       </div>
       <div className="tasks">
-        {(['ie','qq','chat','lan','mail','notepad','cmd','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
+        {(['ie','qq','chat','his','lan','mail','notepad','cmd','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
           const w=s.windows[id],active=!w.mini&&w.z===store.front()
           return <button key={id} className={active?'pressed':''} onClick={()=>active?store.pane(id,{mini:true}):store.open(id)}>
             <Icon name={id==='chat'?'qq':id}/><span>{labels[id]}</span></button>

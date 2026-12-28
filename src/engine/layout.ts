@@ -11,13 +11,15 @@ export function layout(aspect:Aspect): Record<AppId,Box> {
     player:{x:884,y:474,w:255,h:126}, chat:{x:245,y:98,w:581,h:429},
     viewer:{x:167,y:55,w:704,h:528}, notepad:{x:148,y:68,w:540,h:380},
     cmd:{x:126,y:74,w:586,h:374},
-    lan:{x:176,y:66,w:564,h:404}, mail:{x:112,y:44,w:726,h:492}
+    lan:{x:176,y:66,w:564,h:404}, mail:{x:112,y:44,w:726,h:492},
+    his:{x:108,y:40,w:738,h:512}
   } : {
     ie:{x:12,y:123,w:624,h:523}, qq:{x:382,y:660,w:250,h:449},
     player:{x:44,y:772,w:286,h:131}, chat:{x:30,y:357,w:588,h:455},
     viewer:{x:11,y:301,w:626,h:510}, notepad:{x:24,y:210,w:600,h:420},
     cmd:{x:22,y:218,w:604,h:428},
-    lan:{x:24,y:198,w:600,h:446}, mail:{x:14,y:152,w:620,h:508}
+    lan:{x:24,y:198,w:600,h:446}, mail:{x:14,y:152,w:620,h:508},
+    his:{x:12,y:144,w:624,h:524}
   }
 }
 export const people = (show:Show) => show.assets.groups.flatMap(g => g.friends)
@@ -30,6 +32,7 @@ export function initialState(show:Show,aspect:Aspect):State {
     windows[id] = {...boxes[id], open:i>=0, mini:false, max:false, z:i+1}
   }
   const mailItems = (show.assets.mail?.items ?? []).map(item => ({...item, body:[...item.body]}))
+  const hisRecords = (show.assets.his?.records ?? []).map(rec => ({...rec, notes:[...rec.notes]}))
   return {
     aspect, windows, top:init.windows.length, dialogs:[], clock:init.clock,
     messages:[...init.messages], friend:init.friend, ip:false, unread:'', draft:'', ime:null,
@@ -57,6 +60,12 @@ export function initialState(show:Show,aspect:Aspect):State {
       listeners:show.assets.radio?.listeners ?? 16,
       live:show.assets.radio?.live ?? true,
       posts:(show.assets.radio?.posts ?? []).map(p => ({...p}))
+    },
+    his:{
+      query:show.assets.his?.initialQuery ?? '',
+      typing:false,
+      records:hisRecords,
+      selectedId:show.assets.his?.selectedId ?? hisRecords[0]?.id ?? ''
     },
     blackout:false, bsod:null, titlecard:null, hijacked:false
   }

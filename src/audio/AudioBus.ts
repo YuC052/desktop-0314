@@ -14,7 +14,9 @@ const durations: Record<Sound, number> = {
   heartbeat: 0.78,
   lan: 0.44,
   radio: 0.76,
-  dialup: 0.86
+  dialup: 0.86,
+  beeper: 0.78,
+  printer: 0.66
 }
 
 type Route = { node: AudioBufferSourceNode; gain: GainNode }
@@ -31,6 +33,8 @@ function soundGain(name: Sound): number {
     : name === 'lan' ? 0.68
     : name === 'radio' ? 0.64
     : name === 'dialup' ? 0.52
+    : name === 'beeper' ? 0.66
+    : name === 'printer' ? 0.62
     : 0.78
 }
 
@@ -511,6 +515,24 @@ function synth(ctx: BaseAudioContext, name: Sound) {
         } else {
           v = ((mid - low) * 0.42 + 0.16 * Math.sin(tau * 2400 * t) * Math.sin(tau * 45 * t)) * env
         }
+        break
+      }
+      case 'beeper': {
+        // Hospital ECG monitor / night pager eerie double beep + chilling flatline tail
+        const b1 = t >= 0 && t < 0.095 ? Math.sin(tau * 1760 * t) * Math.min(1, t * 240) * Math.exp(-t * 14) : 0
+        const t2 = t - 0.16
+        const b2 = t2 >= 0 && t2 < 0.095 ? Math.sin(tau * 1760 * t2) * Math.min(1, t2 * 240) * Math.exp(-t2 * 14) : 0
+        const t3 = t - 0.34
+        const flat = t3 >= 0 ? (Math.sin(tau * 1480 * t3) + 0.18 * Math.sin(tau * 2960 * t3)) * Math.min(1, t3 * 120) * Math.exp(-t3 * 2.8) : 0
+        v = 0.42 * b1 + 0.42 * b2 + 0.38 * flat
+        break
+      }
+      case 'printer': {
+        // Retro hospital records dot-matrix printer / barcode retrieval mechanical clatter
+        for (const start of [0, 0.065, 0.13, 0.21, 0.275, 0.36, 0.44]) {
+          v += 0.28 * pulse(start, 920 + (start * 1800) % 420, 78, 1.05, -240)
+        }
+        v += 0.24 * pulse(0.5, 1980, 26, 0.06) + (mid - low) * 0.16 * Math.exp(-t * 4.5)
         break
       }
       case 'tape': {

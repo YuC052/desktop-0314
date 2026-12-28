@@ -260,8 +260,8 @@ async function run() {
     assert.equal(initial.counter, '00:00 / 01:00')
     assert.equal(initial.fault, '')
     assert.equal(initial.preflight, '')
-    assert.equal(initial.epCount, 12, 'HUD 应提供完整三季 12 集切换列表')
-    assert.equal(initial.seasonGroups, 3, 'HUD 剧集下拉框应按三季分组')
+    assert.equal(initial.epCount, 16, 'HUD 应提供完整四季 16 集切换列表')
+    assert.equal(initial.seasonGroups, 4, 'HUD 剧集下拉框应按四季分组')
     assert.equal(initial.imagesLoaded, true)
 
     // Regression: switch QQ tab + open IE menu, replay resets both
@@ -505,7 +505,123 @@ async function run() {
       await client.screenshot('qa-s3-ep12-tall-finale.png')
     }
 
-    // 4. Standalone file:// HTML smoke check across all 3 seasons (EP01 -> EP05 -> EP09 -> EP12)
+    // 4. Season 4 full verification (EP13-EP16 in 16:9 + EP13/EP16 in 9:16 + HIS Archive, Tianya BBS, Foxmail 6.5)
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=s4e01`)
+    const ep13Init = await client.eval(`(() => {
+      const photo = document.querySelector('#ty-photo')?.getBoundingClientRect();
+      const page = document.querySelector('.webpage')?.getBoundingClientRect();
+      return {
+        url: location.search,
+        qqTitle: document.querySelector('#qq .caption b')?.textContent || '',
+        meNick: document.querySelector('.qq-user b')?.textContent || '',
+        hasHisShortcut: Boolean(document.querySelector('#shortcut-his')),
+        hasTianya: Boolean(document.querySelector('.tianya')),
+        photoVisible: Boolean(photo && page && photo.width > 100 && photo.height > 80)
+      };
+    })()`)
+    assert.match(ep13Init.url, /ep=ep13/, '别名 ?ep=s4e01 应自动解析为 ep13')
+    assert.equal(ep13Init.qqTitle, '腾讯QQ 2009')
+    assert.equal(ep13Init.meNick, '寂寞沙洲冷', '第四季 EP13 视角应为寂寞沙洲冷（顾明）')
+    assert.equal(ep13Init.hasHisShortcut, true, '第四季桌面应挂载 HIS 病案检索终端快捷方式')
+    assert.equal(ep13Init.hasTianya, true, 'EP13 初始应渲染 2009 天涯社区·莲蓬鬼话页面')
+    assert.equal(ep13Init.photoVisible, true, 'EP13 天涯帖子实拍图应正常渲染')
+    if (saveShots) await client.screenshot('qa-s4-ep13-wide-tianya.png')
+
+    if (saveShots) {
+      await setSelectValue(client, '播放倍速', '4')
+      await setSelectValue(client, '选择幕', '1')
+      await sleep(140)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `Boolean(document.querySelector('#his-row-rec_1999'))`, 8000, 'EP13 HIS search result')
+      await sleep(220)
+      await pressKey(client, ' ', 'Space', 32)
+      const hisNoteUnclipped = await client.eval(`(() => {
+        const box = document.querySelector('#his-detail')?.getBoundingClientRect();
+        const note = document.querySelector('#his-detail .eerie-note')?.getBoundingClientRect();
+        return Boolean(box && note && note.top >= box.top && note.bottom <= box.bottom + 1);
+      })()`)
+      assert.equal(hisNoteUnclipped, true, 'EP13 16:9 HIS 病程红字备注应完整显示不被裁切')
+      await client.screenshot('qa-s4-ep13-wide-his.png')
+    }
+    const ep13Wide = await runFullEpisode(client, 'ep13', '16:9')
+    assert.equal(ep13Wide.hasTitleCard, true)
+    assert.match(ep13Wide.titleText, /1999/)
+
+    const ep13Tall = await runFullEpisode(client, 'ep13', '9:16')
+    assert.equal(ep13Tall.hasTitleCard, true)
+    if (saveShots) {
+      await setSelectValue(client, '选择幕', '1')
+      await sleep(140)
+      await pressKey(client, 'h', 'KeyH', 72)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `Boolean(document.querySelector('#his-row-rec_1999'))`, 8000, 'EP13 9:16 HIS')
+      await sleep(220)
+      await pressKey(client, ' ', 'Space', 32)
+      const tallHisBox = await client.eval(`(() => {
+        const film = document.querySelector('#film').getBoundingClientRect();
+        const his = document.querySelector('#his').getBoundingClientRect();
+        return { left: Math.round(his.left), right: Math.round(his.right), fLeft: Math.round(film.left), fRight: Math.round(film.right) };
+      })()`)
+      assert.ok(
+        tallHisBox.left >= tallHisBox.fLeft - 2 && tallHisBox.right <= tallHisBox.fRight + 2,
+        `EP13 9:16 HIS 病案窗口水平溢出: [${tallHisBox.left}, ${tallHisBox.right}] vs [${tallHisBox.fLeft}, ${tallHisBox.fRight}]`
+      )
+      await client.screenshot('qa-s4-ep13-tall-his.png')
+    }
+
+    // EP14: verify HIS initial DH-1999-0314-00 + Foxmail 6.5 title
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=ep14`)
+    const ep14Init = await client.eval(`({
+      hisText: document.querySelector('#his-detail')?.textContent || '',
+      mailTitle: document.querySelector('#mail .caption b')?.textContent || ''
+    })`)
+    assert.match(ep14Init.hisText, /DH-1999-0314-00/, 'EP14 初始应展示 1999 倒错病历详情')
+    assert.match(ep14Init.hisText, /沈砚/, 'EP14 病历详情应包含家属签字 沈砚')
+    assert.match(ep14Init.mailTitle, /Foxmail 6\.5/, '第四季邮件客户端应显示 Foxmail 6.5')
+    if (saveShots) {
+      await setSelectValue(client, '播放倍速', '4')
+      await setSelectValue(client, '选择幕', '2')
+      await sleep(140)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `Boolean(document.querySelector('#mail:not([hidden])'))`, 8000, 'EP14 Foxmail')
+      await sleep(220)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s4-ep14-wide-foxmail.png')
+    }
+    const ep14Wide = await runFullEpisode(client, 'ep14', '16:9')
+    assert.equal(ep14Wide.hasBsod, true)
+
+    const ep15Wide = await runFullEpisode(client, 'ep15', '16:9')
+    assert.equal(ep15Wide.hasBsod, true)
+
+    // EP16 Season 4 Finale (Xu Yan POV + Gu Ming rescued + K314 Station cliffhanger)
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=s4e04`)
+    const ep16Init = await client.eval(`({
+      url: location.search,
+      meNick: document.querySelector('.qq-user b')?.textContent || '',
+      shortcutLabel: document.querySelector('#shortcut-notepad span')?.textContent || ''
+    })`)
+    assert.match(ep16Init.url, /ep=ep16/, '别名 ?ep=s4e04 应自动解析为 ep16')
+    assert.equal(ep16Init.meNick, '零点自习室', 'EP16 季终视角应切换为许言（零点自习室）')
+    assert.equal(ep16Init.shortcutLabel, '十年病案核对单.txt')
+
+    const ep16Wide = await runFullEpisode(client, 'ep16', '16:9')
+    assert.equal(ep16Wide.hasBsod, true)
+    assert.equal(ep16Wide.hasTitleCard, true)
+    assert.match(ep16Wide.titleText, /老火车站/)
+    if (saveShots) {
+      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(120)
+      await client.screenshot('qa-s4-ep16-wide-finale.png')
+    }
+
+    const ep16Tall = await runFullEpisode(client, 'ep16', '9:16')
+    assert.equal(ep16Tall.hasTitleCard, true)
+
+    // 5. Standalone file:// HTML smoke check across all 4 seasons (EP01 -> EP05 -> EP09 -> EP13 -> EP16)
     const previewFile = resolve(root, 'outputs/0314-Preview.html')
     assert.ok(existsSync(previewFile), 'outputs/0314-Preview.html 不存在，请先运行 npm run build:all')
     await setViewport(client, 1440, 810)
@@ -517,11 +633,11 @@ async function run() {
       fault: document.querySelector('[role="alert"]')?.textContent || ''
     })`)
     assert.equal(standaloneEp01.counter, '00:00 / 01:00')
-    assert.equal(standaloneEp01.epCount, 12)
+    assert.equal(standaloneEp01.epCount, 16)
     assert.equal(standaloneEp01.imagesOk, true)
     assert.equal(standaloneEp01.fault, '')
 
-    for (const target of ['ep05', 'ep09', 'ep12']) {
+    for (const target of ['ep05', 'ep09', 'ep13', 'ep16']) {
       await setSelectValue(client, '选择剧集', target)
       await sleep(220)
       const check = await client.eval(`({
@@ -534,7 +650,7 @@ async function run() {
 
     assert.deepEqual(errors, [], `检测到页面控制台或运行时错误:\n${errors.join('\n')}`)
     console.log(
-      `E2E PASS: All 3 Seasons (EP01-EP12 × 16:9/9:16 + IPMSG 2004 + Outlook Express 6 + FM 93.14 Radio + dynamic Qzone + standalone file:// OK), 0 console/page errors.`
+      `E2E PASS: All 4 Seasons (EP01-EP16 × 16:9/9:16 + IPMSG 2004 + Outlook/Foxmail 6.5 + FM 93.14 Radio + Tianya BBS + HIS Archive + standalone file:// OK), 0 console/page errors.`
     )
   } finally {
     client?.close()

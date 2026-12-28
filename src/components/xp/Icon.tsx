@@ -110,6 +110,18 @@ const icons={
     <circle cx="24" cy="24" r="4" fill={u('red')} stroke="#fff" strokeWidth="1.2"/>
     <path d="M24 28v11" stroke="#c8dcf5" strokeWidth="2.8"/>
   </g>,
+  his:<g strokeLinejoin="round">
+    <rect x="6" y="4" width="36" height="40" rx="2" fill={u('paper')} stroke="#3e628f" strokeWidth="1.8"/>
+    <rect x="6" y="4" width="36" height="9" fill={u('blue')} stroke="#114699" strokeWidth="1.2"/>
+    <path d="M21 17h6v5h5v6h-5v5h-6v-5h-5v-6h5z" fill={u('red')} stroke="#8f0d0a" strokeWidth="1.2"/>
+    <path d="M13 38h22" stroke="#5b7aa1" strokeWidth="2"/>
+  </g>,
+  tianya:<g strokeLinejoin="round">
+    <circle cx="24" cy="24" r="20" fill={u('blue')} stroke="#09387a" strokeWidth="1.6"/>
+    <path d="M8 29q8-7 16-2t16-2" fill="none" stroke="#98eeff" strokeWidth="3.2" strokeLinecap="round"/>
+    <path d="M10 35q7-5 14-1t14-1" fill="none" stroke="#fff" strokeWidth="2.2" opacity=".82"/>
+    <path d="M24 8l2.4 5.5 6 .6-4.5 3.9 1.4 5.8-5.3-3.1-5.3 3.1 1.4-5.8-4.5-3.9 6-.6z" fill={u('gold')} stroke="#9d5807" strokeWidth="1"/>
+  </g>,
   disc:<><circle cx="24" cy="24" r="20" fill={u('steel')} stroke="#454c65"/><path d="M24 24L6 16Q7 9 18 5L24 24l16 8-8 9" fill="#f8f1c4"/><circle cx="24" cy="24" r="5" fill="#e2ebff" stroke="#384b74"/></>
 } satisfies Record<string,ReactNode>
 

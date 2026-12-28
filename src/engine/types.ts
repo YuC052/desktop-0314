@@ -1,10 +1,10 @@
-export type AppId = 'ie' | 'qq' | 'chat' | 'player' | 'viewer' | 'notepad' | 'cmd' | 'lan' | 'mail'
+export type AppId = 'ie' | 'qq' | 'chat' | 'player' | 'viewer' | 'notepad' | 'cmd' | 'lan' | 'mail' | 'his'
 export type Aspect = 'wide' | 'tall'
 export type Glitch = 0 | 1 | 2 | 3
 export type Sound =
   | 'qq' | 'knock' | 'key' | 'click' | 'double' | 'error' | 'noise' | 'tape'
-  | 'alarm' | 'bsod' | 'heartbeat' | 'lan' | 'radio' | 'dialup'
-export type Page = 'forum' | 'news' | 'missing' | 'broken' | 'qzone' | 'radio'
+  | 'alarm' | 'bsod' | 'heartbeat' | 'lan' | 'radio' | 'dialup' | 'beeper' | 'printer'
+export type Page = 'forum' | 'news' | 'missing' | 'broken' | 'qzone' | 'radio' | 'tianya'
 export type Face = 'boy' | 'girl' | 'cat' | 'flower' | 'sun' | 'dog' | 'moon' | 'duck' | 'star'
 export type Presence = '在线' | '离开' | '离线' | '隐身'
 export interface Point { x: number; y: number }
@@ -68,6 +68,7 @@ export interface MailItem {
   openApp?: AppId
 }
 export interface MailData {
+  clientTitle?: string
   account: string
   folder?: string
   items: MailItem[]
@@ -92,8 +93,49 @@ export interface RadioData {
   studioLabel: string
   posts: RadioPost[]
 }
+export interface HisRecord {
+  id: string
+  caseNo: string
+  patient: string
+  gender: string
+  birthDate: string
+  admitDate: string
+  department: string
+  status: string
+  doctor: string
+  guardian: string
+  items: string
+  notes: string[]
+  eerie?: boolean
+  evidencePhoto?: string
+}
+export interface HisData {
+  title?: string
+  terminal: string
+  operator: string
+  initialQuery?: string
+  records: HisRecord[]
+  selectedId?: string
+}
+export interface TianyaPost {
+  author: string
+  date: string
+  text: string
+  photo?: boolean
+  page?: Page
+  link?: string
+  eerie?: boolean
+}
+export interface TianyaData {
+  board: string
+  title: string
+  clicks: number
+  replies: number
+  year?: string
+  posts: TianyaPost[]
+}
 export interface DesktopSlot {
-  app: 'lan' | 'mail'
+  app: 'lan' | 'mail' | 'his'
   label: string
   domId: string
 }
@@ -107,6 +149,8 @@ export interface Props {
   brokenText?: string
   qzone?: QzoneData
   radio?: RadioData
+  tianya?: TianyaData
+  his?: HisData
   notepad?: { file: string; initial: string }
   cmd?: { initial: string }
   lan?: LanData
@@ -142,6 +186,7 @@ export interface State {
   lan: { hosts: LanHost[]; messages: LanMessage[] }
   mail: { items: MailItem[]; selectedId: string }
   radio: { listeners: number; live: boolean; posts: RadioPost[] }
+  his: { query: string; typing: boolean; records: HisRecord[]; selectedId: string }
   blackout: boolean; bsod: BSODState | null; titlecard: TitleCardState | null; hijacked: boolean
 }
 export type Ease = 'linear' | 'inOut' | 'out' | 'slow'
@@ -173,6 +218,9 @@ export type Action =
   | ['mailSelect', string]
   | ['radioState', { listeners?: number; live?: boolean }]
   | ['radioPost', RadioPost]
+  | ['hisQuery', string, number?]
+  | ['hisAdd', HisRecord]
+  | ['hisSelect', string]
   | ['blackout', boolean]
   | ['bsod', BSODState | null]
   | ['titlecard', TitleCardState | null]

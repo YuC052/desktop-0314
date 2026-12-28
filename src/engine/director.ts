@@ -320,6 +320,39 @@ export class Director {
         const cur=store.get().radio
         return patch({radio:{...cur,posts:[{...a[1]},...cur.posts]}})
       }
+      case 'hisQuery':{
+        const chars=Array.from(a[1])
+        const stepMs=Math.max(20,a[2]??66)
+        patch({his:{...store.get().his,query:'',typing:true}})
+        for(const ch of chars){
+          if(token!==c.generation)throw new Cut()
+          if(ch.trim())this.sound('key')
+          const cur=store.get().his
+          patch({his:{...cur,query:cur.query+ch,typing:true}})
+          await c.wait(stepMs)
+        }
+        if(token===c.generation){
+          this.sound('printer')
+          patch({his:{...store.get().his,typing:false}})
+        }
+        return
+      }
+      case 'hisAdd':{
+        this.sound(a[1].eerie?'beeper':'printer')
+        const cur=store.get().his
+        const nextRec={...a[1],notes:[...a[1].notes]}
+        return patch({
+          his:{
+            ...cur,
+            records:[nextRec,...cur.records.filter(r=>r.id!==nextRec.id)],
+            selectedId:nextRec.id
+          }
+        })
+      }
+      case 'hisSelect':{
+        const cur=store.get().his
+        return patch({his:{...cur,selectedId:a[1]}})
+      }
       case 'blackout':return patch({blackout:a[1]})
       case 'bsod':
         if(a[1])this.sound('bsod')
