@@ -9,11 +9,13 @@ export function layout(aspect:Aspect): Record<AppId,Box> {
   return aspect === 'wide' ? {
     ie:{x:100,y:38,w:774,h:548}, qq:{x:897,y:40,w:232,h:421},
     player:{x:884,y:474,w:255,h:126}, chat:{x:245,y:98,w:581,h:429},
-    viewer:{x:167,y:55,w:704,h:528}, notepad:{x:148,y:68,w:540,h:380}
+    viewer:{x:167,y:55,w:704,h:528}, notepad:{x:148,y:68,w:540,h:380},
+    cmd:{x:126,y:74,w:586,h:374}
   } : {
     ie:{x:12,y:123,w:624,h:523}, qq:{x:382,y:660,w:250,h:449},
     player:{x:44,y:772,w:286,h:131}, chat:{x:30,y:357,w:588,h:455},
-    viewer:{x:11,y:301,w:626,h:510}, notepad:{x:24,y:210,w:600,h:420}
+    viewer:{x:11,y:301,w:626,h:510}, notepad:{x:24,y:210,w:600,h:420},
+    cmd:{x:22,y:218,w:604,h:428}
   }
 }
 export const people = (show:Show) => show.assets.groups.flatMap(g => g.friends)
@@ -36,6 +38,10 @@ export function initialState(show:Show,aspect:Aspect):State {
       text:init.notepadText ?? show.assets.notepad?.initial ?? '',
       typing:false
     },
+    cmd:{
+      text:init.cmdText ?? show.assets.cmd?.initial ?? 'Microsoft Windows XP [版本 5.1.2600]\n(C) 版权所有 1985-2001 Microsoft Corp.\n\nC:\\Documents and Settings\\Seat17>',
+      typing:false
+    },
     blackout:false, bsod:null, titlecard:null, hijacked:false
   }
 }
@@ -43,6 +49,11 @@ export function errorOrigin(aspect:Aspect,n:number,kind:'error'|'av'='error'):Bo
   const {width,height} = sizes[aspect]
   const w=kind==='av'?396:354,h=kind==='av'?192:145
   const step=n%9
+  if(kind==='av') {
+    const ox=aspect==='wide'?140+step*34:30+step*18
+    const oy=aspect==='wide'?82+step*26:96+step*26
+    return {x:clamp(width/2-w/2+ox,14,width-w-14),y:clamp(height/2-h/2+oy,20,height-barHeight-h-16),w,h}
+  }
   return {x:clamp(width/2-w/2 + (step-3)*(aspect==='wide'?45:22),14,width-w-14),
     y:clamp(height/2-h/2+(step-3)*30,20,height-barHeight-h-16),w,h}
 }

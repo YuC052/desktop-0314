@@ -85,6 +85,11 @@ const icons={
     <path d="M14 4v7M21 4v7M28 4v7M35 4v7" stroke="#2c3e5a" strokeWidth="2.4" strokeLinecap="round"/>
     <path d="M14 21h20M14 27h20M14 33h15" stroke="#5b7aa1" strokeWidth="2"/>
   </g>,
+  cmd:<g strokeLinejoin="round">
+    <path d="M5 9h38v30H5z" fill={u('ink')} stroke="#48648f" strokeWidth="1.8"/>
+    <path d="M5 9h38v7H5z" fill={u('blue')} stroke="#13459e" strokeWidth="1.4"/>
+    <path d="M11 23l7 5-7 5M21 33h10" fill="none" stroke="#eef5ff" strokeWidth="3" strokeLinecap="square"/>
+  </g>,
   shield:<g strokeLinejoin="round">
     <path d="M24 3L6 10v13c0 12 8 19 18 22 10-3 18-10 18-22V10z" fill={u('red')} stroke="#7c0a08" strokeWidth="1.8"/>
     <path d="M24 7L10 12.5v10c0 9 6 14.8 14 17.4 8-2.6 14-8.4 14-17.4v-10z" fill={u('gold')} opacity=".92"/>

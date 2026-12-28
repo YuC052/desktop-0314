@@ -36,7 +36,8 @@
 .qq-foot,.chat-foot{height:27px;display:flex;align-items:center;gap:6px;padding:0 4px;color:#17476c;background:linear-gradient(#e8f7ff,#a9ddff 45%,#83c7fb 54%,#abe4ff)}
 .qq-foot button,.chat-foot button,.chat-tools button,.profile button{display:flex;align-items:center;gap:2px;white-space:nowrap;flex:none;height:21px;padding:1px 2px}
 .qq-foot button:hover,.chat-tools button:hover,.profile button:hover{outline:1px solid #70b4ea;background:#fff7}
-.green-light{width:7px;height:7px;background:#70ce12;border:1px solid #418312;margin-left:auto;border-radius:50%}
+.green-light,.gray-light{width:7px;height:7px;background:#70ce12;border:1px solid #418312;margin-left:auto;border-radius:50%}
+.gray-light{background:#9aa8b5;border-color:#5b6774}
 .shake{transform:translate(var(--sx,4px),var(--sy,-4px))}
 .chat-head{height:54px;gap:11px;padding:4px 10px}
 .chat-actions{margin-left:auto;display:flex;gap:10px}
@@ -70,7 +71,7 @@
 .profile button{color:#134e93;text-decoration:underline}
 .portrait{padding:3px;border:1px solid #76afd7;background:#fff;box-shadow:1px 1px #abc9d8}
 .self{margin-top:auto}
-#ip-tip{position:absolute;top:172px;right:12px;width:max-content;background:#ffffe1;border:1px solid #18190f;color:#111;padding:5px 8px;line-height:19px;box-shadow:2px 2px 3px #0004;pointer-events:none}
+#ip-tip{position:absolute;z-index:6;top:154px;right:10px;width:max-content;background:#ffffe1;border:1px solid #18190f;color:#111;padding:5px 8px;line-height:19px;box-shadow:2px 2px 3px #0004;pointer-events:none}
 .chat-foot{height:32px;padding:0 8px}
 .chat-foot>span{flex:1;color:#45779b}
 .chat-foot button{border:1px solid #528abb;background:linear-gradient(#fff,#daf4ff 47%,#8bcdfb 52%,#c8eafe);box-shadow:inset 0 0 0 1px #f4faff;border-radius:3px;justify-content:center;width:72px;height:23px}

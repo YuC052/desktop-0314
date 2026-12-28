@@ -9,7 +9,7 @@ const curve:Record<Ease,(p:number)=>number> = {
   slow:p=>p*p*p*(p*(p*6-15)+10),
   out:p=>1-(1-p)**3
 }
-export interface TargetBox extends Point { left: number; top: number; width: number; height: number }
+export interface TargetBox extends Point { left: number; top: number; width: number; height: number; isWindow: boolean }
 export class Surface {
   constructor(readonly root:HTMLElement) {}
   get width(){return this.root.offsetWidth}
@@ -21,7 +21,7 @@ export class Surface {
     const sx=this.width/world.width, sy=this.height/world.height
     const left=(local.left-world.left)*sx, top=(local.top-world.top)*sy
     const width=local.width*sx, height=local.height*sy
-    return {x:left+width*x, y:top+height*y, left, top, width, height}
+    return {x:left+width*x, y:top+height*y, left, top, width, height, isWindow:element.classList.contains('window')}
   }
   target(selector:string, x=.5, y=.5):Point {
     const box=this.targetBox(selector,x,y)
@@ -35,12 +35,14 @@ export class Camera {
   focus(selector:string, {scale,duration=1100,ease='inOut',x,y}:Shot) {
     const {width:w,height:h}=this.surface
     const box=this.surface.targetBox(selector,x??.5,y??.5)
-    const s=clamp(scale,1,6)
     const pad=14
-    // If an element is wider/taller than the zoomed viewport (e.g. #draft in 9:16),
+    // Prevent whole-window focus shots from cropping horizontally in narrow 9:16 portrait viewports.
+    const maxWindowScale=box.isWindow ? Math.max(1, (w-pad*2)/Math.max(1, box.width)) : 6
+    const s=clamp(Math.min(scale, maxWindowScale),1,6)
+    // If a sub-element is wider/taller than the zoomed viewport (e.g. #draft in 9:16),
     // keep its leading edge visible rather than cropping typed text & IME off-screen.
-    const desiredX=x===undefined&&box.width*s>w-pad*2 ? -(box.left-pad)*s : w/2-box.x*s
-    const desiredY=y===undefined&&box.height*s>h-pad*2 ? -(box.top-pad)*s : h/2-box.y*s
+    const desiredX=x===undefined&&!box.isWindow&&box.width*s>w-pad*2 ? -(box.left-pad)*s : w/2-box.x*s
+    const desiredY=y===undefined&&!box.isWindow&&box.height*s>h-pad*2 ? -(box.top-pad)*s : h/2-box.y*s
     return this.to({scale:s,x:clamp(desiredX,w-w*s,0),y:clamp(desiredY,h-h*s,0)},duration,ease)
   }
   reset(duration=970){return this.to({x:0,y:0,scale:1},duration,'inOut')}

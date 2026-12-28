@@ -4,6 +4,7 @@ import { Browser } from '../apps/Browser'
 import { Friends,Chat } from '../apps/QQ'
 import { Player,Viewer } from '../apps/Media'
 import { Notepad } from '../apps/Notepad'
+import { CommandPrompt } from '../apps/CommandPrompt'
 import { useStage } from '../context'
 import { ErrorDialog } from './Window'
 import { Icon,type IconKey } from './Icon'
@@ -33,7 +34,8 @@ export function Desktop(){
     player:assets.track.name,
     chat:store.friend(s.friend)?.nick??'聊天',
     viewer:assets.photo.name,
-    notepad:s.notepad.file+' - 记事本'
+    notepad:s.notepad.file+' - 记事本',
+    cmd:'C:\\WINDOWS\\system32\\cmd.exe'
   }
   return <div className={'desk '+s.aspect} style={{backgroundImage:'url("'+assets.wallpaper+'")'}}
     onPointerDown={e=>{
@@ -41,18 +43,20 @@ export function Desktop(){
       if(s.start&&!(e.target as Element).closest('.start-menu,.start-btn'))store.patch({start:false})
     }}>
     <div className="shortcuts">
-      {shortcuts.map(([name,label,app,page,domId],i)=><button key={label} id={domId} className={selected===i?'selected':''}
+      {shortcuts.map(([name,label,app,page,domId],i)=>{
+        const text=app==='notepad'?s.notepad.file:label
+        return <button key={label} id={domId} className={selected===i?'selected':''}
         onClick={()=>select(i)} onDoubleClick={()=>launch(app,page)}>
         <Icon name={name} size={36}/>{['player','qq'].includes(name)&&<i className="shortcut-arrow">↗</i>}
-        <span>{label}</span>
-      </button>)}
+        <span>{text}</span>
+      </button>})}
     </div>
-    <Browser/><Friends/><Chat/><Notepad/><Player/><Viewer/>
+    <Browser/><Friends/><Chat/><Notepad/><CommandPrompt/><Player/><Viewer/>
     {s.dialogs.map(x=><ErrorDialog key={x.id} data={x}/>)}
     {s.start&&<div className="start-menu">
       <header><Icon name="windows" size={31}/>{assets.me.nick}</header>
       {([['ie','Internet Explorer','forum'],['ie','QQ 空间 · 听雨','qzone'],['ie',assets.news.site,'news'],
-        ['notepad',s.notepad.file],['qq','腾讯QQ'],['player','千千静听'],['viewer','我的图片']] as [AppId,string,Page?][]).map(([id,label,page])=>
+        ['notepad',s.notepad.file],['cmd','命令提示符'],['qq','腾讯QQ'],['player','千千静听'],['viewer','我的图片']] as [AppId,string,Page?][]).map(([id,label,page])=>
           <button key={label} onClick={()=>launch(id,page)}><Icon name={id} size={23}/>{label}</button>)}
     </div>}
     <footer className="taskbar">
@@ -66,7 +70,7 @@ export function Desktop(){
         <button title="千千静听" onClick={()=>launch('player')}><Icon name="player" size={17}/></button>
       </div>
       <div className="tasks">
-        {(['ie','qq','chat','notepad','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
+        {(['ie','qq','chat','notepad','cmd','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
           const w=s.windows[id],active=!w.mini&&w.z===store.front()
           return <button key={id} className={active?'pressed':''} onClick={()=>active?store.pane(id,{mini:true}):store.open(id)}>
             <Icon name={id==='chat'?'qq':id}/><span>{labels[id]}</span></button>

@@ -58,6 +58,9 @@
 .notepad-status span{padding:0 8px;border-right:1px solid #c5c2b4;white-space:nowrap}
 .notepad-status span:first-child{flex:1}
 .notepad-status span:last-child{border-right:0}
+.cmd-screen{flex:1;min-height:0;margin:0;padding:8px 10px;background:#000;color:#d6d6d6;font:13px/20px 'Lucida Console','Courier New',SimSun,monospace;white-space:pre-wrap;word-break:break-word;overflow-y:auto;user-select:text}
+.tall .cmd-screen{font-size:12px;line-height:19px;padding:7px 8px}
+.cmd-cursor{display:inline-block;font-weight:bold;color:#fff;opacity:var(--blink)}
 .taskbar{display:flex;position:absolute;bottom:0;left:0;right:0;height:31px;align-items:center;z-index:100000;color:white;box-shadow:inset 0 1px #467CE0;background:linear-gradient(#2167cd,#5799ed 6%,#3985ea 12%,#2366e2 19%,#215ad9 42%,#225ddc 70%,#1a51c6 90%,#123f9d)}
 .start-btn{display:flex;align-items:center;justify-content:center;color:white;width:95px;height:31px;gap:4px;border-radius:0 12px 12px 0;flex:none;padding-right:6px;font:bold italic 16px SimSun,sans-serif;letter-spacing:1px;text-shadow:1px 2px 1px #145018;background:radial-gradient(ellipse at top left,#c5e9815c,transparent 43%),linear-gradient(#65ac55,#87c870 7%,#54ab45 15%,#35952a 31%,#3da23b 67%,#388a2c 86%,#1e6b22 98%);box-shadow:inset -3px 0 5px #25551e,2px 0 3px #133483}
 .start-btn .icon{filter:drop-shadow(1px 1px 1px #0009)}

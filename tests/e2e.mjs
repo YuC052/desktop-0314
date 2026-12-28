@@ -232,7 +232,7 @@ async function run() {
     assert.equal(initial.fault, '')
     assert.equal(initial.preflight, '')
     assert.equal(initial.hasRain, true)
-    assert.ok(initial.epCount >= 2, 'HUD 应提供多集切换下拉框')
+    assert.equal(initial.epCount, 4, 'HUD 应提供完整第一季 4 集切换下拉框')
     assert.equal(initial.imagesLoaded, true)
 
     // Regression: switch QQ to 「群」 tab (hides #friend-rain) and open IE menu, then press R to replay
@@ -463,34 +463,191 @@ async function run() {
       await client.screenshot('qa-ep02-tall-bsod.png')
     }
 
-    // 5. Standalone file:// HTML smoke check (both EP01 & switching to EP02)
+    // 5. EP03 16:9 & 9:16 — cmd.exe counter-control, eerie TTPlayer lyrics, self-QQ chat, BSOD & TitleCard
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=ep03`)
+    await setSelectValue(client, '播放倍速', '4')
+    if (saveShots) {
+      // Scene 2: cmd.exe counter-control reply
+      await setSelectValue(client, '选择幕', '1')
+      await sleep(150)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `document.querySelector('#cmd-output')?.textContent.includes('48 小时')`, 8000, 'EP03 cmd reply')
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-ep03-wide-cmd.png')
+
+      // Scene 5: self-QQ chat + IP tip (wait for camera focus to settle)
+      await setSelectValue(client, '选择幕', '4')
+      await sleep(150)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `Boolean(document.querySelector('#ip-tip'))`, 8000, 'EP03 self IP tip')
+      await sleep(280)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-ep03-wide-selfchat.png')
+    }
+    await pressKey(client, 'r', 'KeyR', 82)
+    await waitUntil(
+      client,
+      `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
+      25000,
+      'EP03 16:9 full playthrough'
+    )
+    const ep03WideEnd = await client.eval(`({
+      playLabel: document.querySelector('.play')?.textContent,
+      fault: document.querySelector('[role="alert"]')?.textContent || '',
+      clock: document.querySelector('#clock')?.textContent,
+      cmdHasReply: Boolean(document.querySelector('#cmd-output')?.textContent.includes('不是你')),
+      chatTitle: document.querySelector('#chat .caption b')?.textContent || '',
+      hasBsod: Boolean(document.querySelector('#bsod')),
+      hasTitleCard: Boolean(document.querySelector('#titlecard'))
+    })`)
+    assert.equal(ep03WideEnd.fault, '', `EP03 16:9 演出报错: ${ep03WideEnd.fault}`)
+    assert.match(ep03WideEnd.playLabel, /再播/)
+    assert.equal(ep03WideEnd.clock, '03:14')
+    assert.equal(ep03WideEnd.cmdHasReply, true, 'EP03 终端应记录反控回复')
+    assert.match(ep03WideEnd.chatTitle, /风过无痕/, 'EP03 聊天对象应为本人账号 风过无痕')
+    assert.equal(ep03WideEnd.hasBsod, true)
+    assert.equal(ep03WideEnd.hasTitleCard, true)
+
+    await setViewport(client, 648, 1152)
+    await navigate(client, `${baseUrl}?ep=ep03&aspect=9:16`)
+    await setSelectValue(client, '播放倍速', '4')
+    await pressKey(client, 'r', 'KeyR', 82)
+    await waitUntil(
+      client,
+      `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
+      25000,
+      'EP03 9:16 full playthrough'
+    )
+    const ep03TallEnd = await client.eval(`({
+      fault: document.querySelector('[role="alert"]')?.textContent || '',
+      hasBsod: Boolean(document.querySelector('#bsod')),
+      hasTitleCard: Boolean(document.querySelector('#titlecard'))
+    })`)
+    assert.equal(ep03TallEnd.fault, '', `EP03 9:16 演出报错: ${ep03TallEnd.fault}`)
+    assert.equal(ep03TallEnd.hasBsod, true)
+    assert.equal(ep03TallEnd.hasTitleCard, true)
+    if (saveShots) {
+      await setSelectValue(client, '选择幕', '1')
+      await sleep(150)
+      await pressKey(client, 'h', 'KeyH', 72)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `document.querySelector('#cmd-output')?.textContent.includes('不是你')`, 8000, 'EP03 9:16 cmd')
+      await pressKey(client, ' ', 'Space', 32)
+      const tallCmdBox = await client.eval(`(() => {
+        const film = document.querySelector('#film').getBoundingClientRect();
+        const cmd = document.querySelector('#cmd').getBoundingClientRect();
+        return { cmdLeft: Math.round(cmd.left), cmdRight: Math.round(cmd.right), filmLeft: Math.round(film.left), filmRight: Math.round(film.right) };
+      })()`)
+      assert.ok(
+        tallCmdBox.cmdLeft >= tallCmdBox.filmLeft - 2 && tallCmdBox.cmdRight <= tallCmdBox.filmRight + 2,
+        `EP03 9:16 终端窗口水平溢出: cmd=[${tallCmdBox.cmdLeft}, ${tallCmdBox.cmdRight}] vs film=[${tallCmdBox.filmLeft}, ${tallCmdBox.filmRight}]`
+      )
+      await client.screenshot('qa-ep03-tall-cmd.png')
+    }
+
+    // 6. EP04 16:9 & 9:16 — Season 1 Finale twist: grey self avatar, updated news, 值班交接单.txt, shutdown denied
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=ep04`)
+    const ep04Init = await client.eval(`({
+      shortcutLabel: document.querySelector('#shortcut-notepad span')?.textContent || '',
+      newsTitle: document.querySelector('.news h2')?.textContent || '',
+      meOffline: Boolean(document.querySelector('.qq-user .face.offline')),
+      fault: document.querySelector('[role="alert"]')?.textContent || ''
+    })`)
+    assert.equal(ep04Init.shortcutLabel, '值班交接单.txt', 'EP04 桌面记事本快捷方式应动态显示 值班交接单.txt')
+    assert.match(ep04Init.newsTitle, /林默/)
+    assert.equal(ep04Init.meOffline, true, 'EP04 本人 QQ 头像应呈灰色离线态')
+    assert.equal(ep04Init.fault, '')
+
+    await setSelectValue(client, '播放倍速', '4')
+    if (saveShots) {
+      await client.screenshot('qa-ep04-wide-news.png')
+      // Scene 4: shutdown denied in cmd + AV alert
+      await setSelectValue(client, '选择幕', '3')
+      await sleep(150)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `document.querySelectorAll('.av-dialog').length >= 1`, 8000, 'EP04 shutdown denied')
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-ep04-wide-shutdown.png')
+    }
+    await pressKey(client, 'r', 'KeyR', 82)
+    await waitUntil(
+      client,
+      `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
+      25000,
+      'EP04 16:9 full playthrough'
+    )
+    const ep04WideEnd = await client.eval(`({
+      playLabel: document.querySelector('.play')?.textContent,
+      fault: document.querySelector('[role="alert"]')?.textContent || '',
+      clock: document.querySelector('#clock')?.textContent,
+      selfPortraitOffline: Boolean(document.querySelector('.portrait.self .face.offline')),
+      cmdDenied: Boolean(document.querySelector('#cmd-output')?.textContent.includes('拒绝访问')),
+      hasBsod: Boolean(document.querySelector('#bsod')),
+      titleText: document.querySelector('#titlecard h1')?.textContent || ''
+    })`)
+    assert.equal(ep04WideEnd.fault, '', `EP04 16:9 演出报错: ${ep04WideEnd.fault}`)
+    assert.match(ep04WideEnd.playLabel, /再播/)
+    assert.equal(ep04WideEnd.clock, '03:14')
+    assert.equal(ep04WideEnd.selfPortraitOffline, true, 'EP04 聊天窗右下角本人头像应呈灰色离线')
+    assert.equal(ep04WideEnd.cmdDenied, true, 'EP04 终端应拒绝 shutdown 关机命令')
+    assert.equal(ep04WideEnd.hasBsod, true)
+    assert.match(ep04WideEnd.titleText, /从来就没有下过机/)
+    if (saveShots) await client.screenshot('qa-ep04-wide-finale.png')
+
+    await setViewport(client, 648, 1152)
+    await navigate(client, `${baseUrl}?ep=ep04&aspect=9:16`)
+    await setSelectValue(client, '播放倍速', '4')
+    await pressKey(client, 'r', 'KeyR', 82)
+    await waitUntil(
+      client,
+      `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
+      25000,
+      'EP04 9:16 full playthrough'
+    )
+    const ep04TallEnd = await client.eval(`({
+      fault: document.querySelector('[role="alert"]')?.textContent || '',
+      hasBsod: Boolean(document.querySelector('#bsod')),
+      hasTitleCard: Boolean(document.querySelector('#titlecard'))
+    })`)
+    assert.equal(ep04TallEnd.fault, '', `EP04 9:16 演出报错: ${ep04TallEnd.fault}`)
+    assert.equal(ep04TallEnd.hasBsod, true)
+    assert.equal(ep04TallEnd.hasTitleCard, true)
+
+    // 7. Standalone file:// HTML smoke check (EP01 -> EP02 -> EP04)
     const previewFile = resolve(root, 'outputs/0314-Preview.html')
     assert.ok(existsSync(previewFile), 'outputs/0314-Preview.html 不存在，请先运行 npm run build:all')
     await setViewport(client, 1440, 810)
     await navigate(client, pathToFileURL(previewFile).href)
     const standaloneEp01 = await client.eval(`({
       counter: document.querySelector('.counter')?.textContent,
+      epCount: document.querySelectorAll('[aria-label="选择剧集"] option').length,
       imagesOk: [...document.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0),
       fault: document.querySelector('[role="alert"]')?.textContent || ''
     })`)
     assert.equal(standaloneEp01.counter, '00:00 / 01:00')
+    assert.equal(standaloneEp01.epCount, 4)
     assert.equal(standaloneEp01.imagesOk, true)
     assert.equal(standaloneEp01.fault, '')
 
     await setSelectValue(client, '选择剧集', 'ep02')
-    await sleep(250)
-    const standaloneEp02 = await client.eval(`({
-      hasQzone: Boolean(document.querySelector('.qzone')),
-      imagesOk: [...document.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0),
+    await sleep(200)
+    assert.equal(await client.eval(`Boolean(document.querySelector('.qzone'))`), true)
+    await setSelectValue(client, '选择剧集', 'ep04')
+    await sleep(200)
+    const standaloneEp04 = await client.eval(`({
+      meOffline: Boolean(document.querySelector('.qq-user .face.offline')),
+      shortcutLabel: document.querySelector('#shortcut-notepad span')?.textContent || '',
       fault: document.querySelector('[role="alert"]')?.textContent || ''
     })`)
-    assert.equal(standaloneEp02.hasQzone, true)
-    assert.equal(standaloneEp02.imagesOk, true)
-    assert.equal(standaloneEp02.fault, '')
+    assert.equal(standaloneEp04.meOffline, true)
+    assert.equal(standaloneEp04.shortcutLabel, '值班交接单.txt')
+    assert.equal(standaloneEp04.fault, '')
 
     assert.deepEqual(errors, [], `检测到页面控制台或运行时错误:\n${errors.join('\n')}`)
     console.log(
-      `E2E PASS: EP01 (16:9 ${wideEnd.dialogs} dialogs + QQ tab reset + 9:16 #draft left=${portraitFocus.draftLeft}>=${portraitFocus.filmLeft} + clean mode) & EP02 (16:9/9:16 Qzone + Notepad + hijack + ${ep02WideEnd.avCount} AV alerts + BSOD + TitleCard) & standalone file:// OK, 0 console/page errors.`
+      `E2E PASS: Season 1 complete (EP01-EP04 × 16:9/9:16 + Qzone unclipped + cmd.exe + self-QQ + grey-avatar finale + standalone file:// OK), 0 console/page errors.`
     )
   } finally {
     client?.close()

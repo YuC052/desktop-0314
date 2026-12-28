@@ -32,7 +32,7 @@ async function loadTsModules() {
 const mod = await loadTsModules()
 
 test('all registered episodes pass static preflight validation with exact 60s budget', () => {
-  assert.ok(mod.episodes.length >= 2, '应至少注册两集剧本 (EP01, EP02)')
+  assert.equal(mod.episodes.length, 4, '第一季应注册完整 4 集剧本 (EP01-EP04)')
   for (const ep of mod.episodes) {
     const issues = mod.validateShow(ep.show)
     assert.deepEqual(issues, [], `${ep.code} 存在预检问题: ${JSON.stringify(issues)}`)
@@ -53,12 +53,23 @@ test('all registered episodes pass static preflight validation with exact 60s bu
   assert.ok(ep02Selectors.includes('#shortcut-notepad'))
   assert.ok(ep02Selectors.includes('#qzone-photo'))
   assert.ok(ep02Selectors.includes('#send'))
+
+  const ep03Selectors = mod.collectScriptSelectors(mod.findEpisode('ep03').show)
+  assert.ok(ep03Selectors.includes('#cmd'))
+  assert.ok(ep03Selectors.includes('#player'))
+  assert.ok(ep03Selectors.includes('#friend-ip'))
+
+  const ep04Selectors = mod.collectScriptSelectors(mod.findEpisode('ep04').show)
+  assert.ok(ep04Selectors.includes('#ie .news h2'))
+  assert.ok(ep04Selectors.includes('#notepad'))
+  assert.ok(ep04Selectors.includes('#cmd'))
 })
 
 test('findEpisode resolves by id, code, case-insensitively, and falls back safely', () => {
   assert.equal(mod.findEpisode().id, 'ep01')
   assert.equal(mod.findEpisode('ep02').id, 'ep02')
-  assert.equal(mod.findEpisode('EP02').id, 'ep02')
+  assert.equal(mod.findEpisode('EP03').id, 'ep03')
+  assert.equal(mod.findEpisode('ep04').id, 'ep04')
   assert.equal(mod.findEpisode('  Ep01 ').id, 'ep01')
   assert.equal(mod.findEpisode('non-existent').id, 'ep01')
 })
@@ -79,9 +90,10 @@ test('validateShow flags duration overflow, unknown friend, invalid IME pick, em
   assert.match(msgs, /无效的输入法候选项: ni/)
   assert.match(msgs, /未知音效标识: phantom-sfx/)
 
-  // Verify estimateActionMs accounts for hijack and notepadType
+  // Verify estimateActionMs accounts for hijack, notepadType, and cmdType
   assert.equal(mod.estimateActionMs(['hijack', '#send', 750]), 750)
   assert.equal(mod.estimateActionMs(['notepadType', '03:14', 80]), 400)
+  assert.equal(mod.estimateActionMs(['cmdType', 'whoami\n', 70]), 490)
 })
 
 test('strokes generates deterministic pinyin progression, erase, pause, and literal characters', () => {
@@ -120,7 +132,8 @@ test('Store.reset restores qqTab, folded groups, dialogs (error & av), overlays,
     hijacked: true,
     bsod: { code: '0x00000314', file: 'X.SYS', lines: ['test'] },
     titlecard: { title: 'card' },
-    notepad: { file: 'custom.txt', text: 'mutated', typing: true }
+    notepad: { file: 'custom.txt', text: 'mutated', typing: true },
+    cmd: { text: 'C:\\>mutated', typing: true }
   })
   store.error('测试错误', '内容')
   store.avAlert('杀毒警报', '拦截失败', { threat: 'Trojan.Test', file: 'C:\\a.exe' })
@@ -146,6 +159,8 @@ test('Store.reset restores qqTab, folded groups, dialogs (error & av), overlays,
   assert.equal(after.hijacked, false)
   assert.equal(after.notepad.typing, false)
   assert.equal(after.notepad.file, '上机记录.txt')
+  assert.equal(after.cmd.typing, false)
+  assert.match(after.cmd.text, /Microsoft Windows XP/)
   assert.equal(after.revision, 1)
 })
 

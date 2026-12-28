@@ -1,4 +1,4 @@
-export type AppId = 'ie' | 'qq' | 'chat' | 'player' | 'viewer' | 'notepad'
+export type AppId = 'ie' | 'qq' | 'chat' | 'player' | 'viewer' | 'notepad' | 'cmd'
 export type Aspect = 'wide' | 'tall'
 export type Glitch = 0 | 1 | 2 | 3
 export type Sound =
@@ -35,6 +35,7 @@ export interface Props {
   news: { site: string; title: string; date: string; article: string[] }
   qzone?: QzoneData
   notepad?: { file: string; initial: string }
+  cmd?: { initial: string }
   track: { name: string; length: number; lyrics: [number, string][] }
   photo: { name: string; src: string; date: string }
   wallpaper: string
@@ -50,7 +51,7 @@ export interface TitleCardState { title: string; subtitle?: string; date?: strin
 export interface Initial {
   clock: string; date: string; friend: string; page: Page; windows: AppId[]
   messages: ChatLine[]; playing: boolean
-  notepadFile?: string; notepadText?: string
+  notepadFile?: string; notepadText?: string; cmdText?: string
 }
 export type QQTab = 0 | 1 | 2
 export interface State {
@@ -61,6 +62,7 @@ export interface State {
   playing: boolean; stuck: boolean; shake: boolean; typing: boolean; start: boolean
   photo: Point & { zoom: number }; glitch: Glitch; revision: number
   notepad: { file: string; text: string; typing: boolean }
+  cmd: { text: string; typing: boolean }
   blackout: boolean; bsod: BSODState | null; titlecard: TitleCardState | null; hijacked: boolean
 }
 export type Ease = 'linear' | 'inOut' | 'out' | 'slow'
@@ -83,6 +85,9 @@ export type Action =
   | ['av', { title: string; threat: string; file: string; detail: string; level?: string }]
   | ['notepad', string, string?]
   | ['notepadType', string, number?]
+  | ['cmd', string]
+  | ['cmdLine', string]
+  | ['cmdType', string, number?]
   | ['blackout', boolean]
   | ['bsod', BSODState | null]
   | ['titlecard', TitleCardState | null]

@@ -259,6 +259,24 @@ export class Director {
         if(token===c.generation)patch({notepad:{...store.get().notepad,typing:false}})
         return
       }
+      case 'cmd':
+        return patch({cmd:{text:a[1],typing:false}})
+      case 'cmdLine':
+        return patch({cmd:{...store.get().cmd,text:store.get().cmd.text+a[1]}})
+      case 'cmdType':{
+        const chars=Array.from(a[1])
+        const stepMs=Math.max(20,a[2]??68)
+        patch({cmd:{...store.get().cmd,typing:true}})
+        for(const ch of chars){
+          if(token!==c.generation)throw new Cut()
+          if(ch.trim())this.sound('key')
+          const cur=store.get().cmd
+          patch({cmd:{text:cur.text+ch,typing:true}})
+          await c.wait(stepMs)
+        }
+        if(token===c.generation)patch({cmd:{...store.get().cmd,typing:false}})
+        return
+      }
       case 'blackout':return patch({blackout:a[1]})
       case 'bsod':
         if(a[1])this.sound('bsod')

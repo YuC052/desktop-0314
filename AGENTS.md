@@ -12,9 +12,9 @@
 ## 目录结构
 - `src/engine/`：`clock.ts`（虚拟时钟）、`director.ts`（剧本导演与跳幕重建）、`ime.ts`（智能 ABC 拼音模拟）、`motion.ts`（贝塞尔鼠标、光标夺权 `hijack` 与虚拟摄像机）、`store.ts`、`layout.ts`、`types.ts`、`validate.ts`（剧本静态预检）。
 - `src/components/xp/`：`Desktop.tsx`（含 BSOD / 黑屏闪断 / 字幕卡 / 夺权光标层）、`Window.tsx`（含 XP 报错窗与 2006 杀毒警报窗）、`Icon.tsx`。
-- `src/components/apps/`：`QQ.tsx`（QQ 2006）、`Browser.tsx`（IE 6.0，含贴吧 / 2006 QQ 空间 / 新闻 / 404 / 乱码）、`Notepad.tsx`（XP 记事本）、`Media.tsx`（千千静听 & 图片查看器）、`Face.tsx`。
+- `src/components/apps/`：`QQ.tsx`（QQ 2006，支持本人头像离线灰化）、`Browser.tsx`（IE 6.0，含贴吧 / 2006 QQ 空间 / 新闻 / 404 / 乱码）、`Notepad.tsx`（XP 记事本）、`CommandPrompt.tsx`（XP 黑底白字 `cmd.exe`）、`Media.tsx`（千千静听 & 图片查看器）、`Face.tsx`。
 - `src/audio/AudioBus.ts`：Web Audio 11 种合成音效（含 8 秒午夜磁带旋律、`alarm`、`bsod`、`heartbeat`）+ `public/sfx/` 自动覆盖 + 单页 HTML 内嵌音效（`window.__EMBEDDED_SFX__`）。
-- `src/scripts/`：`episodes/index.ts`（多集注册表）、`episodes/ep01.ts`、`episodes/ep02.ts`、`demo.ts`、`archive.ts`。
+- `src/scripts/`：`episodes/index.ts`（第一季 4 集注册表）、`episodes/ep01.ts`～`ep04.ts`、`demo.ts`、`archive.ts`。
 - `tools/`：`dev.mjs`（有依赖走 Vite、无依赖回退 `offline/`）、`build-offline.mjs`（零硬编码生成 `offline/` 与单页 `outputs/0314-Preview.html`）、`sounds.mjs`。
 - `tests/`：`engine.test.mjs`（多集引擎与剧本单测）、`e2e.mjs`（真实无头浏览器 EP01/EP02 × 16:9/9:16 回归验收）。
 
@@ -29,5 +29,5 @@
 - 仓库已内置 `.agents/environment.json`，云端会话启动后会自动执行 `npm ci` 并启动 `dev` 预览服务。
 - 已完成里程碑：
   1. 1.0 引擎迁移、Git 初始化、QQ 切页重播失靶修复、暂态弹窗重置、IE6 菜单完善、剧本预检、9:16 竖屏特写防左裁切、无硬编码离线/单页构建管线。
-  2. 内容与道具扩展：XP 记事本（自打字）、2006 QQ 空间、杀毒警报弹窗、经典 XP 蓝屏（BSOD）、黑屏闪断、开/结尾字幕卡、鼠标夺权物理动效、3 种新增恐怖合成音效、多集剧集系统与完整 60 秒 EP02《深夜空间访客》。
+  2. 内容与道具扩展：XP 记事本（自打字）、XP 命令提示符 `cmd.exe`、2006 QQ 空间、杀毒警报弹窗、经典 XP 蓝屏（BSOD）、黑屏闪断、开/结尾字幕卡、鼠标夺权物理动效、3 种新增恐怖合成音效，以及完整的第一季 4 集连贯剧本（EP01～EP04 终章大反转）。
 - 下一步高价值方向：落地无头浏览器 + FFmpeg「一键导出 1080p/60fps 无损 MP4」离线渲染管线，并按需扩写 EP03 剧本或替换 `public/sfx/` 真实声效包。

@@ -40,7 +40,7 @@ export function Friends(){
     <div className="qq-foot"><button onClick={()=>store.patch({start:true})}><Icon name="qq" size={19}/>菜单</button>
       <button onClick={()=>setTab(0)}><Icon name="search"/>查找</button>
       <button onClick={()=>d.browse('news')}><Icon name="globe"/>资讯</button>
-      <span className="green-light"/>在线<span className="caret"/></div>
+      <span className={me.status==='离线'?'gray-light':'green-light'}/>{me.status}<span className="caret"/></div>
   </XPWindow>
 }
 export function Chat(){
@@ -101,7 +101,7 @@ export function Chat(){
         <button id="friend-ip" onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)} onClick={()=>store.patch({ip:!s.ip})}>
           <Icon name="globe" size={15}/>IP 归属地</button>
         {(hover||s.ip)&&<div id="ip-tip"><b>对方 IP：{f.ip}</b><br/>所在地区：{f.location}<br/>本机 IP：{assets.me.ip}</div>}
-        <div className="portrait self"><Face id={assets.me.face} size={75}/></div>
+        <div className="portrait self"><Face id={assets.me.face} size={75} status={assets.me.status}/></div>
       </aside>
     </div>
     <div className="chat-foot"><span>{s.typing?'智能 ABC 输入法':f.status==='离线'?'对方不在线，您可以发送离线消息。':''}</span>

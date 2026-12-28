@@ -9,7 +9,7 @@ export interface ValidationIssue {
   message: string
 }
 
-const VALID_APPS = new Set<AppId>(['ie', 'qq', 'chat', 'player', 'viewer', 'notepad'])
+const VALID_APPS = new Set<AppId>(['ie', 'qq', 'chat', 'player', 'viewer', 'notepad', 'cmd'])
 const VALID_PAGES = new Set<Page>(['forum', 'news', 'missing', 'broken', 'qzone'])
 const VALID_SOUNDS = new Set<Sound>([
   'qq', 'knock', 'key', 'click', 'double', 'error', 'noise', 'tape', 'alarm', 'bsod', 'heartbeat'
@@ -38,6 +38,8 @@ export function estimateActionMs(action: Action): number {
     }
     case 'notepadType':
       return Array.from(action[1]).length * Math.max(20, action[2] ?? 95)
+    case 'cmdType':
+      return Array.from(action[1]).length * Math.max(20, action[2] ?? 68)
     case 'zoom':
       return Math.max(0, action[4])
     default:
