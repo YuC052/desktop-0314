@@ -51,7 +51,14 @@ function App() {
       duration: director.duration,
       width: dim.frameWidth,
       height: dim.frameHeight,
-      episode: { id: episode.id, code: episode.code, title: episode.title },
+      episode: { id: episode.id, code: episode.code, title: episode.title, season: episode.season },
+      catalog: episodes.map(ep => ({
+        id: ep.id,
+        code: ep.code,
+        title: ep.title,
+        season: ep.season,
+        aliases: [...(ep.aliases ?? [])]
+      })),
       async start() {
         director.seek(0, true)
         await settleMicrotasks()

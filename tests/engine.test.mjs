@@ -238,3 +238,19 @@ test('offline bundle exists and contains zero hardcoded machine paths', () => {
   const bundle = readFileSync(resolve(root, 'offline/stage.js'), 'utf8')
   assert.doesNotMatch(bundle, /codex-runtimes|C:\\\\Users\\\\/i)
 })
+
+test('render.mjs resolveEpisodeSpecs supports all, season shortcuts, ranges, aliases, deduplication, and rejects unknown IDs', async () => {
+  const { resolveEpisodeSpecs } = await import('../tools/render.mjs')
+  const catalog = mod.episodes.map(ep => ({
+    id: ep.id,
+    code: ep.code,
+    season: ep.season,
+    aliases: [...(ep.aliases ?? [])]
+  }))
+  assert.deepEqual(resolveEpisodeSpecs('all', catalog), catalog.map(e => e.id))
+  assert.deepEqual(resolveEpisodeSpecs('s2', catalog), ['ep05', 'ep06', 'ep07', 'ep08'])
+  assert.deepEqual(resolveEpisodeSpecs('S3', catalog), ['ep09', 'ep10', 'ep11', 'ep12'])
+  assert.deepEqual(resolveEpisodeSpecs('ep05-ep07,s2e01,S3E04', catalog), ['ep05', 'ep06', 'ep07', 'ep12'])
+  assert.throws(() => resolveEpisodeSpecs('s9', catalog), /未找到第 9 季/)
+  assert.throws(() => resolveEpisodeSpecs('ep99', catalog), /未知剧集标识/)
+})

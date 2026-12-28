@@ -83,11 +83,13 @@ const standaloneHtml = indexHtml.replace(
 )
 
 const previewPath = resolve(outputsDir, '0314-Preview.html')
+const offlinePreviewPath = resolve(offlineDir, '0314-Preview.html')
 writeFileSync(previewPath, standaloneHtml, 'utf8')
+writeFileSync(offlinePreviewPath, standaloneHtml, 'utf8')
 
 const jsKB = (statSync(resolve(offlineDir, 'stage.js')).size / 1024).toFixed(1)
 const cssKB = (statSync(resolve(offlineDir, 'stage.css')).size / 1024).toFixed(1)
 const htmlMB = (statSync(previewPath).size / (1024 * 1024)).toFixed(2)
 console.log(
-  `Offline bundle ready: offline/stage.js (${jsKB} KB), offline/stage.css (${cssKB} KB), outputs/0314-Preview.html (${htmlMB} MB, ${Object.keys(embeddedImages).length} images, ${Object.keys(embeddedSfx).length} custom sfx)`
+  `Offline bundle ready: offline/stage.js (${jsKB} KB), offline/stage.css (${cssKB} KB), outputs/0314-Preview.html & offline/0314-Preview.html (${htmlMB} MB, ${Object.keys(embeddedImages).length} images, ${Object.keys(embeddedSfx).length} custom sfx)`
 )

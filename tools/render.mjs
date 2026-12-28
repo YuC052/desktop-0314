@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url'
 import ffmpegStatic from 'ffmpeg-static'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const ALL_EPISODES = ['ep01', 'ep02', 'ep03', 'ep04']
 
 function printHelp() {
   console.log(`
@@ -16,7 +15,7 @@ desktop-0314 一键导出高清 MP4 成片渲染器 (Headless Chrome + OfflineAu
   npm run render -- [选项]
 
 选项:
-  --ep=<id|a,b|all>    导出集数，支持 ep01~ep04、逗号分隔或 all（默认: ep01）
+  --ep=<spec>          导出集数，支持单集(ep01 / s2e01)、多集逗号分隔、范围(ep05-ep08)、按季(s1 / s2 / s3 / s4)或 all（默认: ep01）
   --aspect=<ratio>     画幅: 9:16（抖音竖屏）| 16:9（B站横屏）| both（默认: 9:16）
   --fps=<30|60>        帧率（默认: 30；60 为超流畅 60fps 母带）
   --crf=<0..30>        H.264 质量因子，越小越清晰（默认: 16；--lossless 时默认 12）
@@ -28,10 +27,71 @@ desktop-0314 一键导出高清 MP4 成片渲染器 (Headless Chrome + OfflineAu
 
 示例:
   npm run render -- --ep=ep01 --aspect=9:16
+  npm run render -- --ep=s2 --aspect=9:16 --fps=30
   npm run render -- --ep=all --aspect=9:16 --fps=30
-  npm run render -- --ep=ep04 --aspect=16:9 --fps=60 --lossless
-  npm run render -- --ep=ep03 --aspect=9:16 --scale=0.5 --duration=10
+  npm run render -- --ep=s3e04 --aspect=16:9 --fps=60 --lossless
+  npm run render -- --ep=ep05,ep09 --aspect=9:16 --scale=0.5 --duration=10
 `.trim())
+}
+
+export function resolveEpisodeSpecs(rawEp, catalog) {
+  const tokens = String(rawEp || '')
+    .split(',')
+    .map(s => s.trim().toLowerCase())
+    .filter(Boolean)
+  if (!tokens.length) throw new Error('至少需要指定一个集数 (--ep=ep01)')
+
+  const lookup = new Map()
+  for (const ep of catalog) {
+    lookup.set(ep.id.toLowerCase(), ep.id)
+    lookup.set(ep.code.toLowerCase(), ep.id)
+    for (const alias of ep.aliases ?? []) lookup.set(alias.toLowerCase(), ep.id)
+  }
+
+  const resolved = []
+  const seen = new Set()
+  const add = id => {
+    if (!seen.has(id)) {
+      seen.add(id)
+      resolved.push(id)
+    }
+  }
+
+  const validSeasons = [...new Set(catalog.map(e => `s${e.season}`))].join(', ')
+  const validIds = catalog.map(e => e.id).join(', ')
+
+  for (const token of tokens) {
+    if (token === 'all') {
+      for (const ep of catalog) add(ep.id)
+      continue
+    }
+    const seasonMatch = /^s(\d+)$/i.exec(token)
+    if (seasonMatch) {
+      const seasonNum = Number(seasonMatch[1])
+      const matches = catalog.filter(ep => ep.season === seasonNum)
+      if (!matches.length) {
+        throw new Error(`未找到第 ${seasonNum} 季剧集 (--ep=${token})；当前可用季: ${validSeasons}`)
+      }
+      for (const ep of matches) add(ep.id)
+      continue
+    }
+    const rangeMatch = /^([a-z0-9]+)(?:-|\.\.)([a-z0-9]+)$/i.exec(token)
+    if (rangeMatch && lookup.has(rangeMatch[1]) && lookup.has(rangeMatch[2])) {
+      const startIdx = catalog.findIndex(e => e.id === lookup.get(rangeMatch[1]))
+      const endIdx = catalog.findIndex(e => e.id === lookup.get(rangeMatch[2]))
+      if (startIdx >= 0 && endIdx >= 0 && startIdx <= endIdx) {
+        for (let i = startIdx; i <= endIdx; i++) add(catalog[i].id)
+        continue
+      }
+    }
+    const hit = lookup.get(token)
+    if (!hit) {
+      throw new Error(`未知剧集标识: "${token}"；支持 all、${validSeasons} 或 ${validIds}`)
+    }
+    add(hit)
+  }
+
+  return resolved
 }
 
 function parseArgs(argv) {
@@ -79,15 +139,13 @@ function parseArgs(argv) {
   if (opts.duration !== null && (!Number.isFinite(opts.duration) || opts.duration <= 0)) {
     throw new Error(`无效时长 --duration=${opts.duration}`)
   }
-  const epList = opts.ep.trim().toLowerCase() === 'all'
-    ? [...ALL_EPISODES]
-    : opts.ep.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
-  if (!epList.length) throw new Error('至少需要指定一个集数 (--ep=ep01)')
+  const epTokens = opts.ep.split(',').map(s => s.trim()).filter(Boolean)
+  if (!epTokens.length) throw new Error('至少需要指定一个集数 (--ep=ep01)')
   const aspectList = opts.aspect === 'both' ? ['9:16', '16:9'] : [opts.aspect]
   for (const a of aspectList) {
     if (a !== '9:16' && a !== '16:9') throw new Error(`无效画幅 --aspect=${a}，支持 9:16 / 16:9 / both`)
   }
-  return { ...opts, epList, aspectList }
+  return { ...opts, aspectList }
 }
 
 function findBrowser() {
@@ -424,6 +482,18 @@ async function renderOne({ client, baseUrl, ffmpegPath, ep, aspect, fps, crf, sc
   }
 }
 
+async function fetchCatalog(client, baseUrl) {
+  const loaded = new Promise(resolveLoad => client.once('Page.loadEventFired', resolveLoad))
+  await client.send('Page.navigate', { url: `${baseUrl}?clean&capture` })
+  await loaded
+  const catalog = await client.eval(`(async () => {
+    for (let i = 0; i < 100 && !window.__RENDER_STAGE__; i++) await new Promise(r => setTimeout(r, 40));
+    if (!window.__RENDER_STAGE__?.catalog?.length) throw new Error('__RENDER_STAGE__.catalog 未初始化');
+    return window.__RENDER_STAGE__.catalog;
+  })()`)
+  return catalog
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2))
   if (opts.help) {
@@ -464,8 +534,11 @@ async function main() {
       }
     })
 
+    const catalog = await fetchCatalog(client, baseUrl)
+    const epList = resolveEpisodeSpecs(opts.ep, catalog)
+
     const results = []
-    for (const ep of opts.epList) {
+    for (const ep of epList) {
       for (const aspect of opts.aspectList) {
         results.push(
           await renderOne({
@@ -496,7 +569,9 @@ async function main() {
   }
 }
 
-main().catch(err => {
-  console.error('RENDER FAIL:', err)
-  process.exitCode = 1
-})
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(err => {
+    console.error('RENDER FAIL:', err)
+    process.exitCode = 1
+  })
+}
