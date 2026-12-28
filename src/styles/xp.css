@@ -61,6 +61,61 @@
 .cmd-screen{flex:1;min-height:0;margin:0;padding:8px 10px;background:#000;color:#d6d6d6;font:13px/20px 'Lucida Console','Courier New',SimSun,monospace;white-space:pre-wrap;word-break:break-word;overflow-y:auto;user-select:text}
 .tall .cmd-screen{font-size:12px;line-height:19px;padding:7px 8px}
 .cmd-cursor{display:inline-block;font-weight:bold;color:#fff;opacity:var(--blink)}
+.lan-toolbar{height:26px;gap:6px;padding:1px 6px}
+.lan-self{font:11px Tahoma,SimSun;color:#283f63;margin-left:2px}
+.lan-count{margin-left:auto;font:bold 11px SimSun;color:#11579a;background:#dfeeff;border:1px solid #96b8de;padding:1px 6px}
+.lan-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;padding:6px 7px;background:#ece9d8}
+.lan-hosts{flex:none;height:154px;background:#fff;overflow-y:auto}
+.lan-hosts table,.mail-list table{width:100%;border-collapse:collapse;table-layout:fixed;font:12px/18px SimSun,Tahoma,sans-serif}
+.lan-hosts th,.mail-list th{position:sticky;top:0;background:linear-gradient(#fff,#ece9d8);border-right:1px solid #cbc7b8;border-bottom:1px solid #aba698;padding:2px 6px;text-align:left;font-weight:normal;color:#222}
+.lan-hosts td,.mail-list td{padding:2px 6px;border-bottom:1px solid #eef0f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lan-hosts code{font:11px 'Courier New',monospace;color:#193e7a}
+.lan-hosts tr.off{color:#888}
+.lan-hosts tr.eerie{background:#ffe9eb;color:#a10c14;font-weight:bold}
+.lan-hosts tr.eerie code{color:#9e0c14}
+.lan-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle;background:#9ea7b2;border:1px solid #5f6873}
+.lan-hosts tr.on .lan-dot{background:#52c41a;border-color:#267308}
+.lan-hosts tr.eerie .lan-dot{background:#e61c24;border-color:#7d080c}
+.lan-log-head{display:flex;justify-content:space-between;align-items:center;font:12px SimSun;color:#1b3863;padding:0 2px}
+.lan-log-head span{font:11px Tahoma;color:#666}
+.lan-log{flex:1;min-height:0;background:#fff;overflow-y:auto;padding:5px 7px;user-select:text}
+.lan-empty{color:#777;font:12px SimSun;padding:10px 4px}
+.lan-msg{border:1px solid #c9d8eb;background:#f5f9ff;padding:5px 8px;margin-bottom:6px}
+.lan-msg:last-child{margin-bottom:0}
+.lan-msg header{display:flex;align-items:center;gap:6px;font:11px Tahoma,SimSun;color:#214a80;border-bottom:1px dashed #c8d8ec;padding-bottom:2px;margin-bottom:4px}
+.lan-msg header time{margin-left:auto;color:#556b85}
+.lan-msg p{font:13px/19px SimSun;color:#111;white-space:pre-wrap}
+.lan-msg.eerie{background:#fff1f2;border-color:#c63b45}
+.lan-msg.eerie header{color:#a80d16;border-bottom-color:#e6a3a8}
+.lan-msg.eerie p{color:#75070e;font-weight:bold}
+.lan-status,.mail-status{display:flex;justify-content:space-between;align-items:center;height:20px;flex:none;background:#ece9d8;border-top:1px solid #c7c4b8;padding:0 8px;font:11px Tahoma,SimSun;color:#333}
+.mail-menu{height:22px}
+.mail-menu button{padding:2px 7px}
+.mail-tools{height:32px;gap:4px}
+.mail-tools button{height:26px;padding:1px 6px}
+.mail-account{margin-left:auto;font:11px Tahoma,SimSun;color:#395273;padding-right:6px}
+.mail-layout{flex:1;min-height:0;display:flex;gap:4px;padding:4px;background:#ece9d8}
+.mail-folders{width:130px;flex:none;background:#fff;padding:5px 4px;display:flex;flex-direction:column;gap:2px}
+.tall .mail-folders{width:104px}
+.mail-tree-title{font:bold 11px SimSun;color:#173d7a;padding:2px 4px 4px;border-bottom:1px solid #dce5f2;margin-bottom:2px}
+.mail-folder{display:flex;align-items:center;gap:4px;padding:3px 5px;font:12px SimSun;color:#222;white-space:nowrap;overflow:hidden}
+.mail-folder.on{background:#316ac5;color:#fff;font-weight:bold}
+.mail-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mail-list{height:132px;flex:none;background:#fff;overflow-y:auto}
+.mail-list tbody tr{cursor:pointer}
+.mail-list tbody tr.unread{font-weight:bold}
+.mail-list tbody tr.eerie{color:#a80d16}
+.mail-list tbody tr.selected{background:#316ac5;color:#fff}
+.mail-preview{flex:1;min-height:0;background:#fff;overflow-y:auto;display:flex;flex-direction:column;user-select:text}
+.mail-headers{background:#f4f3ee;border-bottom:1px solid #c9c6b8;padding:6px 9px;font:12px/19px SimSun,Tahoma,sans-serif;color:#222}
+.mail-headers b{color:#4b4b46}
+.mail-headers .eerie-text{color:#b00d15}
+.mail-attach-row{display:flex;align-items:center;gap:5px;margin-top:2px}
+.mail-attach-btn{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;background:#fff;border:1px solid #7f9db9;color:#0b429c;text-decoration:underline;cursor:pointer;font:12px SimSun}
+.mail-attach-btn:hover{background:#e9f2ff}
+.mail-body{padding:8px 11px;font:13px/21px SimSun,serif;color:#111}
+.mail-body p{margin:0 0 6px}
+.mail-empty{padding:16px;color:#777}
 .taskbar{display:flex;position:absolute;bottom:0;left:0;right:0;height:31px;align-items:center;z-index:100000;color:white;box-shadow:inset 0 1px #467CE0;background:linear-gradient(#2167cd,#5799ed 6%,#3985ea 12%,#2366e2 19%,#215ad9 42%,#225ddc 70%,#1a51c6 90%,#123f9d)}
 .start-btn{display:flex;align-items:center;justify-content:center;color:white;width:95px;height:31px;gap:4px;border-radius:0 12px 12px 0;flex:none;padding-right:6px;font:bold italic 16px SimSun,sans-serif;letter-spacing:1px;text-shadow:1px 2px 1px #145018;background:radial-gradient(ellipse at top left,#c5e9815c,transparent 43%),linear-gradient(#65ac55,#87c870 7%,#54ab45 15%,#35952a 31%,#3da23b 67%,#388a2c 86%,#1e6b22 98%);box-shadow:inset -3px 0 5px #25551e,2px 0 3px #133483}
 .start-btn .icon{filter:drop-shadow(1px 1px 1px #0009)}

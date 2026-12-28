@@ -1,13 +1,29 @@
-# 03:14 · 千禧年中文互联网桌面怪谈
+# 03:14 · 千禧年中文互联网桌面怪谈（东河环网长期连载宇宙）
 
-原创多集复古桌面自动演出引擎，每集六幕 60 秒。人物、消息、网址和故事均为虚构。建议在装有宋体的桌面浏览器上预览或录屏。
+原创多季复古桌面自动演出引擎，每集六幕精准 60 秒（共三季 12 集已实装，并内置面向 S4–S7 的长期世界观与伏笔架构）。人物、消息、网址和故事均为虚构。建议在装有宋体的桌面浏览器上预览。
 
-## 内置剧集（第一季完整 4 集 · 每集 60 秒）
+- **长期连载世界观与伏笔圣经（S1–S7 七节点版图与人物网）**：见 [docs/STORY_BIBLE.md](./docs/STORY_BIBLE.md)
+- **第二、三季完整分幕剧本手稿（EP05–EP12）**：见 [docs/SEASON2_SEASON3_SCRIPTS.md](./docs/SEASON2_SEASON3_SCRIPTS.md)
 
-- **EP01 · 03:14 星河网吧**（`?ep=ep01`）：百度贴吧旧帖、灰头像 QQ 来信、IP 溯源、删掉重打与 7 连报错弹窗。
-- **EP02 · 深夜空间访客**（`?ep=ep02`）：2006 QQ 空间异常访客、自动打字 XP 记事本、光标夺权、瑞星风格杀毒警报、Windows XP 蓝屏（BSOD）与开/结尾字幕卡。
-- **EP03 · 追踪 17 号机**（`?ep=ep03`）：XP 命令提示符 `cmd.exe`（`ping` / `netstat` / `whoami` 遭远端反控对话）、千千静听实时窥视歌词、网页刷新乱码、自己给自己发来的离线 QQ 消息与黑屏反光。
-- **EP04 · 寻人启事的真正名字**（`?ep=ep04`）：第一季终章大反转——东河新闻网更正寻人启事、网管《值班交接单.txt》、本人灰色离线 QQ 头像、活着的「听雨」上线呼唤、`shutdown` 强制关机遭拒与 03:14 蓝屏循环。
+## 内置剧集（三季 12 集 · 每集 60 秒 · 持续连载中）
+
+### 第一季 · 《星河网吧》（2006 · NODE-03）
+- **EP01 · 03:14 星河网吧**（`?ep=ep01` / `?ep=s1e01`）：百度贴吧旧帖、灰头像 QQ 来信、IP 溯源、删掉重打与 7 连报错弹窗。
+- **EP02 · 深夜空间访客**（`?ep=ep02` / `?ep=s1e02`）：2006 QQ 空间异常访客、自动打字 XP 记事本、光标夺权、瑞星杀毒警报与蓝屏。
+- **EP03 · 追踪 17 号机**（`?ep=ep03` / `?ep=s1e03`）：XP 命令提示符 `cmd.exe` 反控对话、千千静听实时窥视歌词、自己给自己发来离线 QQ。
+- **EP04 · 寻人启事的真正名字**（`?ep=ep04` / `?ep=s1e04`）：第一季终章反转——林默（风过无痕）本人灰色离线头像、活着的听雨呼唤与 03:14 循环。
+
+### 第二季 · 《二中三号微机室》（2004 前传 · NODE-02）
+- **EP05 · 微机室 17 号防尘布**（`?ep=ep05` / `?ep=s2e01`）：两年前东河二中实验楼四楼旧机房、全新**飞鸽传书 IPMSG 2004** 全机房广播、**Outlook Express 6** 异常定时邮件与门玻璃人影。
+- **EP06 · 飞鸽传书 · 00 号机**（`?ep=ep06` / `?ep=s2e02`）：`cmd` 追踪出 1999 年东河旧邮电环网 `10.14.0.0`、24 台空机位依次自动上线、苏禾《末班车》试音带歌词提前剧透 2006 年星河网吧。
+- **EP07 · 未发出的退学邮件**（`?ep=ep07` / `?ep=s2e03`）：苏禾 QQ 空间《白鸽的屋顶电台》与「渡口值班员」访客、幕后工程师**沈砚（`NODE-01`）**「渡口计划」绝密邮件、四楼消防门内侧封条。
+- **EP08 · 二手机房拍卖单**（`?ep=ep08` / `?ep=s2e04`）：第二季季终——24 台旧电脑拍卖至「东街星河网吧」、格式化遭 2006 远端锁拒绝、林默跨时空求救逆流回 2004 年，许言藏下备份硬盘。
+
+### 第三季 · 《FM 93.14 午夜电台》（2008 群像交汇 · NODE-04）
+- **EP09 · 93.14 匿名点歌台**（`?ep=ep09` / `?ep=s3e01`）：全新**东河午夜网络电台 FM 93.14 直播页**、第 17 位听众「风过无痕」点播《末班车》、S1 幸存者周宇紧急来信与导播玻璃外人影。
+- **EP10 · 寄给电台的旧硬盘**（`?ep=ep10` / `?ep=s3e02`）：S1 周宇 × S2 许言（`NODE-02`）跨季连线、未安装的飞鸽传书强行注入三年代主机、记事本转写苏禾与林默在 03:14 层正式相遇。
+- **EP11 · 七个节点**（`?ep=ep11` / `?ep=s3e03`）：许言亮明身份、`cmd` 吐出《东河环网七节点总表》、直播间刷出 2009 年陆沉自己的未来警告（指向市医院旧病案库）、沈砚首次发来实时邮件。
+- **EP12 · 凌晨三点十四分的直播间**（`?ep=ep12` / `?ep=s3e04`）：第三季季终——周宇视角接棒进入断网演播室、与许言正式结盟、断网直播间自启现身 1999 年注册的 `沈砚 [NODE-01]`，唤醒第四季节点 **`NODE-05 东河市人民医院旧病案库`**（长篇连载未完待续）。
 
 ## 启动与构建
 
@@ -15,48 +31,23 @@
 npm install
 npm run dev          # 启动 Vite 开发预览（默认 http://127.0.0.1:5173/）
 npm run typecheck    # TypeScript 严格类型检查
-npm test             # 多集引擎、虚拟时钟与剧本预检单元测试
-npm run test:e2e     # 无头浏览器 EP01-EP04 × 16:9/9:16 全流程 E2E 验收
-npm run test:render  # 离线 MP4 渲染与音画同步冒烟验证
-npm run render -- --ep=ep01 --aspect=9:16   # 一键导出抖音 1080×1920 高清 MP4 成片
+npm test             # 三季 12 集引擎、虚拟时钟与剧本预检单元测试
+npm run test:e2e     # 无头浏览器三季全 12 集 × 16:9/9:16 与单页预览 E2E 验收
 npm run build:all    # 类型检查 + Vite 构建 + 同步更新 offline/ 与 outputs/0314-Preview.html
 ```
 
-### 一键导出高清 MP4 成片（免手动录屏）
-
-内置无头浏览器确定性时钟步进 + `OfflineAudioContext` 离屏混音 + `ffmpeg-static` 封装管线（`tools/render.mjs`），0 掉帧、0ms 音画同步，自动兼容 `public/sfx/` 自定义真声与 BT.709 色彩标定：
-
-```bash
-# 导出单集抖音竖屏（1080×1920, 30fps, H.264 + 192kbps AAC）
-npm run render -- --ep=ep01 --aspect=9:16
-
-# 一键批量导出第一季全部 4 集（输出至 outputs/videos/）
-npm run render -- --ep=all --aspect=9:16
-
-# 导出 B 站横屏 60fps 无损管道母带
-npm run render -- --ep=ep04 --aspect=16:9 --fps=60 --lossless
-
-# 查看全部参数（--crf / --scale / --duration / --out / --aspect=both）
-npm run render -- --help
-```
-
-- 未安装依赖时运行 `npm run dev` 会自动回退到 `offline/` 预编译快照。
-- 运行 `npm run build:all` 会生成独立可双击预览的单文件 `outputs/0314-Preview.html`（内置多集切换，自动内嵌 `public/images/` 与 `public/sfx/` 自定义音效）。
+- 运行 `npm run build:all` 会生成独立可双击预览的单文件 `outputs/0314-Preview.html`（内置三季 12 集分组下拉切换，自动内嵌全部实拍照片、复古壁纸与 `public/sfx/` 自定义音效）。
+- 如需后续导出高清 MP4，仍可使用已内置的 `npm run render -- --ep=ep05 --aspect=9:16`（支持 `--ep=all` 或任意 `ep01`～`ep12` / `s2e01`～`s3e04`）。
 
 ## 录屏控制与参数
 
 - 初始画面停在第一帧，点击 **播放** 或按 `Space` 开始（首次交互解锁浏览器音效）。
 - `H` 隐藏/显示导演控制条，`F` 全屏，`R` 重播，`Shift + R` 隐藏控制条并重播，`←` / `→` 按幕跳转；输入框内先按 `Esc` 退出编辑。
-- 支持 **16:9 横屏（1920×1080）** 与 **9:16 竖屏（1080×1920）** 一键切换，并在竖屏聚焦宽元素（如聊天输入框）时自动保护左侧输入区不被裁切。
-- 网址参数：`?ep=ep02` 指定集数；`?aspect=9:16&clean` 直接进入竖版净屏；`?autoplay` 自动播放。
+- 顶部下拉菜单按「第一季 / 第二季 / 第三季」自动分组，支持 **16:9 横屏（1920×1080）** 与 **9:16 竖屏（1080×1920）** 一键切换。
+- 网址参数：`?ep=ep05` 或 `?ep=s2e01` / `?ep=s3e04` 指定集数；`?aspect=9:16&clean` 进入竖版净屏；`?autoplay` 自动播放。
 
-## 扩展剧本与自定义音效
+## 引擎扩展能力与自定义音效
 
-- `src/scripts/episodes/`：多集注册表（`index.ts`、`ep01.ts`～`ep04.ts`）；复制任意一集并在 `index.ts` 注册即可上线新剧集。
-- 支持的演出动作：常规键鼠与镜头（`move` / `click` / `focus` / `reset` / `scroll` / `navigate` / `type` / `zoom` / `shake` / `glitch` / `tape`）+ 恐怖道具动作（`hijack` 光标夺权、`notepad` / `notepadType` 记事本自打字、`cmd` / `cmdLine` / `cmdType` XP 命令提示符、`av` 杀毒警报、`blackout` 黑屏闪断、`bsod` 经典蓝屏、`titlecard` 开闭幕字幕卡）。
-- `src/engine/validate.ts`：自动预检幕长溢出、无效好友/页面/窗口/音效 ID、空选择器与输入法候选项越界。
-- `public/sfx/`：放入 `qq / knock / key / click / double / error / noise / tape / alarm / bsod / heartbeat`（`.wav / .mp3 / .ogg / .m4a`）即可自动覆盖内置 Web Audio 合成音效；见 `public/sfx/README.txt`。
-
-## 云端 Remote Agents 支持
-
-仓库已配置 `.agents/environment.json` 与 `AGENTS.md`。在 Antigravity App / Web / Mobile 中将目标环境切换到 **Remote** 并关联本 GitHub 仓库后，云端环境会自动安装依赖并启动预览服务，关掉电脑也可持续在云端执行任务。
+- `src/scripts/episodes/`：多季注册表（`index.ts`、`ep01.ts`～`ep12.ts`）与分季资产库（`archive.ts`、`season2.ts`、`season3.ts`）。
+- 支持的千禧年复古道具：IE 6.0（贴吧 / 动态主人 QQ 空间 / 地方新闻 / 404 / 自定义乱码 / **FM 93.14 午夜电台直播页**）、QQ 2004/2006/2008、**飞鸽传书 IPMSG 2004**、**Outlook Express 6**、XP 记事本、XP 命令提示符 `cmd.exe`、千千静听、Windows 图片查看器、瑞星杀毒警报、经典蓝屏 BSOD、黑屏闪断、开闭幕字幕卡与光标夺权。
+- `public/sfx/`：放入 `qq / knock / key / click / double / error / noise / tape / alarm / bsod / heartbeat / lan / radio / dialup`（`.wav / .mp3 / .ogg / .m4a`）即可自动覆盖内置 Web Audio 14 种合成音效。

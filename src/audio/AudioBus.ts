@@ -11,7 +11,10 @@ const durations: Record<Sound, number> = {
   tape: 8,
   alarm: 0.92,
   bsod: 0.95,
-  heartbeat: 0.78
+  heartbeat: 0.78,
+  lan: 0.44,
+  radio: 0.76,
+  dialup: 0.86
 }
 
 type Route = { node: AudioBufferSourceNode; gain: GainNode }
@@ -25,6 +28,9 @@ function soundGain(name: Sound): number {
     : name === 'knock' || name === 'heartbeat' ? 0.88
     : name === 'alarm' ? 0.62
     : name === 'bsod' ? 0.76
+    : name === 'lan' ? 0.68
+    : name === 'radio' ? 0.64
+    : name === 'dialup' ? 0.52
     : 0.78
 }
 
@@ -476,6 +482,37 @@ function synth(ctx: BaseAudioContext, name: Sound) {
           0.78 * pulse(0, 62, 11.5, 0.02, -24) +
           0.58 * pulse(0.24, 54, 10.5, 0.02, -18)
         break
+      case 'lan':
+        // Crisp 2004 IPMSG / school LAN broadcast dual-bell ping
+        v =
+          0.44 * pulse(0, 1318.5, 16, 0.01) +
+          0.18 * pulse(0, 2637, 24) +
+          0.46 * pulse(0.115, 1760, 14, 0.01) +
+          0.16 * pulse(0.115, 3520, 22)
+        break
+      case 'radio': {
+        // Midnight FM tuning static sweep + eerie 93.14MHz heterodyne whistle
+        const sweep = 780 + 540 * Math.sin(tau * 1.45 * t)
+        const env = Math.min(1, t * 18) * Math.exp(-t * 2.15)
+        v =
+          ((mid - low) * 0.44 + noise * 0.14) * env +
+          0.22 * Math.sin(tau * sweep * t) * Math.exp(-t * 3.1) +
+          0.08 * Math.sin(tau * 931.4 * t) * env
+        break
+      }
+      case 'dialup': {
+        // Classic early-2000s 56k modem carrier handshake burst
+        const env = Math.min(1, t * 30) * Math.exp(-Math.max(0, t - 0.65) * 10)
+        if (t < 0.28) {
+          v = (0.32 * Math.sin(tau * 1400 * t) + 0.26 * Math.sin(tau * 2100 * t)) * env
+        } else if (t < 0.52) {
+          const f = t < 0.4 ? 1850 : 1200
+          v = (0.34 * Math.sin(tau * f * t) + 0.18 * Math.sin(tau * (f * 1.33) * t)) * env
+        } else {
+          v = ((mid - low) * 0.42 + 0.16 * Math.sin(tau * 2400 * t) * Math.sin(tau * 45 * t)) * env
+        }
+        break
+      }
       case 'tape': {
         // Warm melancholic midnight cassette radio loop (8s); turns eerie when snagged at 0.63x
         const bar = Math.floor(t / 2) % TAPE_BARS.length

@@ -9,10 +9,10 @@ export interface ValidationIssue {
   message: string
 }
 
-const VALID_APPS = new Set<AppId>(['ie', 'qq', 'chat', 'player', 'viewer', 'notepad', 'cmd'])
-const VALID_PAGES = new Set<Page>(['forum', 'news', 'missing', 'broken', 'qzone'])
+const VALID_APPS = new Set<AppId>(['ie', 'qq', 'chat', 'player', 'viewer', 'notepad', 'cmd', 'lan', 'mail'])
+const VALID_PAGES = new Set<Page>(['forum', 'news', 'missing', 'broken', 'qzone', 'radio'])
 const VALID_SOUNDS = new Set<Sound>([
-  'qq', 'knock', 'key', 'click', 'double', 'error', 'noise', 'tape', 'alarm', 'bsod', 'heartbeat'
+  'qq', 'knock', 'key', 'click', 'double', 'error', 'noise', 'tape', 'alarm', 'bsod', 'heartbeat', 'lan', 'radio', 'dialup'
 ])
 
 export function estimateActionMs(action: Action): number {
@@ -66,6 +66,7 @@ export function collectScriptSelectors(show: Show): string[] {
 export function validateShow(show: Show): ValidationIssue[] {
   const issues: ValidationIssue[] = []
   const friendIds = new Set(people(show).map(p => p.id))
+  const mailIds = new Set((show.assets.mail?.items ?? []).map(m => m.id))
 
   if (!show.scenes.length) {
     issues.push({ level: 'error', message: '剧本至少需要包含一个幕（Scene）' })
@@ -122,6 +123,14 @@ export function validateShow(show: Show): ValidationIssue[] {
         case 'message':
           if (a[1].from !== 'me' && !friendIds.has(a[1].from)) {
             issues.push({ level: 'error', scene: si, action: ai, message: `消息发送方不存在: ${a[1].from}` })
+          }
+          break
+        case 'mailReceive':
+          mailIds.add(a[1].id)
+          break
+        case 'mailSelect':
+          if (!mailIds.has(a[1])) {
+            issues.push({ level: 'error', scene: si, action: ai, message: `邮件标识不存在: ${a[1]}` })
           }
           break
         case 'type':

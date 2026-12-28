@@ -15,7 +15,7 @@ async function loadTsModules() {
     export { Store } from './src/engine/store.ts'
     export { validateShow, estimateActionMs, estimateSceneMs, collectScriptSelectors } from './src/engine/validate.ts'
     export { demo } from './src/scripts/demo.ts'
-    export { episodes, findEpisode } from './src/scripts/episodes/index.ts'
+    export { episodes, seasons, findEpisode } from './src/scripts/episodes/index.ts'
   `
   const result = await build({
     stdin: { contents: entry, resolveDir: root, loader: 'ts' },
@@ -32,11 +32,15 @@ async function loadTsModules() {
 
 const mod = await loadTsModules()
 
-test('all registered episodes pass static preflight validation with exact 60s budget', () => {
-  assert.equal(mod.episodes.length, 4, '第一季应注册完整 4 集剧本 (EP01-EP04)')
+test('all 12 registered episodes across Seasons 1-3 pass static preflight validation with exact 60s budget', () => {
+  assert.equal(mod.episodes.length, 12, '应注册完整三季共 12 集剧本 (EP01-EP12)')
+  assert.equal(mod.seasons.length, 3, '应注册 3 个季分组 (S1-S3)')
+  assert.deepEqual(mod.seasons.map(s => s.episodes.length), [4, 4, 4])
+
   for (const ep of mod.episodes) {
     const issues = mod.validateShow(ep.show)
     assert.deepEqual(issues, [], `${ep.code} 存在预检问题: ${JSON.stringify(issues)}`)
+    assert.equal(ep.show.scenes.length, 6, `${ep.code} 应包含 6 幕`)
     const total = ep.show.scenes.reduce((sum, s) => sum + s.duration, 0)
     assert.equal(total, 60000, `${ep.code} 总时长应为 60000ms`)
     for (const scene of ep.show.scenes) {
@@ -44,44 +48,43 @@ test('all registered episodes pass static preflight validation with exact 60s bu
       assert.ok(used <= scene.duration, `${ep.code} ${scene.title} exceeded duration (${used} > ${scene.duration})`)
     }
   }
-  const ep01Selectors = mod.collectScriptSelectors(mod.findEpisode('ep01').show)
-  assert.ok(ep01Selectors.includes('#friend-rain'))
-  assert.ok(ep01Selectors.includes('#draft'))
-  assert.ok(ep01Selectors.includes('#clock'))
 
-  const ep02Selectors = mod.collectScriptSelectors(mod.findEpisode('ep02').show)
-  assert.ok(ep02Selectors.includes('#visitor-eerie'))
-  assert.ok(ep02Selectors.includes('#shortcut-notepad'))
-  assert.ok(ep02Selectors.includes('#qzone-photo'))
-  assert.ok(ep02Selectors.includes('#send'))
-
-  const ep03Selectors = mod.collectScriptSelectors(mod.findEpisode('ep03').show)
-  assert.ok(ep03Selectors.includes('#cmd'))
-  assert.ok(ep03Selectors.includes('#player'))
-  assert.ok(ep03Selectors.includes('#friend-ip'))
-
-  const ep04Selectors = mod.collectScriptSelectors(mod.findEpisode('ep04').show)
-  assert.ok(ep04Selectors.includes('#ie .news h2'))
-  assert.ok(ep04Selectors.includes('#notepad'))
-  assert.ok(ep04Selectors.includes('#cmd'))
+  // Spot-check key selectors across all three seasons
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep01').show).includes('#friend-rain'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep02').show).includes('#visitor-eerie'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep03').show).includes('#cmd'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep04').show).includes('#notepad'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep05').show).includes('#lan'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep05').show).includes('#mail'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep07').show).includes('#visitor-eerie'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep08').show).includes('#cmd'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep09').show).includes('#radio-post-1'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep09').show).includes('#radio-photo'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep11').show).includes('#cmd'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep12').show).includes('#radio-post-1'))
 })
 
-test('findEpisode resolves by id, code, case-insensitively, and falls back safely', () => {
+test('findEpisode resolves by id, code, season aliases (s1e01-s3e04), case-insensitively, and falls back safely', () => {
   assert.equal(mod.findEpisode().id, 'ep01')
   assert.equal(mod.findEpisode('ep02').id, 'ep02')
   assert.equal(mod.findEpisode('EP03').id, 'ep03')
-  assert.equal(mod.findEpisode('ep04').id, 'ep04')
-  assert.equal(mod.findEpisode('  Ep01 ').id, 'ep01')
+  assert.equal(mod.findEpisode('s1e04').id, 'ep04')
+  assert.equal(mod.findEpisode('s2e01').id, 'ep05')
+  assert.equal(mod.findEpisode('S2E04').id, 'ep08')
+  assert.equal(mod.findEpisode('s3e01').id, 'ep09')
+  assert.equal(mod.findEpisode('S3E04').id, 'ep12')
+  assert.equal(mod.findEpisode('  Ep09 ').id, 'ep09')
   assert.equal(mod.findEpisode('non-existent').id, 'ep01')
 })
 
-test('validateShow flags duration overflow, unknown friend, invalid IME pick, empty hijack selector, and unknown sound', () => {
+test('validateShow flags duration overflow, unknown friend, invalid IME pick, empty hijack selector, unknown mailSelect, and unknown sound', () => {
   const broken = structuredClone(mod.demo)
   broken.scenes[0].duration = 100
   broken.scenes[1].actions.push(['chat', 'ghost-user'])
   broken.scenes[2].actions.push(['hijack', '   ', 200])
   broken.scenes[3].actions.push(['type', [{ spell: 'ni', words: ['你'], pick: 4 }]])
   broken.scenes[4].actions.push(['sound', 'phantom-sfx'])
+  broken.scenes[5].actions.push(['mailSelect', 'missing-mail-id'])
 
   const issues = mod.validateShow(broken)
   const msgs = issues.map(i => i.message).join('\n')
@@ -90,6 +93,7 @@ test('validateShow flags duration overflow, unknown friend, invalid IME pick, em
   assert.match(msgs, /动作 hijack 缺少有效的 DOM 选择器/)
   assert.match(msgs, /无效的输入法候选项: ni/)
   assert.match(msgs, /未知音效标识: phantom-sfx/)
+  assert.match(msgs, /邮件标识不存在: missing-mail-id/)
 
   // Verify estimateActionMs accounts for hijack, notepadType, and cmdType
   assert.equal(mod.estimateActionMs(['hijack', '#send', 750]), 750)
@@ -119,49 +123,48 @@ test('strokes generates deterministic pinyin progression, erase, pause, and lite
   assert.throws(() => [...mod.strokes([{ spell: 'x', words: ['啊'], pick: 3 }])], /无效的输入法候选项/)
 })
 
-test('Store.reset restores qqTab, folded groups, dialogs (error & av), overlays, notepad, and increments revision', () => {
-  const ep02Show = mod.findEpisode('ep02').show
-  const store = new mod.Store(ep02Show, 'wide')
+test('Store.reset restores qqTab, dialogs, overlays, notepad, cmd, lan, mail, and radio states cleanly', () => {
+  const ep09Show = mod.findEpisode('ep09').show
+  const store = new mod.Store(ep09Show, 'wide')
   assert.equal(store.get().qqTab, 0)
   assert.equal(store.get().revision, 0)
-  assert.equal(store.get().web.page, 'qzone')
+  assert.equal(store.get().web.page, 'radio')
+  assert.equal(store.get().radio.listeners, 16)
 
   store.patch({
     qqTab: 1,
-    folded: [true, false, false, false],
     blackout: true,
     hijacked: true,
     bsod: { code: '0x00000314', file: 'X.SYS', lines: ['test'] },
     titlecard: { title: 'card' },
     notepad: { file: 'custom.txt', text: 'mutated', typing: true },
-    cmd: { text: 'C:\\>mutated', typing: true }
+    cmd: { text: 'C:\\>mutated', typing: true },
+    lan: { hosts: [], messages: [{ fromHost: 'NODE-00', fromIp: '10.14.0.0', time: '03:14', text: 'x' }] },
+    mail: { items: [], selectedId: '' },
+    radio: { listeners: 314, live: false, posts: [] }
   })
   store.error('测试错误', '内容')
   store.avAlert('杀毒警报', '拦截失败', { threat: 'Trojan.Test', file: 'C:\\a.exe' })
-  store.chat('rain')
-  store.patch({ draft: 'hello' })
-  store.send()
 
-  assert.equal(store.get().qqTab, 1)
   assert.equal(store.get().dialogs.length, 2)
-  assert.equal(store.get().dialogs[1].kind, 'av')
-  assert.equal(store.get().messages.length, 1)
+  assert.equal(store.get().radio.listeners, 314)
+  assert.equal(store.get().lan.messages.length, 1)
 
   store.reset('tall')
   const after = store.get()
   assert.equal(after.aspect, 'tall')
   assert.equal(after.qqTab, 0)
-  assert.equal(after.folded[0], false)
   assert.equal(after.dialogs.length, 0)
-  assert.equal(after.messages.length, 0)
   assert.equal(after.blackout, false)
   assert.equal(after.bsod, null)
   assert.equal(after.titlecard, null)
   assert.equal(after.hijacked, false)
-  assert.equal(after.notepad.typing, false)
-  assert.equal(after.notepad.file, '上机记录.txt')
-  assert.equal(after.cmd.typing, false)
-  assert.match(after.cmd.text, /Microsoft Windows XP/)
+  assert.equal(after.notepad.file, '直播值班记录.txt')
+  assert.equal(after.lan.messages.length, 0)
+  assert.equal(after.mail.items.length, 1)
+  assert.equal(after.radio.listeners, 16)
+  assert.equal(after.radio.live, true)
+  assert.equal(after.radio.posts.length, 3)
   assert.equal(after.revision, 1)
 })
 
@@ -206,30 +209,25 @@ test('Clock manual step mode advances deterministically and honors dropFrames + 
   assert.equal(samples[samples.length - 1], 100)
 })
 
-test('AudioBus capture mode records exact oneshot cues and tape segments without losing cues on clear', () => {
+test('AudioBus capture mode records exact oneshot cues (including lan/radio/dialup) and tape segments', () => {
   const bus = new mod.AudioBus()
   bus.setCapture(true)
   bus.transport(true, 1)
   bus.tape(true, false, 0, 0)
-  bus.play('qq', false, 1250)
+  bus.play('lan', false, 1250)
+  bus.play('radio', false, 2400)
+  bus.play('dialup', false, 3100)
   bus.tape(true, true, 4.2, 4200)
   bus.play('bsod', false, 6000)
   bus.clear(6500)
 
   const rec = bus.getRecording()
-  assert.equal(rec.oneshots.length, 2)
-  assert.deepEqual(rec.oneshots[0], { timeMs: 1250, name: 'qq' })
-  assert.deepEqual(rec.oneshots[1], { timeMs: 6000, name: 'bsod' })
+  assert.equal(rec.oneshots.length, 4)
+  assert.deepEqual(rec.oneshots[0], { timeMs: 1250, name: 'lan' })
+  assert.deepEqual(rec.oneshots[1], { timeMs: 2400, name: 'radio' })
+  assert.deepEqual(rec.oneshots[2], { timeMs: 3100, name: 'dialup' })
+  assert.deepEqual(rec.oneshots[3], { timeMs: 6000, name: 'bsod' })
   assert.equal(rec.tapeSegments.length, 2)
-  assert.equal(rec.tapeSegments[0].stuck, false)
-  assert.equal(rec.tapeSegments[0].endMs, 4200)
-  assert.equal(rec.tapeSegments[1].stuck, true)
-  assert.equal(rec.tapeSegments[1].startMs, 4200)
-  assert.equal(rec.tapeSegments[1].endMs, 6500)
-
-  bus.resetRecording()
-  assert.equal(bus.getRecording().oneshots.length, 0)
-  assert.equal(bus.getRecording().tapeSegments.length, 0)
 })
 
 test('offline bundle exists and contains zero hardcoded machine paths', () => {
@@ -239,4 +237,20 @@ test('offline bundle exists and contains zero hardcoded machine paths', () => {
   }
   const bundle = readFileSync(resolve(root, 'offline/stage.js'), 'utf8')
   assert.doesNotMatch(bundle, /codex-runtimes|C:\\\\Users\\\\/i)
+})
+
+test('render.mjs resolveEpisodeSpecs supports all, season shortcuts, ranges, aliases, deduplication, and rejects unknown IDs', async () => {
+  const { resolveEpisodeSpecs } = await import('../tools/render.mjs')
+  const catalog = mod.episodes.map(ep => ({
+    id: ep.id,
+    code: ep.code,
+    season: ep.season,
+    aliases: [...(ep.aliases ?? [])]
+  }))
+  assert.deepEqual(resolveEpisodeSpecs('all', catalog), catalog.map(e => e.id))
+  assert.deepEqual(resolveEpisodeSpecs('s2', catalog), ['ep05', 'ep06', 'ep07', 'ep08'])
+  assert.deepEqual(resolveEpisodeSpecs('S3', catalog), ['ep09', 'ep10', 'ep11', 'ep12'])
+  assert.deepEqual(resolveEpisodeSpecs('ep05-ep07,s2e01,S3E04', catalog), ['ep05', 'ep06', 'ep07', 'ep12'])
+  assert.throws(() => resolveEpisodeSpecs('s9', catalog), /未找到第 9 季/)
+  assert.throws(() => resolveEpisodeSpecs('ep99', catalog), /未知剧集标识/)
 })

@@ -34,13 +34,18 @@ function Forum(){
         </td>
       </tr>)}
     </tbody></table>
-    <p className="forum-end"><a onClick={()=>store.scroll(0)}>返回顶部</a>　|　<a onClick={()=>d.browse('forum')}>返回{forum.bar}</a>　　©2006 Baidu</p>
+    <p className="forum-end"><a onClick={()=>store.scroll(0)}>返回顶部</a>　|　<a onClick={()=>d.browse('forum')}>返回{forum.bar}</a>　　©{forum.year ?? '2006'} Baidu</p>
   </div>
 }
 function Qzone(){
   const {assets:{qzone,photo},d,store}=useStage()
   const q=qzone ?? {
     owner:'听雨的深夜空间',
+    ownerNick:'听雨',
+    ownerNumber:'402178691',
+    ownerFace:'cat' as const,
+    ownerStatus:'离线' as const,
+    readCount:17,
     subtitle:'天亮以前，不说再见。',
     mood:'凌晨三点，机房只剩下一盏灯。',
     entryTitle:'[置顶] 别再去星河网吧 17 号机了',
@@ -76,8 +81,8 @@ function Qzone(){
         <section className="qz-box">
           <h3>空间主人</h3>
           <div className="qz-owner">
-            <Face id="cat" size={46} status="离线"/>
-            <div><b>听雨</b><small>402178691</small><p>{q.mood}</p></div>
+            <Face id={q.ownerFace ?? 'cat'} size={46} status={q.ownerStatus ?? '离线'}/>
+            <div><b>{q.ownerNick ?? '听雨'}</b><small>{q.ownerNumber ?? '402178691'}</small><p>{q.mood}</p></div>
           </div>
         </section>
         <section className="qz-box" id="qzone-visitors">
@@ -92,7 +97,7 @@ function Qzone(){
         <section className="qz-box" id="qzone-entry">
           <h3>最新日志</h3>
           <h4>{q.entryTitle}</h4>
-          <div className="qz-date">发表于 {q.entryDate}　分类：深夜随笔　阅读(17)</div>
+          <div className="qz-date">发表于 {q.entryDate}　分类：深夜随笔　阅读({q.readCount ?? 17})</div>
           {q.entryLines.map((line,i)=><p key={i}>{line}</p>)}
           <div className="qz-album">
             <div className="qz-album-head"><b>{q.albumTitle}</b><span>点击查看大图</span></div>
@@ -112,11 +117,75 @@ function Qzone(){
     </div>
   </div>
 }
+function RadioPage(){
+  const {assets:{radio,photo},d,s,store}=useStage()
+  const r=radio ?? {
+    station:'东河市午夜网络电台',
+    freq:'FM 93.14 MHz',
+    program:'《末班车夜话》',
+    host:'夜班DJ阿沉',
+    listeners:16,
+    live:true,
+    statusText:'立体声 64kbps · Windows Media 直播流',
+    notice:'热线仅限东河本地网段接入',
+    studioLabel:'演播室导播监控 (CAM-17)',
+    posts:[]
+  }
+  const live=s.radio.live
+  return <div className="radio-page">
+    <div className="rd-topbar">
+      <span><Icon name="radio" size={14}/> {r.station} · 2008 在线直播版</span>
+      <div><a onClick={()=>d.browse('forum')}>东河夜话吧</a> | <a onClick={()=>d.browse('news')}>东河新闻</a> | <a onClick={()=>store.open('mail')}>听众来信</a></div>
+    </div>
+    <header className="rd-banner">
+      <div className="rd-freq-box">
+        <span className={'rd-lamp '+(live?'on':'off')}>{live?'● ON AIR':'■ OFFLINE'}</span>
+        <b>{r.freq}</b>
+        <small>{r.program} · 值班：{r.host}</small>
+      </div>
+      <div className="rd-stat" id="radio-listeners">
+        <span>当前在线听众</span>
+        <strong className={s.radio.listeners===17||s.radio.listeners>=300||s.radio.posts.some(p=>p.eerie)?'eerie':''}>{s.radio.listeners} 人</strong>
+      </div>
+    </header>
+    <div className="rd-grid">
+      <aside className="rd-side">
+        <section className="rd-box">
+          <h3>播控台状态</h3>
+          <div className="rd-meter" aria-hidden="true">
+            {Array.from({length:18},(_,i)=><i key={i} style={{height:live?`${6+((i*7)%12)}px`:'3px'}}/>)}
+          </div>
+          <p className="rd-sub">{r.statusText}</p>
+          <p className="rd-notice">{r.notice}</p>
+        </section>
+        <section className="rd-box">
+          <h3>{r.studioLabel}</h3>
+          <button id="radio-photo" className="rd-photo" onClick={()=>store.open('viewer')} onDoubleClick={()=>store.open('viewer')}>
+            <img src={photo.src} alt={photo.name}/>
+            <span>{photo.date}</span>
+          </button>
+        </section>
+      </aside>
+      <section className="rd-box rd-wall" id="radio-wall">
+        <h3>实时点歌与匿名热线墙</h3>
+        {s.radio.posts.map((p,i)=><article key={i} id={'radio-post-'+(i+1)} className={'rd-post'+(p.eerie?' eerie':'')}>
+          <div className="rd-post-head">
+            <b>{p.author}</b>
+            {p.song&&<span className="rd-song">♪ {p.song}</span>}
+            <time>{p.time}</time>
+          </div>
+          <p>{p.text}</p>
+        </article>)}
+      </section>
+    </div>
+  </div>
+}
 function WebPage(){
-  const {assets:{news},d,s}=useStage()
+  const {assets:{news,brokenText},d,s}=useStage()
   switch(s.web.page){
     case 'forum':return <Forum/>
     case 'qzone':return <Qzone/>
+    case 'radio':return <RadioPage/>
     case 'news':return <div className="news">
       <h1>{news.site}</h1><div className="news-nav"><a onClick={()=>d.browse('forum')}>首页</a>　|　东河新闻　|　社会民生　|　教育　|　服务　|　分类信息</div>
       <h2>{news.title}</h2><div className="news-date">{news.date}　　来源：{news.site}</div>
@@ -129,13 +198,13 @@ function WebPage(){
         <li>单击 <a onClick={()=>d.browse('forum')}>后退</a> 按钮，尝试另一链接。</li>
         <li>打开 <a onClick={()=>d.browse('broken')}>站点目录</a>，然后寻找指向您感兴趣信息的链接。</li></ul>
       <b>HTTP 404 - 未找到文件</b><p>Internet Explorer</p></div>
-    case 'broken':return <pre className="broken">{Array.from({length:32},(_,i)=>i%5===2?'\n FILE_'+String(i).padStart(4,'0')+'　烫烫烫　锟斤拷　屯屯屯　╳\n':'涓婃満璁板綍　锟斤拷锟斤拷　0x00FF　鍏抽棴鏂囦欢澶辫触　▒▒　灏氭湭鐧诲嚭\n').join('')}</pre>
+    case 'broken':return <pre className="broken">{brokenText ?? Array.from({length:32},(_,i)=>i%5===2?'\n FILE_'+String(i).padStart(4,'0')+'　烫烫烫　锟斤拷　屯屯屯　╳\n':'涓婃満璁板綍　锟斤拷锟斤拷　0x00FF　鍏抽棴鏂囦欢澶辫触　▒▒　灏氭湭鐧诲嚭\n').join('')}</pre>
   }
 }
 export function Browser(){
   const {s,assets,store,d}=useStage()
   const {page,scroll,progress,history,index}=s.web
-  const site=assets.web[page]
+  const site=assets.web[page] ?? {title:'东河午夜网络电台 FM 93.14',url:'http://fm9314.dh-radio.example/live/'}
   const [address,setAddress]=useState(site.url)
   const [menu,setMenu]=useState('')
   const [status,setStatus]=useState('')
@@ -144,14 +213,14 @@ export function Browser(){
   useLayoutEffect(()=>{setAddress(site.url);setMenu('')},[site.url])
   useLayoutEffect(()=>{if(content.current)content.current.scrollTop=scroll},[scroll,page,s.aspect])
   function go(){
-    const key=(Object.keys(assets.web) as Page[]).find(p=>assets.web[p].url===address)
+    const key=(Object.keys(assets.web) as Page[]).find(p=>assets.web[p]?.url===address)
     d.browse(key??'missing')
   }
   const historyGo=(i:number)=>{if(history[i])d.browse(history[i],i)}
   const menuItems=['文件(F)','编辑(E)','查看(V)','收藏(A)','工具(T)','帮助(H)'] as const
   const menuOffsets:Record<string,number>={'文件(F)':8,'编辑(E)':58,'查看(V)':108,'收藏(A)':158,'工具(T)':208,'帮助(H)':258,'历史记录':192}
-  const pageEntries=(Object.keys(assets.web) as Page[]).map(k=>({
-    icon:'ie' as IconKey, label:assets.web[k].title, run:()=>d.browse(k)
+  const pageEntries=(Object.keys(assets.web) as Page[]).filter(k=>assets.web[k]).map(k=>({
+    icon:(k==='radio'?'radio':'ie') as IconKey, label:assets.web[k]!.title, run:()=>d.browse(k)
   }))
   const menuActions:Record<string,{icon:IconKey;label:string;run:()=>void}[]>={
     '文件(F)':[

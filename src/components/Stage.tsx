@@ -87,7 +87,14 @@ function Control({clean,episodes,episodeId,onEpisodeChange,onAspectChange}:Omit<
       <select aria-label="播放倍速" value={snap.speed} onChange={e=>{d.speed(Number(e.target.value) as Speed);e.target.blur()}}>
         {[1,2,4].map(v=><option key={v} value={v}>{v}x</option>)}</select>
       {episodes&&episodes.length>1&&<select aria-label="选择剧集" value={episodeId??episodes[0].id} onChange={e=>{onEpisodeChange?.(e.target.value);e.target.blur()}}>
-        {episodes.map(ep=><option key={ep.id} value={ep.id}>{ep.code}　{ep.title}</option>)}</select>}
+        {Array.from(new Set(episodes.map(e=>e.season))).map(seasonNum=>{
+          const group=episodes.filter(e=>e.season===seasonNum)
+          const cn=['','一','二','三','四','五','六','七'][seasonNum]??String(seasonNum)
+          return <optgroup key={seasonNum} label={`第${cn}季 · ${group[0].seasonTitle} (${group[0].era})`}>
+            {group.map(ep=><option key={ep.id} value={ep.id}>{ep.code}　{ep.title}</option>)}
+          </optgroup>
+        })}
+      </select>}
       <select aria-label="选择幕" value={snap.scene} onChange={e=>{d.seek(+e.target.value);e.target.blur()}}>
         {d.show.scenes.map((a,i)=><option key={a.title} value={i}>{'0'+(i+1)}　{a.title}</option>)}</select>
       <button title="切换画幅并重置本幕" onClick={()=>{const next=s.aspect==='wide'?'tall':'wide';d.aspect(next);onAspectChange?.(next)}}>{s.aspect==='wide'?'16:9':'9:16'}</button>

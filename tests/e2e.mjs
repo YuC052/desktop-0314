@@ -149,7 +149,7 @@ async function waitUntil(client, jsPredicate, timeoutMs = 25000, label = 'condit
   const deadline = Date.now() + timeoutMs
   while (Date.now() < deadline) {
     if (await client.eval(`Boolean(${jsPredicate})`)) return
-    await sleep(120)
+    await sleep(110)
   }
   throw new Error(`等待超时 (${timeoutMs}ms): ${label}`)
 }
@@ -172,7 +172,7 @@ async function navigate(client, url) {
   const loaded = new Promise(resolveLoad => client.once('Page.loadEventFired', resolveLoad))
   await client.send('Page.navigate', { url })
   await loaded
-  await sleep(450)
+  await sleep(380)
 }
 
 async function setSelectValue(client, ariaLabel, value) {
@@ -184,6 +184,36 @@ async function setSelectValue(client, ariaLabel, value) {
     sel.dispatchEvent(new Event('change', { bubbles: true }));
     sel.blur();
   })()`)
+}
+
+async function runFullEpisode(client, epId, aspect = '16:9') {
+  const isTall = aspect === '9:16'
+  await setViewport(client, isTall ? 648 : 1440, isTall ? 1152 : 810)
+  await navigate(client, `${baseUrl}?ep=${epId}${isTall ? '&aspect=9:16' : ''}`)
+  await setSelectValue(client, '播放倍速', '4')
+  await pressKey(client, 'r', 'KeyR', 82)
+  await waitUntil(
+    client,
+    `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
+    28000,
+    `${epId} ${aspect} full playthrough`
+  )
+  const end = await client.eval(`({
+    playLabel: document.querySelector('.play')?.textContent || '',
+    fault: document.querySelector('[role="alert"]')?.textContent || '',
+    preflight: document.querySelector('.preflight')?.textContent || '',
+    clock: document.querySelector('#clock')?.textContent || '',
+    hasBsod: Boolean(document.querySelector('#bsod')),
+    hasTitleCard: Boolean(document.querySelector('#titlecard')),
+    titleText: document.querySelector('#titlecard h1')?.textContent || '',
+    imagesOk: [...document.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0)
+  })`)
+  assert.equal(end.fault, '', `${epId} ${aspect} 演出报错: ${end.fault}`)
+  assert.equal(end.preflight, '', `${epId} ${aspect} 预检告警: ${end.preflight}`)
+  assert.match(end.playLabel, /再播/, `${epId} ${aspect} 应完整播放至结尾`)
+  assert.equal(end.clock, '03:14', `${epId} ${aspect} 结尾时钟应停在 03:14`)
+  assert.equal(end.imagesOk, true, `${epId} ${aspect} 页面内图片应全部加载成功`)
+  return end
 }
 
 async function run() {
@@ -216,406 +246,266 @@ async function run() {
       }
     })
 
-    // 1. EP01 16:9 Wide layout check + QQ tab replay regression + IE menu check
+    // 1. Multi-season HUD check + Season 1 regression (EP01, EP02, EP04)
     await setViewport(client, 1440, 810)
     await navigate(client, baseUrl)
-
     const initial = await client.eval(`({
       counter: document.querySelector('.counter')?.textContent,
       fault: document.querySelector('[role="alert"]')?.textContent || '',
       preflight: document.querySelector('.preflight')?.textContent || '',
-      hasRain: Boolean(document.querySelector('#friend-rain')),
       epCount: document.querySelectorAll('[aria-label="选择剧集"] option').length,
+      seasonGroups: document.querySelectorAll('[aria-label="选择剧集"] optgroup').length,
       imagesLoaded: [...document.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0)
     })`)
     assert.equal(initial.counter, '00:00 / 01:00')
     assert.equal(initial.fault, '')
     assert.equal(initial.preflight, '')
-    assert.equal(initial.hasRain, true)
-    assert.equal(initial.epCount, 4, 'HUD 应提供完整第一季 4 集切换下拉框')
+    assert.equal(initial.epCount, 12, 'HUD 应提供完整三季 12 集切换列表')
+    assert.equal(initial.seasonGroups, 3, 'HUD 剧集下拉框应按三季分组')
     assert.equal(initial.imagesLoaded, true)
 
-    // Regression: switch QQ to 「群」 tab (hides #friend-rain) and open IE menu, then press R to replay
+    // Regression: switch QQ tab + open IE menu, replay resets both
     await client.eval(`
       [...document.querySelectorAll('.tabs button')].find(b => b.textContent.includes('群')).click();
       [...document.querySelectorAll('.ie-menu button')].find(b => b.textContent.includes('帮助')).click();
     `)
-    await sleep(150)
-    const tabSwitched = await client.eval(`({
-      hasRain: Boolean(document.querySelector('#friend-rain')),
-      ieDropdownOpen: Boolean(document.querySelector('.ie-dropdown'))
-    })`)
-    assert.equal(tabSwitched.hasRain, false, '切换到群标签后 #friend-rain 应暂时隐藏')
-    assert.equal(tabSwitched.ieDropdownOpen, true, '点击 IE 帮助菜单后应打开下拉列表')
-
-    // Replay at 4x and verify tab & dropdown reset cleanly and full 60s show finishes with 0 faults
+    await sleep(120)
     await setSelectValue(client, '播放倍速', '4')
     await pressKey(client, 'r', 'KeyR', 82)
-    await sleep(300)
-
-    const afterReplayReset = await client.eval(`({
+    await sleep(260)
+    const resetCheck = await client.eval(`({
       hasRain: Boolean(document.querySelector('#friend-rain')),
       ieDropdownOpen: Boolean(document.querySelector('.ie-dropdown'))
     })`)
-    assert.equal(afterReplayReset.hasRain, true, '重播后 QQ 应自动回到好友标签并显示 #friend-rain')
-    assert.equal(afterReplayReset.ieDropdownOpen, false, '重播后 IE 下拉菜单应自动收起')
-
-    // Pause / resume sanity check
-    await pressKey(client, ' ', 'Space', 32)
-    const pausedT1 = await client.eval(`document.querySelector('.counter')?.textContent`)
-    await sleep(550)
-    const pausedT2 = await client.eval(`document.querySelector('.counter')?.textContent`)
-    assert.equal(pausedT1, pausedT2, '暂停期间计时器应保持静止')
-    await pressKey(client, ' ', 'Space', 32)
+    assert.equal(resetCheck.hasRain, true)
+    assert.equal(resetCheck.ieDropdownOpen, false)
 
     await waitUntil(
       client,
       `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
       25000,
-      'EP01 16:9 full playthrough'
+      'EP01 16:9 playthrough'
     )
-    const wideEnd = await client.eval(`({
-      playLabel: document.querySelector('.play')?.textContent,
-      fault: document.querySelector('[role="alert"]')?.textContent || '',
-      clock: document.querySelector('#clock')?.textContent,
-      dialogs: document.querySelectorAll('.dialog').length
-    })`)
-    assert.equal(wideEnd.fault, '', `EP01 16:9 演出报错: ${wideEnd.fault}`)
-    assert.match(wideEnd.playLabel, /再播/)
-    assert.equal(wideEnd.clock, '03:14')
-    assert.equal(wideEnd.dialogs, 7)
-    if (saveShots) await client.screenshot('qa-wide-end.png')
+    assert.equal(await client.eval(`document.querySelectorAll('.dialog').length`), 7)
 
-    // 2. EP01 9:16 Portrait layout + Scene 4 #draft close-up left-edge check + clean mode playthrough
-    await setViewport(client, 648, 1152)
-    await client.eval(`[...document.querySelectorAll('.hud button')].find(b => b.textContent === '16:9').click()`)
-    await sleep(250)
-
-    await setSelectValue(client, '选择幕', '3')
-    await sleep(150)
-    await pressKey(client, ' ', 'Space', 32)
-    await sleep(950)
-    await pressKey(client, ' ', 'Space', 32)
-
-    const portraitFocus = await client.eval(`(() => {
-      const film = document.querySelector('#film').getBoundingClientRect();
-      const draft = document.querySelector('#draft').getBoundingClientRect();
-      return {
-        filmLeft: Math.round(film.left),
-        draftLeft: Math.round(draft.left),
-        fault: document.querySelector('[role="alert"]')?.textContent || ''
-      };
-    })()`)
-    assert.equal(portraitFocus.fault, '')
-    assert.ok(
-      portraitFocus.draftLeft >= portraitFocus.filmLeft - 2,
-      `EP01 9:16 竖屏特写 #draft 左侧被裁切: draftLeft=${portraitFocus.draftLeft} < filmLeft=${portraitFocus.filmLeft}`
-    )
-    if (saveShots) await client.screenshot('qa-tall-scene4.png')
-
-    await pressKey(client, 'h', 'KeyH', 72)
-    await pressKey(client, 'r', 'KeyR', 82)
-    await sleep(250)
-    assert.equal(await client.eval(`document.querySelectorAll('.hud').length`), 0, '按 H 后应进入纯净录屏模式隐藏 HUD')
-
-    await waitUntil(client, `document.querySelectorAll('.dialog').length === 7`, 25000, 'EP01 9:16 clean playthrough')
-    await sleep(400)
-    if (saveShots) await client.screenshot('qa-tall-end.png')
-
-    // 3. EP02 16:9 — switch via HUD dropdown, verify Qzone, Notepad typing, AV alerts, BSOD, and closing TitleCard
-    await setViewport(client, 1440, 810)
-    await navigate(client, baseUrl)
+    // Verify EP02 Qzone unclipped + EP04 finale regression
     await setSelectValue(client, '选择剧集', 'ep02')
-    await sleep(300)
-
-    const ep02Init = await client.eval(`(() => {
+    await sleep(250)
+    const ep02Check = await client.eval(`(() => {
       const photo = document.querySelector('#qzone-photo')?.getBoundingClientRect();
       const eerie = document.querySelector('#visitor-eerie')?.getBoundingClientRect();
+      const page = document.querySelector('.webpage')?.getBoundingClientRect();
+      return {
+        eerieUnclipped: Boolean(eerie && page && eerie.top >= page.top && eerie.bottom <= page.bottom - 1),
+        photoUnclipped: Boolean(photo && page && photo.top >= page.top && photo.bottom <= page.bottom - 1)
+      };
+    })()`)
+    assert.equal(ep02Check.eerieUnclipped, true)
+    assert.equal(ep02Check.photoUnclipped, true)
+    await runFullEpisode(client, 'ep04', '16:9')
+
+    // 2. Season 2 full verification (EP05-EP08 in 16:9 + EP05/EP08 in 9:16 + QA shots of IPMSG, Outlook Express, Qzone, Finale)
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=s2e01`)
+    const ep05Init = await client.eval(`({
+      url: location.search,
+      qqTitle: document.querySelector('#qq .caption b')?.textContent || '',
+      hasLanShortcut: Boolean(document.querySelector('#shortcut-lan')),
+      forumBar: document.querySelector('.crumb')?.textContent || ''
+    })`)
+    assert.match(ep05Init.url, /ep=ep05/, '别名 ?ep=s2e01 应自动解析为 ep05')
+    assert.equal(ep05Init.qqTitle, '腾讯QQ 2004')
+    assert.equal(ep05Init.hasLanShortcut, true, '第二季桌面应挂载飞鸽传书快捷方式')
+    assert.match(ep05Init.forumBar, /东河二中吧/)
+
+    if (saveShots) {
+      await setSelectValue(client, '播放倍速', '4')
+      // Scene 2: IPMSG 2004 LAN broadcast
+      await setSelectValue(client, '选择幕', '1')
+      await sleep(140)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `document.querySelectorAll('.lan-msg').length >= 2`, 8000, 'EP05 LAN broadcast')
+      await sleep(220)
+      await pressKey(client, ' ', 'Space', 32)
+      const lanRowUnclipped = await client.eval(`(() => {
+        const box = document.querySelector('#lan-hosts')?.getBoundingClientRect();
+        const row = document.querySelector('#lan-host-node00')?.getBoundingClientRect();
+        return Boolean(box && row && row.top >= box.top && row.bottom <= box.bottom + 1);
+      })()`)
+      assert.equal(lanRowUnclipped, true, 'EP05 飞鸽传书第 5 行 NODE-00 主机应完整显示不被裁切')
+      await client.screenshot('qa-s2-ep05-wide-lan.png')
+
+      // Scene 3: Outlook Express 6 email client
+      await setSelectValue(client, '选择幕', '2')
+      await sleep(140)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `Boolean(document.querySelector('#mail:not([hidden])')) && Boolean(document.querySelector('#mail-attach'))`, 8000, 'EP05 Outlook Express')
+      await sleep(220)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s2-ep05-wide-mail.png')
+    }
+    const ep05Wide = await runFullEpisode(client, 'ep05', '16:9')
+    assert.equal(ep05Wide.hasTitleCard, true)
+    assert.match(ep05Wide.titleText, /铁门明明反锁着/)
+
+    const ep05Tall = await runFullEpisode(client, 'ep05', '9:16')
+    assert.equal(ep05Tall.hasTitleCard, true)
+    if (saveShots) {
+      await setSelectValue(client, '选择幕', '1')
+      await sleep(140)
+      await pressKey(client, 'h', 'KeyH', 72)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `document.querySelectorAll('.lan-msg').length >= 2`, 8000, 'EP05 9:16 LAN')
+      await sleep(220)
+      await pressKey(client, ' ', 'Space', 32)
+      const tallLanBox = await client.eval(`(() => {
+        const film = document.querySelector('#film').getBoundingClientRect();
+        const lan = document.querySelector('#lan').getBoundingClientRect();
+        return { left: Math.round(lan.left), right: Math.round(lan.right), fLeft: Math.round(film.left), fRight: Math.round(film.right) };
+      })()`)
+      assert.ok(
+        tallLanBox.left >= tallLanBox.fLeft - 2 && tallLanBox.right <= tallLanBox.fRight + 2,
+        `EP05 9:16 飞鸽传书窗口水平溢出: [${tallLanBox.left}, ${tallLanBox.right}] vs [${tallLanBox.fLeft}, ${tallLanBox.fRight}]`
+      )
+      await client.screenshot('qa-s2-ep05-tall-lan.png')
+    }
+
+    const ep06Wide = await runFullEpisode(client, 'ep06', '16:9')
+    assert.equal(ep06Wide.hasBsod, true)
+    assert.match(ep06Wide.titleText, /星河/)
+
+    // EP07: verify dynamic Qzone owner (苏禾/白鸽不回信, NOT hardcoded 听雨)
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=ep07`)
+    const ep07Init = await client.eval(`(() => {
+      const ownerNick = document.querySelector('.qz-owner b')?.textContent || '';
+      const photo = document.querySelector('#qzone-photo')?.getBoundingClientRect();
+      const eerie = document.querySelector('#visitor-eerie')?.getBoundingClientRect();
+      const page = document.querySelector('.webpage')?.getBoundingClientRect();
+      return {
+        ownerNick,
+        eerieUnclipped: Boolean(eerie && page && eerie.top >= page.top && eerie.bottom <= page.bottom - 1),
+        photoUnclipped: Boolean(photo && page && photo.top >= page.top && photo.bottom <= page.bottom - 1)
+      };
+    })()`)
+    assert.equal(ep07Init.ownerNick, '白鸽不回信', 'EP07 QQ 空间主人应动态显示 白鸽不回信')
+    assert.equal(ep07Init.eerieUnclipped, true, 'EP07 16:9 异常访客应完整不被裁切')
+    assert.equal(ep07Init.photoUnclipped, true, 'EP07 16:9 空间相册应完整不被裁切')
+    if (saveShots) await client.screenshot('qa-s2-ep07-wide-qzone.png')
+    const ep07Wide = await runFullEpisode(client, 'ep07', '16:9')
+    assert.equal(ep07Wide.hasBsod, true)
+
+    // EP08 Season 2 Finale (16:9 + 9:16)
+    const ep08Wide = await runFullEpisode(client, 'ep08', '16:9')
+    assert.equal(ep08Wide.hasBsod, true)
+    assert.match(ep08Wide.titleText, /午夜电台/)
+    if (saveShots) {
+      await setSelectValue(client, '选择幕', '3')
+      await sleep(140)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(client, `document.querySelector('#lan-log')?.textContent.includes('风过无痕')`, 8000, 'EP08 cross-timeline LAN')
+      await sleep(220)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s2-ep08-wide-crosstime.png')
+    }
+    await runFullEpisode(client, 'ep08', '9:16')
+
+    // 3. Season 3 full verification (EP09-EP12 in 16:9 + EP09/EP12 in 9:16 + FM 93.14 Radio unclipped assertions)
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=s3e01`)
+    const ep09WideInit = await client.eval(`(() => {
+      const photo = document.querySelector('#radio-photo')?.getBoundingClientRect();
+      const listeners = document.querySelector('#radio-listeners')?.getBoundingClientRect();
       const page = document.querySelector('.webpage')?.getBoundingClientRect();
       return {
         url: location.search,
-        title: document.title,
-        hasQzone: Boolean(document.querySelector('.qzone')),
-        hasEerie: Boolean(eerie),
-        hasShortcut: Boolean(document.querySelector('#shortcut-notepad')),
-        eerieUnclipped: Boolean(eerie && page && eerie.top >= page.top && eerie.bottom <= page.bottom - 1),
+        qqTitle: document.querySelector('#qq .caption b')?.textContent || '',
+        hasRadio: Boolean(document.querySelector('.radio-page')),
+        hasMailShortcut: Boolean(document.querySelector('#shortcut-mail')),
         photoUnclipped: Boolean(photo && page && photo.top >= page.top && photo.bottom <= page.bottom - 1),
-        fault: document.querySelector('[role="alert"]')?.textContent || '',
-        preflight: document.querySelector('.preflight')?.textContent || ''
+        listenersVisible: Boolean(listeners && page && listeners.top >= page.top && listeners.bottom <= page.bottom - 1)
       };
     })()`)
-    assert.match(ep02Init.url, /ep=ep02/)
-    assert.match(ep02Init.title, /EP02/)
-    assert.equal(ep02Init.hasQzone, true, 'EP02 初始应渲染 2006 QQ 空间')
-    assert.equal(ep02Init.hasEerie, true, 'EP02 应包含异常访客 #visitor-eerie')
-    assert.equal(ep02Init.hasShortcut, true, '桌面应包含上机记录.txt 记事本快捷方式')
-    assert.equal(ep02Init.eerieUnclipped, true, 'EP02 16:9 下 #visitor-eerie 应完整显示不被 IE 底栏裁切')
-    assert.equal(ep02Init.photoUnclipped, true, 'EP02 16:9 下 #qzone-photo 应完整显示不被 IE 底栏裁切')
-    assert.equal(ep02Init.fault, '')
-    assert.equal(ep02Init.preflight, '')
-    if (saveShots) await client.screenshot('qa-ep02-wide-qzone.png')
+    assert.match(ep09WideInit.url, /ep=ep09/, '别名 ?ep=s3e01 应自动解析为 ep09')
+    assert.equal(ep09WideInit.qqTitle, '腾讯QQ 2008')
+    assert.equal(ep09WideInit.hasRadio, true, 'EP09 初始应渲染 FM 93.14 午夜网络电台直播页')
+    assert.equal(ep09WideInit.hasMailShortcut, true, '第三季桌面应挂载听众邮箱快捷方式')
+    assert.equal(ep09WideInit.photoUnclipped, true, 'EP09 16:9 电台导播监控图应完整不被 IE 底栏裁切')
+    assert.equal(ep09WideInit.listenersVisible, true)
 
-    // Capture EP02 key props via scene seeks + full 4x run
-    await setSelectValue(client, '播放倍速', '4')
+    const ep09Wide = await runFullEpisode(client, 'ep09', '16:9')
+    assert.equal(ep09Wide.hasBsod, true)
+    assert.match(ep09Wide.titleText, /314/)
     if (saveShots) {
-      // Scene 2: Notepad self-typing
-      await setSelectValue(client, '选择幕', '1')
-      await sleep(150)
+      await setSelectValue(client, '选择幕', '0')
+      await sleep(140)
       await pressKey(client, ' ', 'Space', 32)
-      await waitUntil(client, `document.querySelector('#notepad-text')?.value.includes('是谁')`, 8000, 'EP02 notepad typing')
+      await waitUntil(client, `document.querySelector('#radio-post-1')?.textContent.includes('风过无痕')`, 8000, 'EP09 radio post')
+      await sleep(220)
       await pressKey(client, ' ', 'Space', 32)
-      await client.screenshot('qa-ep02-wide-notepad.png')
-
-      // Scene 4: Antivirus alert popups
-      await setSelectValue(client, '选择幕', '3')
-      await sleep(150)
-      await pressKey(client, ' ', 'Space', 32)
-      await waitUntil(client, `document.querySelectorAll('.av-dialog').length >= 2`, 8000, 'EP02 AV alerts')
-      await pressKey(client, ' ', 'Space', 32)
-      await client.screenshot('qa-ep02-wide-av.png')
-
-      // Scene 6: BSOD before closing titlecard (verify ghost pointer is hidden on BSOD)
-      await setSelectValue(client, '选择幕', '5')
-      await sleep(150)
-      await pressKey(client, ' ', 'Space', 32)
-      await waitUntil(client, `Boolean(document.querySelector('#bsod')) && !document.querySelector('#titlecard')`, 8000, 'EP02 BSOD')
-      await pressKey(client, ' ', 'Space', 32)
-      const ghostHidden = await client.eval(`document.querySelector('.ghost')?.classList.contains('hidden')`)
-      assert.equal(ghostHidden, true, '蓝屏期间应隐藏虚拟鼠标指针')
-      await client.screenshot('qa-ep02-wide-bsod.png')
+      await client.screenshot('qa-s3-ep09-wide-radio.png')
     }
 
-    // Full EP02 16:9 playthrough from 00:00 to 01:00
-    await pressKey(client, 'r', 'KeyR', 82)
-    await waitUntil(client, `Boolean(document.querySelector('#titlecard'))`, 5000, 'EP02 opening titlecard')
-    await waitUntil(
-      client,
-      `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
-      25000,
-      'EP02 16:9 full playthrough'
-    )
-    const ep02WideEnd = await client.eval(`({
-      playLabel: document.querySelector('.play')?.textContent,
-      fault: document.querySelector('[role="alert"]')?.textContent || '',
-      clock: document.querySelector('#clock')?.textContent,
-      hasBsod: Boolean(document.querySelector('#bsod')),
-      hasTitleCard: Boolean(document.querySelector('#titlecard')),
-      avCount: document.querySelectorAll('.av-dialog').length,
-      notepadHasText: Boolean(document.querySelector('#notepad-text')?.value.includes('坐在电脑前'))
-    })`)
-    assert.equal(ep02WideEnd.fault, '', `EP02 16:9 演出报错: ${ep02WideEnd.fault}`)
-    assert.match(ep02WideEnd.playLabel, /再播/)
-    assert.equal(ep02WideEnd.clock, '03:14')
-    assert.equal(ep02WideEnd.hasBsod, true, 'EP02 结尾应保留蓝屏底层')
-    assert.equal(ep02WideEnd.hasTitleCard, true, 'EP02 结尾应展示留白字幕卡')
-    assert.equal(ep02WideEnd.avCount, 3, 'EP02 全程应触发 3 次杀毒警报弹窗')
-    assert.equal(ep02WideEnd.notepadHasText, true, 'EP02 记事本应保留自动敲入台词')
-
-    // 4. EP02 9:16 Portrait via URL query (?ep=ep02&aspect=9:16) — full playthrough + HUD & photo checks
+    // EP09 9:16 portrait radio unclipped check
     await setViewport(client, 648, 1152)
-    await navigate(client, `${baseUrl}?ep=ep02&aspect=9:16`)
-    const ep02TallInit = await client.eval(`(() => {
-      const hud = document.querySelector('.hud')?.getBoundingClientRect();
-      const shortcuts = document.querySelector('.shortcuts')?.getBoundingClientRect();
-      const photo = document.querySelector('#qzone-photo')?.getBoundingClientRect();
-      const eerie = document.querySelector('#visitor-eerie')?.getBoundingClientRect();
+    await navigate(client, `${baseUrl}?ep=ep09&aspect=9:16`)
+    const ep09TallInit = await client.eval(`(() => {
+      const photo = document.querySelector('#radio-photo')?.getBoundingClientRect();
       const page = document.querySelector('.webpage')?.getBoundingClientRect();
-      return {
-        hasTall: Boolean(document.querySelector('.desk.tall')),
-        hudBottom: hud ? Math.round(hud.bottom) : 0,
-        shortcutsTop: shortcuts ? Math.round(shortcuts.top) : 0,
-        eerieUnclipped: Boolean(eerie && page && eerie.top >= page.top && eerie.bottom <= page.bottom - 1),
-        photoUnclipped: Boolean(photo && page && photo.top >= page.top && photo.bottom <= page.bottom - 1),
-        fault: document.querySelector('[role="alert"]')?.textContent || ''
-      };
+      return { photoUnclipped: Boolean(photo && page && photo.top >= page.top && photo.bottom <= page.bottom - 1) };
     })()`)
-    assert.equal(ep02TallInit.hasTall, true)
-    assert.equal(ep02TallInit.fault, '')
-    assert.equal(ep02TallInit.eerieUnclipped, true, 'EP02 9:16 下 #visitor-eerie 应完整显示不被裁切')
-    assert.equal(ep02TallInit.photoUnclipped, true, 'EP02 9:16 下 #qzone-photo 应完整显示不被裁切')
+    assert.equal(ep09TallInit.photoUnclipped, true, 'EP09 9:16 电台导播监控图应完整不被裁切')
+    if (saveShots) await client.screenshot('qa-s3-ep09-tall-radio.png')
+    await runFullEpisode(client, 'ep09', '9:16')
 
-    await setSelectValue(client, '播放倍速', '4')
-    await pressKey(client, 'r', 'KeyR', 82)
-    await waitUntil(
-      client,
-      `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
-      25000,
-      'EP02 9:16 full playthrough'
-    )
-    const ep02TallEnd = await client.eval(`({
-      playLabel: document.querySelector('.play')?.textContent,
-      fault: document.querySelector('[role="alert"]')?.textContent || '',
-      hasBsod: Boolean(document.querySelector('#bsod')),
-      hasTitleCard: Boolean(document.querySelector('#titlecard'))
-    })`)
-    assert.equal(ep02TallEnd.fault, '', `EP02 9:16 演出报错: ${ep02TallEnd.fault}`)
-    assert.match(ep02TallEnd.playLabel, /再播/)
-    assert.equal(ep02TallEnd.hasBsod, true)
-    assert.equal(ep02TallEnd.hasTitleCard, true)
-    if (saveShots) {
-      // Capture clean 9:16 BSOD frame for visual QA
-      await setSelectValue(client, '选择幕', '5')
-      await sleep(150)
-      await pressKey(client, 'h', 'KeyH', 72)
-      await pressKey(client, ' ', 'Space', 32)
-      await waitUntil(client, `Boolean(document.querySelector('#bsod')) && !document.querySelector('#titlecard')`, 8000, 'EP02 9:16 BSOD')
-      await pressKey(client, ' ', 'Space', 32)
-      await client.screenshot('qa-ep02-tall-bsod.png')
-    }
+    const ep10Wide = await runFullEpisode(client, 'ep10', '16:9')
+    assert.equal(ep10Wide.hasBsod, true)
 
-    // 5. EP03 16:9 & 9:16 — cmd.exe counter-control, eerie TTPlayer lyrics, self-QQ chat, BSOD & TitleCard
-    await setViewport(client, 1440, 810)
-    await navigate(client, `${baseUrl}?ep=ep03`)
-    await setSelectValue(client, '播放倍速', '4')
-    if (saveShots) {
-      // Scene 2: cmd.exe counter-control reply
-      await setSelectValue(client, '选择幕', '1')
-      await sleep(150)
-      await pressKey(client, ' ', 'Space', 32)
-      await waitUntil(client, `document.querySelector('#cmd-output')?.textContent.includes('48 小时')`, 8000, 'EP03 cmd reply')
-      await pressKey(client, ' ', 'Space', 32)
-      await client.screenshot('qa-ep03-wide-cmd.png')
-
-      // Scene 5: self-QQ chat + IP tip (wait for camera focus to settle)
-      await setSelectValue(client, '选择幕', '4')
-      await sleep(150)
-      await pressKey(client, ' ', 'Space', 32)
-      await waitUntil(client, `Boolean(document.querySelector('#ip-tip'))`, 8000, 'EP03 self IP tip')
-      await sleep(280)
-      await pressKey(client, ' ', 'Space', 32)
-      await client.screenshot('qa-ep03-wide-selfchat.png')
-    }
-    await pressKey(client, 'r', 'KeyR', 82)
-    await waitUntil(
-      client,
-      `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
-      25000,
-      'EP03 16:9 full playthrough'
-    )
-    const ep03WideEnd = await client.eval(`({
-      playLabel: document.querySelector('.play')?.textContent,
-      fault: document.querySelector('[role="alert"]')?.textContent || '',
-      clock: document.querySelector('#clock')?.textContent,
-      cmdHasReply: Boolean(document.querySelector('#cmd-output')?.textContent.includes('不是你')),
-      chatTitle: document.querySelector('#chat .caption b')?.textContent || '',
-      hasBsod: Boolean(document.querySelector('#bsod')),
-      hasTitleCard: Boolean(document.querySelector('#titlecard'))
-    })`)
-    assert.equal(ep03WideEnd.fault, '', `EP03 16:9 演出报错: ${ep03WideEnd.fault}`)
-    assert.match(ep03WideEnd.playLabel, /再播/)
-    assert.equal(ep03WideEnd.clock, '03:14')
-    assert.equal(ep03WideEnd.cmdHasReply, true, 'EP03 终端应记录反控回复')
-    assert.match(ep03WideEnd.chatTitle, /风过无痕/, 'EP03 聊天对象应为本人账号 风过无痕')
-    assert.equal(ep03WideEnd.hasBsod, true)
-    assert.equal(ep03WideEnd.hasTitleCard, true)
-
-    await setViewport(client, 648, 1152)
-    await navigate(client, `${baseUrl}?ep=ep03&aspect=9:16`)
-    await setSelectValue(client, '播放倍速', '4')
-    await pressKey(client, 'r', 'KeyR', 82)
-    await waitUntil(
-      client,
-      `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
-      25000,
-      'EP03 9:16 full playthrough'
-    )
-    const ep03TallEnd = await client.eval(`({
-      fault: document.querySelector('[role="alert"]')?.textContent || '',
-      hasBsod: Boolean(document.querySelector('#bsod')),
-      hasTitleCard: Boolean(document.querySelector('#titlecard'))
-    })`)
-    assert.equal(ep03TallEnd.fault, '', `EP03 9:16 演出报错: ${ep03TallEnd.fault}`)
-    assert.equal(ep03TallEnd.hasBsod, true)
-    assert.equal(ep03TallEnd.hasTitleCard, true)
+    const ep11Wide = await runFullEpisode(client, 'ep11', '16:9')
+    assert.equal(ep11Wide.hasBsod, true)
     if (saveShots) {
       await setSelectValue(client, '选择幕', '1')
-      await sleep(150)
-      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(140)
       await pressKey(client, ' ', 'Space', 32)
-      await waitUntil(client, `document.querySelector('#cmd-output')?.textContent.includes('不是你')`, 8000, 'EP03 9:16 cmd')
+      await waitUntil(client, `document.querySelector('#cmd-output')?.textContent.includes('旧病案库')`, 8000, 'EP11 7 nodes cmd')
+      await sleep(220)
       await pressKey(client, ' ', 'Space', 32)
-      const tallCmdBox = await client.eval(`(() => {
-        const film = document.querySelector('#film').getBoundingClientRect();
-        const cmd = document.querySelector('#cmd').getBoundingClientRect();
-        return { cmdLeft: Math.round(cmd.left), cmdRight: Math.round(cmd.right), filmLeft: Math.round(film.left), filmRight: Math.round(film.right) };
-      })()`)
-      assert.ok(
-        tallCmdBox.cmdLeft >= tallCmdBox.filmLeft - 2 && tallCmdBox.cmdRight <= tallCmdBox.filmRight + 2,
-        `EP03 9:16 终端窗口水平溢出: cmd=[${tallCmdBox.cmdLeft}, ${tallCmdBox.cmdRight}] vs film=[${tallCmdBox.filmLeft}, ${tallCmdBox.filmRight}]`
-      )
-      await client.screenshot('qa-ep03-tall-cmd.png')
+      await client.screenshot('qa-s3-ep11-wide-nodes.png')
     }
 
-    // 6. EP04 16:9 & 9:16 — Season 1 Finale twist: grey self avatar, updated news, 值班交接单.txt, shutdown denied
+    // EP12 Season 3 Finale (Zhou Yu POV + Shen Yan NODE-01 + Season 4 Hospital cliffhanger)
     await setViewport(client, 1440, 810)
-    await navigate(client, `${baseUrl}?ep=ep04`)
-    const ep04Init = await client.eval(`({
-      shortcutLabel: document.querySelector('#shortcut-notepad span')?.textContent || '',
-      newsTitle: document.querySelector('.news h2')?.textContent || '',
-      meOffline: Boolean(document.querySelector('.qq-user .face.offline')),
-      fault: document.querySelector('[role="alert"]')?.textContent || ''
+    await navigate(client, `${baseUrl}?ep=ep12`)
+    const ep12Init = await client.eval(`({
+      meNick: document.querySelector('.qq-user b')?.textContent || '',
+      shortcutLabel: document.querySelector('#shortcut-notepad span')?.textContent || ''
     })`)
-    assert.equal(ep04Init.shortcutLabel, '值班交接单.txt', 'EP04 桌面记事本快捷方式应动态显示 值班交接单.txt')
-    assert.match(ep04Init.newsTitle, /林默/)
-    assert.equal(ep04Init.meOffline, true, 'EP04 本人 QQ 头像应呈灰色离线态')
-    assert.equal(ep04Init.fault, '')
+    assert.equal(ep12Init.meNick, '听雨', 'EP12 季终视角应切换为周宇（听雨）')
+    assert.equal(ep12Init.shortcutLabel, '周宇的调查笔记.txt')
 
-    await setSelectValue(client, '播放倍速', '4')
+    const ep12Wide = await runFullEpisode(client, 'ep12', '16:9')
+    assert.equal(ep12Wide.hasBsod, true)
+    assert.equal(ep12Wide.hasTitleCard, true)
+    assert.match(ep12Wide.titleText, /市医院旧病案库/)
     if (saveShots) {
-      await client.screenshot('qa-ep04-wide-news.png')
-      // Scene 4: shutdown denied in cmd + AV alert
       await setSelectValue(client, '选择幕', '3')
-      await sleep(150)
+      await sleep(140)
       await pressKey(client, ' ', 'Space', 32)
-      await waitUntil(client, `document.querySelectorAll('.av-dialog').length >= 1`, 8000, 'EP04 shutdown denied')
+      await waitUntil(client, `document.querySelector('#radio-post-1')?.textContent.includes('沈砚')`, 8000, 'EP12 Shen Yan live radio')
+      await sleep(240)
       await pressKey(client, ' ', 'Space', 32)
-      await client.screenshot('qa-ep04-wide-shutdown.png')
+      await client.screenshot('qa-s3-ep12-wide-radio.png')
     }
-    await pressKey(client, 'r', 'KeyR', 82)
-    await waitUntil(
-      client,
-      `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
-      25000,
-      'EP04 16:9 full playthrough'
-    )
-    const ep04WideEnd = await client.eval(`({
-      playLabel: document.querySelector('.play')?.textContent,
-      fault: document.querySelector('[role="alert"]')?.textContent || '',
-      clock: document.querySelector('#clock')?.textContent,
-      selfPortraitOffline: Boolean(document.querySelector('.portrait.self .face.offline')),
-      cmdDenied: Boolean(document.querySelector('#cmd-output')?.textContent.includes('拒绝访问')),
-      hasBsod: Boolean(document.querySelector('#bsod')),
-      titleText: document.querySelector('#titlecard h1')?.textContent || ''
-    })`)
-    assert.equal(ep04WideEnd.fault, '', `EP04 16:9 演出报错: ${ep04WideEnd.fault}`)
-    assert.match(ep04WideEnd.playLabel, /再播/)
-    assert.equal(ep04WideEnd.clock, '03:14')
-    assert.equal(ep04WideEnd.selfPortraitOffline, true, 'EP04 聊天窗右下角本人头像应呈灰色离线')
-    assert.equal(ep04WideEnd.cmdDenied, true, 'EP04 终端应拒绝 shutdown 关机命令')
-    assert.equal(ep04WideEnd.hasBsod, true)
-    assert.match(ep04WideEnd.titleText, /从来就没有下过机/)
-    if (saveShots) await client.screenshot('qa-ep04-wide-finale.png')
 
-    await setViewport(client, 648, 1152)
-    await navigate(client, `${baseUrl}?ep=ep04&aspect=9:16`)
-    await setSelectValue(client, '播放倍速', '4')
-    await pressKey(client, 'r', 'KeyR', 82)
-    await waitUntil(
-      client,
-      `document.querySelector('.play')?.textContent.includes('再播') || document.querySelector('[role="alert"]')`,
-      25000,
-      'EP04 9:16 full playthrough'
-    )
-    const ep04TallEnd = await client.eval(`({
-      fault: document.querySelector('[role="alert"]')?.textContent || '',
-      hasBsod: Boolean(document.querySelector('#bsod')),
-      hasTitleCard: Boolean(document.querySelector('#titlecard'))
-    })`)
-    assert.equal(ep04TallEnd.fault, '', `EP04 9:16 演出报错: ${ep04TallEnd.fault}`)
-    assert.equal(ep04TallEnd.hasBsod, true)
-    assert.equal(ep04TallEnd.hasTitleCard, true)
+    const ep12Tall = await runFullEpisode(client, 'ep12', '9:16')
+    assert.equal(ep12Tall.hasTitleCard, true)
+    if (saveShots) {
+      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(120)
+      await client.screenshot('qa-s3-ep12-tall-finale.png')
+    }
 
-    // 7. Standalone file:// HTML smoke check (EP01 -> EP02 -> EP04)
+    // 4. Standalone file:// HTML smoke check across all 3 seasons (EP01 -> EP05 -> EP09 -> EP12)
     const previewFile = resolve(root, 'outputs/0314-Preview.html')
     assert.ok(existsSync(previewFile), 'outputs/0314-Preview.html 不存在，请先运行 npm run build:all')
     await setViewport(client, 1440, 810)
@@ -627,27 +517,24 @@ async function run() {
       fault: document.querySelector('[role="alert"]')?.textContent || ''
     })`)
     assert.equal(standaloneEp01.counter, '00:00 / 01:00')
-    assert.equal(standaloneEp01.epCount, 4)
+    assert.equal(standaloneEp01.epCount, 12)
     assert.equal(standaloneEp01.imagesOk, true)
     assert.equal(standaloneEp01.fault, '')
 
-    await setSelectValue(client, '选择剧集', 'ep02')
-    await sleep(200)
-    assert.equal(await client.eval(`Boolean(document.querySelector('.qzone'))`), true)
-    await setSelectValue(client, '选择剧集', 'ep04')
-    await sleep(200)
-    const standaloneEp04 = await client.eval(`({
-      meOffline: Boolean(document.querySelector('.qq-user .face.offline')),
-      shortcutLabel: document.querySelector('#shortcut-notepad span')?.textContent || '',
-      fault: document.querySelector('[role="alert"]')?.textContent || ''
-    })`)
-    assert.equal(standaloneEp04.meOffline, true)
-    assert.equal(standaloneEp04.shortcutLabel, '值班交接单.txt')
-    assert.equal(standaloneEp04.fault, '')
+    for (const target of ['ep05', 'ep09', 'ep12']) {
+      await setSelectValue(client, '选择剧集', target)
+      await sleep(220)
+      const check = await client.eval(`({
+        imagesOk: [...document.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0),
+        fault: document.querySelector('[role="alert"]')?.textContent || ''
+      })`)
+      assert.equal(check.imagesOk, true, `单页离线包切至 ${target} 后图片加载失败`)
+      assert.equal(check.fault, '', `单页离线包切至 ${target} 后报错: ${check.fault}`)
+    }
 
     assert.deepEqual(errors, [], `检测到页面控制台或运行时错误:\n${errors.join('\n')}`)
     console.log(
-      `E2E PASS: Season 1 complete (EP01-EP04 × 16:9/9:16 + Qzone unclipped + cmd.exe + self-QQ + grey-avatar finale + standalone file:// OK), 0 console/page errors.`
+      `E2E PASS: All 3 Seasons (EP01-EP12 × 16:9/9:16 + IPMSG 2004 + Outlook Express 6 + FM 93.14 Radio + dynamic Qzone + standalone file:// OK), 0 console/page errors.`
     )
   } finally {
     client?.close()

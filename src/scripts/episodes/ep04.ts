@@ -229,7 +229,11 @@ export const ep04Show: Show = {
 export const ep04: Episode = {
   id: 'ep04',
   code: 'EP04',
+  season: 1,
+  seasonTitle: '星河网吧',
+  era: '2006',
   title: '寻人启事的真正名字',
   tagline: '第一季终章 · 灰头像反转 · 交接单 · 拒绝关机',
+  aliases: ['s1e04'],
   show: ep04Show
 }

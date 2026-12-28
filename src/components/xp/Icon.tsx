@@ -96,6 +96,20 @@ const icons={
     <path d="M24 14v12" stroke="#990c08" strokeWidth="4.4" strokeLinecap="round"/>
     <circle cx="24" cy="32.5" r="2.6" fill="#990c08"/>
   </g>,
+  lan:<g strokeLinejoin="round">
+    <rect x="4" y="6" width="22" height="17" rx="2" fill={u('blue')} stroke="#09387a" strokeWidth="1.6"/>
+    <rect x="7" y="9" width="16" height="11" fill={u('aqua')}/>
+    <rect x="22" y="24" width="22" height="17" rx="2" fill={u('green')} stroke="#1c640d" strokeWidth="1.6"/>
+    <rect x="25" y="27" width="16" height="11" fill="#e5ffd8"/>
+    <path d="M15 23v10h7M33 24V14h-7" fill="none" stroke="#ffdf5f" strokeWidth="2.8"/>
+  </g>,
+  radio:<g strokeLinejoin="round">
+    <circle cx="24" cy="24" r="20" fill={u('ink')} stroke="#355589" strokeWidth="1.8"/>
+    <path d="M14 15a14 14 0 0 0 0 18M34 15a14 14 0 0 1 0 18" fill="none" stroke="#61e9f1" strokeWidth="2.5" strokeLinecap="round"/>
+    <path d="M18 19a8 8 0 0 0 0 10M30 19a8 8 0 0 1 0 10" fill="none" stroke="#ffdf5f" strokeWidth="2.5" strokeLinecap="round"/>
+    <circle cx="24" cy="24" r="4" fill={u('red')} stroke="#fff" strokeWidth="1.2"/>
+    <path d="M24 28v11" stroke="#c8dcf5" strokeWidth="2.8"/>
+  </g>,
   disc:<><circle cx="24" cy="24" r="20" fill={u('steel')} stroke="#454c65"/><path d="M24 24L6 16Q7 9 18 5L24 24l16 8-8 9" fill="#f8f1c4"/><circle cx="24" cy="24" r="5" fill="#e2ebff" stroke="#384b74"/></>
 } satisfies Record<string,ReactNode>
 

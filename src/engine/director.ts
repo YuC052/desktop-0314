@@ -279,6 +279,47 @@ export class Director {
         if(token===c.generation)patch({cmd:{...store.get().cmd,typing:false}})
         return
       }
+      case 'lanHost':{
+        const cur=store.get().lan
+        const idx=cur.hosts.findIndex(h=>h.id===a[1].id)
+        const hosts=idx>=0?cur.hosts.map((h,i)=>i===idx?{...a[1]}:h):[...cur.hosts,{...a[1]}]
+        return patch({lan:{...cur,hosts}})
+      }
+      case 'lanMsg':{
+        this.sound('lan')
+        const cur=store.get().lan
+        return patch({lan:{...cur,messages:[...cur.messages,{...a[1]}]}})
+      }
+      case 'mailReceive':{
+        this.sound('lan')
+        const cur=store.get().mail
+        const nextItem={...a[1],body:[...a[1].body],unread:a[1].unread??true}
+        return patch({mail:{...cur,items:[nextItem,...cur.items.filter(m=>m.id!==nextItem.id)]}})
+      }
+      case 'mailSelect':{
+        const cur=store.get().mail
+        return patch({
+          mail:{
+            selectedId:a[1],
+            items:cur.items.map(m=>m.id===a[1]?{...m,unread:false}:m)
+          }
+        })
+      }
+      case 'radioState':{
+        const cur=store.get().radio
+        return patch({
+          radio:{
+            ...cur,
+            listeners:a[1].listeners??cur.listeners,
+            live:a[1].live??cur.live
+          }
+        })
+      }
+      case 'radioPost':{
+        this.sound('radio')
+        const cur=store.get().radio
+        return patch({radio:{...cur,posts:[{...a[1]},...cur.posts]}})
+      }
       case 'blackout':return patch({blackout:a[1]})
       case 'bsod':
         if(a[1])this.sound('bsod')

@@ -10,12 +10,14 @@ export function layout(aspect:Aspect): Record<AppId,Box> {
     ie:{x:100,y:38,w:774,h:548}, qq:{x:897,y:40,w:232,h:421},
     player:{x:884,y:474,w:255,h:126}, chat:{x:245,y:98,w:581,h:429},
     viewer:{x:167,y:55,w:704,h:528}, notepad:{x:148,y:68,w:540,h:380},
-    cmd:{x:126,y:74,w:586,h:374}
+    cmd:{x:126,y:74,w:586,h:374},
+    lan:{x:176,y:66,w:564,h:404}, mail:{x:112,y:44,w:726,h:492}
   } : {
     ie:{x:12,y:123,w:624,h:523}, qq:{x:382,y:660,w:250,h:449},
     player:{x:44,y:772,w:286,h:131}, chat:{x:30,y:357,w:588,h:455},
     viewer:{x:11,y:301,w:626,h:510}, notepad:{x:24,y:210,w:600,h:420},
-    cmd:{x:22,y:218,w:604,h:428}
+    cmd:{x:22,y:218,w:604,h:428},
+    lan:{x:24,y:198,w:600,h:446}, mail:{x:14,y:152,w:620,h:508}
   }
 }
 export const people = (show:Show) => show.assets.groups.flatMap(g => g.friends)
@@ -27,6 +29,7 @@ export function initialState(show:Show,aspect:Aspect):State {
     const i = init.windows.indexOf(id)
     windows[id] = {...boxes[id], open:i>=0, mini:false, max:false, z:i+1}
   }
+  const mailItems = (show.assets.mail?.items ?? []).map(item => ({...item, body:[...item.body]}))
   return {
     aspect, windows, top:init.windows.length, dialogs:[], clock:init.clock,
     messages:[...init.messages], friend:init.friend, ip:false, unread:'', draft:'', ime:null,
@@ -41,6 +44,19 @@ export function initialState(show:Show,aspect:Aspect):State {
     cmd:{
       text:init.cmdText ?? show.assets.cmd?.initial ?? 'Microsoft Windows XP [版本 5.1.2600]\n(C) 版权所有 1985-2001 Microsoft Corp.\n\nC:\\Documents and Settings\\Seat17>',
       typing:false
+    },
+    lan:{
+      hosts:(show.assets.lan?.hosts ?? []).map(h => ({...h})),
+      messages:(show.assets.lan?.messages ?? []).map(m => ({...m}))
+    },
+    mail:{
+      items:mailItems,
+      selectedId:show.assets.mail?.selectedId ?? mailItems[0]?.id ?? ''
+    },
+    radio:{
+      listeners:show.assets.radio?.listeners ?? 16,
+      live:show.assets.radio?.live ?? true,
+      posts:(show.assets.radio?.posts ?? []).map(p => ({...p}))
     },
     blackout:false, bsod:null, titlecard:null, hijacked:false
   }

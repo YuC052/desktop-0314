@@ -5,11 +5,13 @@ import { Friends,Chat } from '../apps/QQ'
 import { Player,Viewer } from '../apps/Media'
 import { Notepad } from '../apps/Notepad'
 import { CommandPrompt } from '../apps/CommandPrompt'
+import { LanMessenger } from '../apps/LanMessenger'
+import { MailClient } from '../apps/MailClient'
 import { useStage } from '../context'
 import { ErrorDialog } from './Window'
 import { Icon,type IconKey } from './Icon'
 
-const shortcuts:[IconKey,string,AppId,Page?,string?][]=[
+const baseShortcuts:[IconKey,string,AppId,Page?,string?][]=[
   ['folder','我的文档','viewer'],
   ['pc','我的电脑','viewer'],
   ['network','网上邻居','ie','news'],
@@ -28,15 +30,33 @@ export function Desktop(){
     if(id==='player')store.patch({playing:true})
     store.open(id)
   }
+  const shortcuts:[IconKey,string,AppId,Page?,string?][]=baseShortcuts.map((item,i)=>
+    i===2&&assets.desktopSlot
+      ?[assets.desktopSlot.app,assets.desktopSlot.label,assets.desktopSlot.app,undefined,assets.desktopSlot.domId]
+      :item
+  )
   const labels:Record<AppId,string>={
-    ie:assets.web[s.web.page].title,
-    qq:'腾讯QQ 2006',
+    ie:assets.web[s.web.page]?.title ?? 'Internet Explorer',
+    qq:assets.qqTitle ?? '腾讯QQ 2006',
     player:assets.track.name,
     chat:store.friend(s.friend)?.nick??'聊天',
     viewer:assets.photo.name,
     notepad:s.notepad.file+' - 记事本',
-    cmd:'C:\\WINDOWS\\system32\\cmd.exe'
+    cmd:'C:\\WINDOWS\\system32\\cmd.exe',
+    lan:assets.lan?.title ?? '飞鸽传书 IPMSG',
+    mail:(assets.mail?.folder ?? '收件箱')+' - Outlook Express'
   }
+  const startItems:[AppId,string,Page?][]=[
+    ['ie','Internet Explorer','forum'],
+    assets.radio?['ie','FM 93.14 午夜电台','radio']:['ie',assets.qzone?.owner ?? 'QQ 空间','qzone'],
+    ['ie',assets.news.site,'news'],
+    ...(assets.lan?[['lan','飞鸽传书 IPMSG'] as [AppId,string]]:[]),
+    ...(assets.mail?[['mail','Outlook Express'] as [AppId,string]]:[]),
+    ['notepad',s.notepad.file],
+    ['cmd','命令提示符'],
+    ['qq',assets.qqTitle ?? '腾讯QQ'],
+    ['player','千千静听']
+  ]
   return <div className={'desk '+s.aspect} style={{backgroundImage:'url("'+assets.wallpaper+'")'}}
     onPointerDown={e=>{
       if(e.target===e.currentTarget)select(-1)
@@ -47,17 +67,16 @@ export function Desktop(){
         const text=app==='notepad'?s.notepad.file:label
         return <button key={label} id={domId} className={selected===i?'selected':''}
         onClick={()=>select(i)} onDoubleClick={()=>launch(app,page)}>
-        <Icon name={name} size={36}/>{['player','qq'].includes(name)&&<i className="shortcut-arrow">↗</i>}
+        <Icon name={name} size={36}/>{['player','qq','lan'].includes(name)&&<i className="shortcut-arrow">↗</i>}
         <span>{text}</span>
       </button>})}
     </div>
-    <Browser/><Friends/><Chat/><Notepad/><CommandPrompt/><Player/><Viewer/>
+    <Browser/><Friends/><Chat/><Notepad/><CommandPrompt/><LanMessenger/><MailClient/><Player/><Viewer/>
     {s.dialogs.map(x=><ErrorDialog key={x.id} data={x}/>)}
     {s.start&&<div className="start-menu">
       <header><Icon name="windows" size={31}/>{assets.me.nick}</header>
-      {([['ie','Internet Explorer','forum'],['ie','QQ 空间 · 听雨','qzone'],['ie',assets.news.site,'news'],
-        ['notepad',s.notepad.file],['cmd','命令提示符'],['qq','腾讯QQ'],['player','千千静听'],['viewer','我的图片']] as [AppId,string,Page?][]).map(([id,label,page])=>
-          <button key={label} onClick={()=>launch(id,page)}><Icon name={id} size={23}/>{label}</button>)}
+      {startItems.map(([id,label,page])=>
+        <button key={label} onClick={()=>launch(id,page)}><Icon name={id} size={23}/>{label}</button>)}
     </div>}
     <footer className="taskbar">
       <button className="start-btn" onClick={()=>store.patch({start:!s.start})}><Icon name="windows" size={24}/>开始</button>
@@ -70,7 +89,7 @@ export function Desktop(){
         <button title="千千静听" onClick={()=>launch('player')}><Icon name="player" size={17}/></button>
       </div>
       <div className="tasks">
-        {(['ie','qq','chat','notepad','cmd','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
+        {(['ie','qq','chat','lan','mail','notepad','cmd','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
           const w=s.windows[id],active=!w.mini&&w.z===store.front()
           return <button key={id} className={active?'pressed':''} onClick={()=>active?store.pane(id,{mini:true}):store.open(id)}>
             <Icon name={id==='chat'?'qq':id}/><span>{labels[id]}</span></button>
