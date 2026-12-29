@@ -68,7 +68,9 @@ export function Desktop(){
     ie:assets.web[s.web.page]?.title ?? 'Internet Explorer',
     qq:assets.qqTitle ?? '腾讯QQ 2006',
     player:assets.track.name,
-    chat:store.friend(s.friend)?.remark ?? store.friend(s.friend)?.nick ?? '聊天',
+    chat:isWin98&&alt?.showOicqTray
+      ?'OICQ - '+(store.friend(s.friend)?.remark ?? store.friend(s.friend)?.nick ?? '交谈')
+      :(store.friend(s.friend)?.remark ?? store.friend(s.friend)?.nick ?? '聊天'),
     viewer:activeViewer.name,
     notepad:s.notepad.file+' - 记事本',
     cmd:'C:\\WINDOWS\\system32\\cmd.exe',
@@ -160,7 +162,7 @@ export function Desktop(){
       <span className="lang">CH</span>
       <div className="tray">
         <i>‹</i><Icon name="network" size={17}/><Icon name="volume" size={16}/>
-        {!isWin98&&<button id="tray-qq" title={s.unread?'您有新的消息':'腾讯QQ'} className={s.unread?'notify':''}
+        {(!isWin98||alt?.showOicqTray)&&<button id="tray-qq" title={s.unread?'您有新的消息':isWin98?'OICQ 99b':'腾讯QQ'} className={(s.unread?'notify':'')+(isWin98&&s.unread?' oicq-alert':'')}
           onClick={()=>s.unread?store.chat(s.unread):store.open('qq')}><Icon name="qq" size={18}/></button>}
         <time id="clock" title={d.show.initial.date}>{s.clock}</time>
       </div>

@@ -225,7 +225,7 @@ export class Director {
         patch({shake:true});await c.wait(a[1]);if(c.generation===token)patch({shake:false});return
       case 'type':
         patch({typing:true})
-        for(const k of strokes(a[1])){
+        for(const k of strokes(a[1], a[2])){
           if(token!==c.generation)throw new Cut()
           if(k.sound)this.sound('key')
           const chars=Array.from(store.get().draft)

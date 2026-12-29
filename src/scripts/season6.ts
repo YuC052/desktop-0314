@@ -1,5 +1,6 @@
-import { applyDesktopProfile } from '../desktop/profiles'
+import { applyDesktopProfile, type DesktopProfile } from '../desktop/profiles'
 import type { AltDesktopConfig, ParcelRecord, Props } from '../engine/types'
+import { asProfile, asSelfProfile } from '../profiles/characters'
 import { createXuyanProfile } from '../profiles/xuyan'
 import { archive } from './archive'
 
@@ -113,4 +114,133 @@ export function buildEp21Assets(): Props {
     }
   }
   return applyDesktopProfile(base, xuyan2011)
+}
+
+export const postoffice1999ReplayDesktop: AltDesktopConfig = {
+  wallpaperTint: '#5b666d',
+  machineBadge: '第 17 路转报席 · 1999 回放',
+  startUser: '东河旧邮电局三楼 (Windows 98)',
+  showOicqTray: true,
+  shortcuts: [
+    { id: 'po99-pc', label: '我的电脑', icon: 'pc', col: 0, row: 0, app: 'postoffice' },
+    { id: 'po99-term', domId: 'shortcut-po99-term', label: '第 17 路转报席', icon: 'postoffice', isShortcut: true, col: 0, row: 1, app: 'postoffice' },
+    { id: 'po99-rec', domId: 'shortcut-po99-rec', label: '1999_转报录音', icon: 'folder', col: 0, row: 2, app: 'postoffice', title: 'D:\\1999_转报录音\\' },
+    { id: 'po99-oicq', domId: 'shortcut-po99-oicq', label: 'OICQ 99b', icon: 'qq', isShortcut: true, col: 0, row: 3, app: 'qq' },
+    { id: 'po99-dialup', label: '163 拨号网络', icon: 'dialup', isShortcut: true, col: 0, row: 4, app: 'dialup' },
+    {
+      id: 'po99-log',
+      label: '值班交接簿.txt',
+      icon: 'notepad',
+      col: 0,
+      row: 5,
+      app: 'notepad',
+      notepadFile: '值班交接簿.txt',
+      notepadText: '东河旧邮电局三楼 · 第 17 路转报席\n1999-03-13 07:43 当班值班员：沈砚（渡口值班员）\n录音编号：REC-19990313-0314-17\n'
+    }
+  ]
+}
+
+export function buildEp22Assets(): Props {
+  const me = asSelfProfile('shenyan', {
+    displayName: '沈砚（渡口值班员）',
+    status: '在线',
+    signature: '东河旧邮电局三楼 · 第 17 路转报席'
+  })
+  const chen = asProfile('chen', {
+    status: '在线',
+    remark: '陈老师（陈建国）',
+    signature: '东河二中微机室 · 163 拨号在线'
+  })
+  const replayProfile: DesktopProfile = {
+    id: 'postoffice-1999-replay',
+    ownerId: 'shenyan',
+    ownerLabel: '沈砚（渡口值班员）',
+    kind: 'public',
+    year: '1999',
+    machineLabel: '东河旧邮电局三楼 · 第 17 路转报席（1999 当班记录回放）',
+    machineBadge: '第 17 路转报席 · 1999 回放',
+    startUser: '东河旧邮电局三楼 (Windows 98)',
+    wallpaper: archive.wallpaper,
+    wallpaperTint: '#5b666d',
+    qqTitle: 'OICQ 99b',
+    me,
+    groups: [{ name: '邮电与老同事', friends: [chen] }],
+    shortcuts: postoffice1999ReplayDesktop.shortcuts,
+    filesystem: {
+      rootFolderId: 'rec_1999',
+      folders: {
+        rec_1999: {
+          id: 'rec_1999',
+          name: '1999_转报录音',
+          path: 'D:\\1999_转报录音',
+          viewMode: 'details',
+          files: [
+            {
+              id: 'rec-full',
+              name: '宁宁原话.wav',
+              icon: 'wav',
+              typeLabel: '波形声音',
+              sizeKb: 168,
+              modified: '1999-03-13 07:43',
+              note: '完整长版原话（00:10.5，含吸气声与后半句）'
+            }
+          ]
+        }
+      }
+    },
+    typingHabit: { speedMultiplier: 0.72, imeName: '智能 ABC', baseTremor: 0 },
+    windowHints: {
+      classic: {
+        postoffice: { x: 98, y: 18, w: 902, h: 698 },
+        chat: { x: 374, y: 212, w: 616, h: 466 }
+      },
+      wide: {
+        postoffice: { x: 98, y: 14, w: 1020, h: 590 },
+        chat: { x: 486, y: 122, w: 618, h: 452 }
+      },
+      tall: {
+        postoffice: { x: 12, y: 112, w: 624, h: 778 },
+        chat: { x: 24, y: 460, w: 600, h: 468 }
+      }
+    }
+  }
+  const base: Props = {
+    ...archive,
+    qqTitle: 'OICQ 99b',
+    altDesktop: postoffice1999ReplayDesktop,
+    postoffice: {
+      title: '第 17 路转报席 - 东河旧邮电局三楼（当班记录回放）',
+      portLabel: 'COM1 · 1999-03-13 · NODE-01',
+      mode: 'playback1999',
+      subMode: 'monitor',
+      recordingId: 'REC-19990313-0314-17',
+      replayDate: '1999年3月13日',
+      replayTime: '07:43',
+      dutyOfficer: '沈砚（渡口值班员）',
+      lineNote: '省城长途转接台 → 第 17 路转报席',
+      lineBusy: false,
+      maxSec: 12,
+      playhead: 0,
+      breathVisible: false,
+      trimPoint: 10.5,
+      nudgedSteps: 0,
+      trimCut: false,
+      rainGapMarked: false,
+      padTo8s: false,
+      savedFiles: [
+        { name: '宁宁原话.wav', duration: '00:10.5', tag: '完整长版（保留）', kept: true }
+      ],
+      receiptChoice: 'proxy',
+      receiptSaved: false,
+      girlQuote: '先别告诉他我在哪儿',
+      deliveryStage: 0,
+      callStatus: '当班记录回放',
+      caption: '载入当班记录：REC-19990313-0314-17（1999-03-13 07:43）'
+    },
+    notepad: {
+      file: '值班交接簿.txt',
+      initial: '东河旧邮电局三楼 · 第 17 路转报席\n1999-03-13 07:43 值班员：沈砚（渡口值班员）\n'
+    }
+  }
+  return applyDesktopProfile(base, replayProfile)
 }

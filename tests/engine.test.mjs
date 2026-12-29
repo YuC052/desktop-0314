@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 async function loadTsModules() {
   const entry = `
     export { Clock, Cut } from './src/engine/clock.ts'
-    export { AudioBus } from './src/audio/AudioBus.ts'
+    export { AudioBus, synthSoundSamples } from './src/audio/AudioBus.ts'
     export { strokes } from './src/engine/ime.ts'
     export { Store } from './src/engine/store.ts'
     export { sizes, layout, barHeight } from './src/engine/layout.ts'
@@ -39,10 +39,10 @@ async function loadTsModules() {
 
 const mod = await loadTsModules()
 
-test('all 21 registered episodes across Seasons 1-6 pass static preflight validation with exact 60s budget', () => {
-  assert.equal(mod.episodes.length, 21, '应注册完整六季共 21 集剧本 (EP01-EP21)')
+test('all 22 registered episodes across Seasons 1-6 pass static preflight validation with exact 60s budget', () => {
+  assert.equal(mod.episodes.length, 22, '应注册完整六季共 22 集剧本 (EP01-EP22)')
   assert.equal(mod.seasons.length, 6, '应注册 6 个季分组 (S1-S6)')
-  assert.deepEqual(mod.seasons.map(s => s.episodes.length), [4, 4, 4, 4, 4, 1])
+  assert.deepEqual(mod.seasons.map(s => s.episodes.length), [4, 4, 4, 4, 4, 2])
 
   for (const ep of mod.episodes) {
     const issues = mod.validateShow(ep.show)
@@ -84,9 +84,12 @@ test('all 21 registered episodes across Seasons 1-6 pass static preflight valida
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep21').show).includes('#postoffice'))
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep21').show).includes('#po-btn-send'))
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep21').show).includes('#po-btn-recv'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep22').show).includes('#po-btn-nudge-left'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep22').show).includes('#po-radio-self'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep22').show).includes('#po-btn-save'))
 })
 
-test('findEpisode resolves by id, code, season aliases (s1e01-s6e01), case-insensitively, and falls back safely', () => {
+test('findEpisode resolves by id, code, season aliases (s1e01-s6e02), case-insensitively, and falls back safely', () => {
   assert.equal(mod.findEpisode().id, 'ep01')
   assert.equal(mod.findEpisode('ep02').id, 'ep02')
   assert.equal(mod.findEpisode('EP03').id, 'ep03')
@@ -101,6 +104,8 @@ test('findEpisode resolves by id, code, season aliases (s1e01-s6e01), case-insen
   assert.equal(mod.findEpisode('S5E04').id, 'ep20')
   assert.equal(mod.findEpisode('s6e01').id, 'ep21')
   assert.equal(mod.findEpisode('EP21').id, 'ep21')
+  assert.equal(mod.findEpisode('s6e02').id, 'ep22')
+  assert.equal(mod.findEpisode('EP22').id, 'ep22')
   assert.equal(mod.findEpisode('  Ep14 ').id, 'ep14')
   assert.equal(mod.findEpisode('non-existent').id, 'ep01')
 })
@@ -212,6 +217,70 @@ test('EP21 encodes 56 daily parcel records, exact 8s dual-ear timing, 4s male cu
   const classic = mod.layout('classic')
   assert.ok(classic.postoffice.x >= 94 && classic.postoffice.x + classic.postoffice.w <= 1024)
   assert.ok(classic.dialup.x + classic.dialup.w <= 1024 && classic.dialup.y + classic.dialup.h <= 768 - mod.barHeight)
+})
+
+test('EP22 enforces 1.00x framing, single-pass faster typing, pure white cursor receipt, >=4s aligned log, and audible breath removal', () => {
+  const ep21 = mod.findEpisode('s6e01').show
+  const ep22 = mod.findEpisode('s6e02').show
+  assert.equal(ep22.initial.osTheme, 'win98')
+  assert.equal(ep22.initial.clock, '07:43')
+  assert.equal(ep22.assets.postoffice.recordingId, ep21.assets.postoffice.recordingId, 'EP22 应沿用 EP21 录音编号')
+
+  const allActions = ep22.scenes.flatMap(s => s.actions)
+  assert.equal(allActions.some(a => a[0] === 'focus'), false, 'EP22 应按 1.00x 原景拍摄（零推近）')
+  assert.equal(allActions.some(a => a[0] === 'hijack'), false, 'EP22 仅使用白鼠标，不得触发黑鼠标夺权')
+  assert.equal(allActions.some(a => a[0] === 'glitch' || a[0] === 'shake'), false, 'EP22 不得出现故障抖动')
+
+  // Scene 3 single-pass faster typing (~3s vs ~4.4s at 1.0x), zero erase steps
+  const typeActions = ep22.scenes[2].actions.filter(a => a[0] === 'type')
+  assert.equal(typeActions.length, 1, 'EP22 沈砚仅打一条消息')
+  const [ , steps, pace ] = typeActions[0]
+  assert.equal(steps.some(st => 'erase' in st), false, 'EP22 普通对话应一遍打完无退格')
+  assert.ok(pace > 0.5 && pace < 0.9, 'EP22 输入应按 pace 缩短耗时')
+  const fastMs = mod.estimateActionMs(typeActions[0])
+  const normalMs = mod.estimateActionMs(['type', steps, 1])
+  assert.ok(fastMs >= 2400 && fastMs <= 3600, `EP22 输入耗时应落在 ~3 秒区间 (实际 ${fastMs}ms)`)
+  assert.ok(fastMs < normalMs * 0.82, `加速后输入 (${fastMs}ms) 应明显短于原速 (${normalMs}ms)`)
+
+  // Scene 5 receipt pause >= 500ms on save button before clicking + relay click
+  const s5 = ep22.scenes[4].actions
+  const moveSaveIdx = s5.findIndex(a => a[0] === 'move' && a[1] === '#po-btn-save')
+  assert.ok(moveSaveIdx >= 0, '第 5 幕应移动至保存按钮')
+  assert.equal(s5[moveSaveIdx + 1][0], 'wait')
+  assert.ok(s5[moveSaveIdx + 1][1] >= 500, '鼠标应在保存按钮上停留至少半秒再按下')
+  assert.equal(s5[moveSaveIdx + 2][0], 'click')
+  assert.deepEqual(s5[moveSaveIdx + 3], ['sound', 'relay'])
+
+  // Scene 6 aligned records held >= 4000ms, cursor completely motionless, ends with fan hum
+  const s6 = ep22.scenes[5].actions
+  assert.equal(s6.some(a => a[0] === 'move'), false, '第 6 幕结尾鼠标应停住不动')
+  let elapsedBeforeRecords = 0
+  for (const a of s6) {
+    if (a[0] === 'postofficeUpdate' && a[1].deliveryStage === 2) break
+    elapsedBeforeRecords += mod.estimateActionMs(a)
+  }
+  assert.ok(ep22.scenes[5].duration - elapsedBeforeRecords >= 4000, '分机两条对齐记录至少停留 4 秒')
+  assert.ok(s6.some(a => a[0] === 'sound' && a[1] === 'fan'), '结尾应留机房风扇声')
+
+  // Verify PCM audio synthesis: long version has continuous rain + breath burst; short version has 0.2s rain gap + no breath
+  const rate = 22050
+  const fullPcm = mod.synthSoundSamples('voiceGirlFull', rate)
+  const cutPcm = mod.synthSoundSamples('voiceGirlCut', rate)
+  const rms = (arr, t0, t1) => {
+    const i0 = Math.floor(t0 * rate)
+    const i1 = Math.min(arr.length, Math.floor(t1 * rate))
+    let sum = 0
+    for (let i = i0; i < i1; i++) sum += arr[i] * arr[i]
+    return Math.sqrt(sum / Math.max(1, i1 - i0))
+  }
+  const fullRainFloor = rms(fullPcm, 3.66, 3.84)
+  const cutRainGap = rms(cutPcm, 3.66, 3.86)
+  const fullBreath = rms(fullPcm, 3.88, 4.30)
+  const cutAfterGap = rms(cutPcm, 3.88, 4.30)
+  assert.ok(fullRainFloor > 0.01, `长版雨声底噪应连续不断 (${fullRainFloor})`)
+  assert.equal(cutRainGap, 0, `短版 3.66-3.86s 雨声缺口应为 0.2 秒静音 (${cutRainGap})`)
+  assert.ok(fullBreath > fullRainFloor * 2.2, `长版 3.88-4.30s 应存在明显吸气声能量 (${fullBreath} vs ${fullRainFloor})`)
+  assert.ok(cutAfterGap < fullBreath * 0.22, `短版对应区间吸气声应已消失 (${cutAfterGap} vs ${fullBreath})`)
 })
 
 test('4:3 classic aspect defines 1024x768 desktop / 1440x1080 export without overlapping left icons, right QQ, or taskbar clock', () => {
@@ -422,8 +491,8 @@ test('render.mjs resolveEpisodeSpecs and resolveAspectList support 4:3 default, 
   assert.deepEqual(resolveEpisodeSpecs('S3', catalog), ['ep09', 'ep10', 'ep11', 'ep12'])
   assert.deepEqual(resolveEpisodeSpecs('s4', catalog), ['ep13', 'ep14', 'ep15', 'ep16'])
   assert.deepEqual(resolveEpisodeSpecs('s5', catalog), ['ep17', 'ep18', 'ep19', 'ep20'])
-  assert.deepEqual(resolveEpisodeSpecs('s6', catalog), ['ep21'])
-  assert.deepEqual(resolveEpisodeSpecs('ep05-ep07,s2e01,S5E04,s6e01', catalog), ['ep05', 'ep06', 'ep07', 'ep20', 'ep21'])
+  assert.deepEqual(resolveEpisodeSpecs('s6', catalog), ['ep21', 'ep22'])
+  assert.deepEqual(resolveEpisodeSpecs('ep05-ep07,s2e01,S5E04,s6e01,s6e02', catalog), ['ep05', 'ep06', 'ep07', 'ep20', 'ep21', 'ep22'])
   assert.throws(() => resolveEpisodeSpecs('s9', catalog), /未找到第 9 季/)
   assert.throws(() => resolveEpisodeSpecs('ep99', catalog), /未知剧集标识/)
 

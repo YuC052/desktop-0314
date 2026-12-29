@@ -11,6 +11,7 @@ export type Sound =
   | 'alarm' | 'bsod' | 'heartbeat' | 'lan' | 'radio' | 'dialup' | 'beeper' | 'printer'
   | 'train' | 'cart' | 'ring3' | 'disconnect'
   | 'lock' | 'dialup163' | 'voiceGirl' | 'throatEn' | 'hangup' | 'ringback8s' | 'throatSingle' | 'fan'
+  | 'operator1999' | 'voiceGirlFull' | 'busyTone' | 'voiceGirlCut' | 'relay'
 export type Page = 'forum' | 'news' | 'missing' | 'broken' | 'qzone' | 'radio' | 'tianya' | 'parcel'
 export type Face = 'boy' | 'girl' | 'cat' | 'flower' | 'sun' | 'dog' | 'moon' | 'duck' | 'star'
 export type Presence = '在线' | '离开' | '离线' | '隐身'
@@ -257,8 +258,17 @@ export interface DialupState extends DialupData {
   connected: boolean
   step: number
 }
-export type PostOfficeMode = 'hyperterm' | 'dualear' | 'compare'
+export type PostOfficeMode = 'hyperterm' | 'dualear' | 'compare' | 'playback1999'
 export type PostOfficeChannel = 'send' | 'recv' | null
+export type PostOfficeSubMode = 'monitor' | 'trim' | 'receipt' | 'delivery'
+export type PostOfficeReceiptChoice = 'proxy' | 'self'
+export interface PostOfficeSavedFile {
+  name: string
+  duration: string
+  tag: string
+  active?: boolean
+  kept?: boolean
+}
 export interface PostOfficeData {
   title?: string
   portLabel?: string
@@ -277,6 +287,25 @@ export interface PostOfficeData {
   callStatus?: string
   visibleNodes?: number
   nodesAligned?: boolean
+  /* EP22 1999 playback1999 fields */
+  subMode?: PostOfficeSubMode
+  replayDate?: string
+  replayTime?: string
+  dutyOfficer?: string
+  lineNote?: string
+  lineBusy?: boolean
+  maxSec?: number
+  breathVisible?: boolean
+  trimPoint?: number
+  nudgedSteps?: number
+  trimCut?: boolean
+  rainGapMarked?: boolean
+  padTo8s?: boolean
+  savedFiles?: PostOfficeSavedFile[]
+  receiptChoice?: PostOfficeReceiptChoice
+  receiptSaved?: boolean
+  girlQuote?: string
+  deliveryStage?: 0 | 1 | 2 | 3
 }
 export interface PostOfficeState {
   title: string
@@ -296,6 +325,24 @@ export interface PostOfficeState {
   callStatus: string
   visibleNodes: number
   nodesAligned: boolean
+  subMode: PostOfficeSubMode
+  replayDate: string
+  replayTime: string
+  dutyOfficer: string
+  lineNote: string
+  lineBusy: boolean
+  maxSec: number
+  breathVisible: boolean
+  trimPoint: number
+  nudgedSteps: number
+  trimCut: boolean
+  rainGapMarked: boolean
+  padTo8s: boolean
+  savedFiles: PostOfficeSavedFile[]
+  receiptChoice: PostOfficeReceiptChoice
+  receiptSaved: boolean
+  girlQuote: string
+  deliveryStage: 0 | 1 | 2 | 3
 }
 export interface VoiceCallState {
   withLabel: string
@@ -307,6 +354,7 @@ export interface AltDesktopConfig {
   wallpaperTint?: string
   machineBadge?: string
   startUser?: string
+  showOicqTray?: boolean
   shortcuts: DesktopShortcut[]
 }
 export interface Props {
@@ -347,6 +395,7 @@ export interface TitleCardState { title: string; subtitle?: string; date?: strin
 export interface Initial {
   clock: string; date: string; friend: string; page: Page; windows: AppId[]
   messages: ChatLine[]; playing: boolean
+  osTheme?: OsTheme
   notepadFile?: string; notepadText?: string; cmdText?: string
 }
 export type QQTab = 0 | 1 | 2
@@ -376,8 +425,8 @@ export interface State {
 export type Ease = 'linear' | 'inOut' | 'out' | 'slow'
 export type Speed = 1 | 2 | 4
 export type KeyStep =
-  | { spell: string; words: string[]; pick?: number; interval?: number; hold?: number }
-  | { pause: number } | { erase: number } | { literal: string }
+  | { spell: string; words: string[]; pick?: number; interval?: number; hold?: number; commit?: number }
+  | { pause: number } | { erase: number } | { literal: string; interval?: number }
 export type Action =
   | ['wait', number] | ['sound', Sound] | ['clock', string]
   | ['move', string, number, number?, number?]
@@ -387,7 +436,7 @@ export type Action =
   | ['scroll', number, number] | ['navigate', Page, number]
   | ['open', AppId] | ['close', AppId] | ['chat', string]
   | ['alert', ChatLine] | ['message', ChatLine] | ['ip', boolean] | ['shake', number]
-  | ['type', KeyStep[]] | ['send'] | ['zoom', number, number, number, number]
+  | ['type', KeyStep[], number?] | ['send'] | ['zoom', number, number, number, number]
   | ['tape', boolean] | ['play', boolean] | ['glitch', Glitch]
   | ['error', string, string]
   | ['av', { title: string; threat: string; file: string; detail: string; level?: string }]

@@ -15,7 +15,8 @@ const VALID_SOUNDS = new Set<Sound>([
   'qq', 'knock', 'key', 'click', 'double', 'error', 'noise', 'tape',
   'alarm', 'bsod', 'heartbeat', 'lan', 'radio', 'dialup', 'beeper', 'printer',
   'train', 'cart', 'ring3', 'disconnect',
-  'lock', 'dialup163', 'voiceGirl', 'throatEn', 'hangup', 'ringback8s', 'throatSingle', 'fan'
+  'lock', 'dialup163', 'voiceGirl', 'throatEn', 'hangup', 'ringback8s', 'throatSingle', 'fan',
+  'operator1999', 'voiceGirlFull', 'busyTone', 'voiceGirlCut', 'relay'
 ])
 
 export function estimateActionMs(action: Action): number {
@@ -36,7 +37,7 @@ export function estimateActionMs(action: Action): number {
       return Math.max(0, action[1] ?? 970)
     case 'type': {
       let total = 0
-      for (const s of strokes(action[1])) total += Math.max(0, s.wait)
+      for (const s of strokes(action[1], action[2])) total += Math.max(0, s.wait)
       return total
     }
     case 'notepadType':

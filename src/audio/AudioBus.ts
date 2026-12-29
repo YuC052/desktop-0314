@@ -28,7 +28,12 @@ const durations: Record<Sound, number> = {
   hangup: 0.34,
   ringback8s: 7.85,
   throatSingle: 0.82,
-  fan: 3.8
+  fan: 3.8,
+  operator1999: 5.2,
+  voiceGirlFull: 8.8,
+  busyTone: 2.55,
+  voiceGirlCut: 4.75,
+  relay: 0.42
 }
 
 type Route = { node: AudioBufferSourceNode; gain: GainNode }
@@ -59,6 +64,11 @@ function soundGain(name: Sound): number {
     : name === 'ringback8s' ? 0.58
     : name === 'throatSingle' ? 0.82
     : name === 'fan' ? 0.48
+    : name === 'operator1999' ? 0.68
+    : name === 'voiceGirlFull' ? 0.72
+    : name === 'busyTone' ? 0.56
+    : name === 'voiceGirlCut' ? 0.72
+    : name === 'relay' ? 0.86
     : 0.78
 }
 
@@ -414,10 +424,20 @@ const TAPE_BARS: readonly (readonly number[])[] = [
   [164.81, 207.65, 246.94, 329.63, 392.0]
 ]
 
+export function synthSoundSamples(name: Sound, rate = 22050): Float32Array {
+  const out = new Float32Array(Math.ceil(durations[name] * rate))
+  fillSoundSamples(out, rate, name)
+  return out
+}
+
 function synth(ctx: BaseAudioContext, name: Sound) {
   const rate = ctx.sampleRate
   const buf = ctx.createBuffer(1, Math.ceil(durations[name] * rate), rate)
-  const out = buf.getChannelData(0)
+  fillSoundSamples(buf.getChannelData(0), rate, name)
+  return buf
+}
+
+function fillSoundSamples(out: Float32Array, rate: number, name: Sound) {
   let seed = 735
   let low = 0
   let mid = 0
@@ -736,6 +756,145 @@ function synth(ctx: BaseAudioContext, name: Sound) {
         v = (low * 0.42 + (mid - low) * 0.08 + 0.055 * Math.sin(tau * 50 * t) + 0.028 * Math.sin(tau * 100 * t)) * env
         break
       }
+      case 'operator1999': {
+        let voice = 0
+        for (const [start, dur, f0] of [
+          [0.35, 0.28, 248],
+          [0.72, 0.30, 266],
+          [1.10, 0.34, 254]
+        ] as const) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const e = Math.sin((Math.PI * a) / dur) ** 0.75
+            voice += (0.28 * Math.sin(tau * f0 * a) + 0.14 * Math.sin(tau * f0 * 2 * a) + 0.07 * Math.sin(tau * f0 * 3 * a)) * e
+          }
+        }
+        for (const [start, dur, f0] of [
+          [2.15, 0.26, 294],
+          [2.48, 0.36, 304],
+          [3.12, 0.24, 288],
+          [3.42, 0.26, 296],
+          [3.74, 0.24, 282],
+          [4.04, 0.26, 276],
+          [4.36, 0.38, 264]
+        ] as const) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const e = Math.sin((Math.PI * a) / dur) ** 0.75
+            const vib = f0 * (1 + 0.01 * Math.sin(tau * 5.4 * a))
+            voice += (0.27 * Math.sin(tau * vib * a) + 0.15 * Math.sin(tau * vib * 2 * a) + 0.08 * Math.sin(tau * vib * 3 * a) + (mid - low) * 0.06) * e
+          }
+        }
+        const line = (mid - low) * 0.075 + 0.02 * Math.sin(tau * 50 * t)
+        v = voice + line
+        break
+      }
+      case 'voiceGirlFull': {
+        const rain = low * 0.115 + (mid - low) * 0.085 + 0.016 * Math.sin(tau * 50 * t)
+        let cart = 0
+        for (const [start, dur, baseFreq] of [
+          [0.12, 0.12, 1680],
+          [0.32, 0.12, 1740],
+          [0.52, 0.12, 1660],
+          [0.76, 0.36, 1590]
+        ] as const) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const env = Math.sin((Math.PI * a) / dur)
+            const wobble = baseFreq + 90 * Math.sin(tau * 18 * a)
+            cart += (0.15 * Math.sin(tau * wobble * a) + 0.07 * Math.sin(tau * wobble * 1.98 * a)) * env
+          }
+        }
+        let voice = 0
+        const syllables: readonly (readonly [number, number, number])[] = [
+          [1.55, 0.40, 284], [2.18, 0.34, 270], [2.64, 0.38, 258], [3.14, 0.46, 246],
+          [4.56, 0.20, 286], [4.80, 0.20, 278], [5.04, 0.22, 272], [5.30, 0.20, 266],
+          [5.54, 0.20, 262], [5.78, 0.20, 270], [6.02, 0.20, 264], [6.26, 0.26, 250],
+          [6.78, 0.20, 274], [7.02, 0.20, 268], [7.26, 0.20, 262], [7.50, 0.20, 258],
+          [7.74, 0.20, 266], [7.98, 0.22, 256], [8.24, 0.26, 244]
+        ]
+        for (const [start, dur, f0] of syllables) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const e = Math.sin((Math.PI * a) / dur) ** 0.75
+            const vib = f0 * (1 + 0.011 * Math.sin(tau * 5.2 * a))
+            voice += (0.28 * Math.sin(tau * vib * a) + 0.15 * Math.sin(tau * vib * 2 * a) + 0.08 * Math.sin(tau * vib * 3 * a) + (mid - low) * 0.06) * e
+          }
+        }
+        let breath = 0
+        if (t >= 3.82 && t < 4.34) {
+          const a = t - 3.82
+          const dur = 0.52
+          const env = Math.sin((Math.PI * a) / dur) ** 0.8
+          const hiAir = noise - mid
+          const form = 0.14 * Math.sin(tau * (1620 + 680 * a) * a) + 0.08 * Math.sin(tau * (2350 + 520 * a) * a)
+          breath = (hiAir * 0.44 + (mid - low) * 0.24 + form) * env
+        }
+        const fade = Math.min(1, t * 20) * Math.min(1, Math.max(0, (8.8 - t) * 8))
+        v = (rain + cart + voice + breath) * fade
+        break
+      }
+      case 'busyTone': {
+        let tone = 0
+        for (const start of [0.05, 0.75, 1.45, 2.12]) {
+          const a = t - start
+          if (a >= 0 && a < 0.35) {
+            const env = Math.min(1, a * 90) * Math.min(1, (0.35 - a) * 90)
+            tone += (0.36 * Math.sin(tau * 450 * a) + 0.06 * Math.sin(tau * 900 * a)) * env
+          }
+        }
+        v = tone + (mid - low) * 0.04
+        break
+      }
+      case 'voiceGirlCut': {
+        if (t >= 3.65 && t < 3.87) {
+          v = 0
+          break
+        }
+        if (t >= 3.87) {
+          const a = t - 3.87
+          const env = Math.min(1, a * 60) * Math.min(1, Math.max(0, (4.75 - t) * 8))
+          v = ((mid - low) * 0.032 + 0.012 * Math.sin(tau * 50 * t)) * env
+          break
+        }
+        const rain = low * 0.115 + (mid - low) * 0.085 + 0.016 * Math.sin(tau * 50 * t)
+        let cart = 0
+        for (const [start, dur, baseFreq] of [
+          [0.12, 0.12, 1680],
+          [0.32, 0.12, 1740],
+          [0.52, 0.12, 1660],
+          [0.76, 0.36, 1590]
+        ] as const) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const env = Math.sin((Math.PI * a) / dur)
+            const wobble = baseFreq + 90 * Math.sin(tau * 18 * a)
+            cart += (0.15 * Math.sin(tau * wobble * a) + 0.07 * Math.sin(tau * wobble * 1.98 * a)) * env
+          }
+        }
+        let voice = 0
+        for (const [start, dur, f0] of [
+          [1.55, 0.40, 284], [2.18, 0.34, 270], [2.64, 0.38, 258], [3.14, 0.46, 246]
+        ] as const) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const e = Math.sin((Math.PI * a) / dur) ** 0.75
+            const vib = f0 * (1 + 0.011 * Math.sin(tau * 5.2 * a))
+            voice += (0.28 * Math.sin(tau * vib * a) + 0.15 * Math.sin(tau * vib * 2 * a) + 0.08 * Math.sin(tau * vib * 3 * a) + (mid - low) * 0.06) * e
+          }
+        }
+        const fade = Math.min(1, t * 20) * Math.min(1, Math.max(0, (3.65 - t) * 120))
+        v = (rain + cart + voice) * fade
+        break
+      }
+      case 'relay': {
+        v =
+          0.62 * pulse(0.008, 1720, 96, 0.85, -540) +
+          0.48 * pulse(0.022, 310, 34, 0.35, -90) +
+          0.52 * pulse(0.078, 2340, 118, 0.75, -620) +
+          0.26 * pulse(0.092, 165, 22, 0.18, -40)
+        break
+      }
       case 'tape': {
         // Warm melancholic midnight cassette radio loop (8s); turns eerie when snagged at 0.63x
         const bar = Math.floor(t / 2) % TAPE_BARS.length
@@ -765,5 +924,4 @@ function synth(ctx: BaseAudioContext, name: Sound) {
     }
     out[i] = Math.max(-1, Math.min(1, v))
   }
-  return buf
 }

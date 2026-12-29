@@ -66,14 +66,16 @@ export function Chat(){
   }
   const fLabel = f.remark ?? f.nick
   const meLabel = assets.me.remark ?? assets.me.nick
-  return <XPWindow id="chat" title={'与 '+fLabel+' ('+f.number+') 聊天中'} skin="qq-skin">
+  const isOicq99 = s.osTheme === 'win98'
+  const chatTitle = isOicq99 ? 'OICQ 99b - 与 ' + fLabel + ' 交谈中' : '与 ' + fLabel + ' (' + f.number + ') 聊天中'
+  return <XPWindow id="chat" title={chatTitle} skin="qq-skin">
     <div className="chat-head"><Face id={f.face} size={36} status={f.status}/><div><b>{fLabel}</b>　({f.number})　[{f.status}]<p>{f.signature}</p></div>
       <div className="chat-actions"><Icon name="mail" size={22}/><Icon name="folder" size={24}/><Icon name="volume" size={22}/><Icon name="network" size={22}/></div>
     </div>
     <div className="chat-grid">
       <div className="chat-main">
         <div className="chat-log" ref={log}>
-          <div className="qq-safe"><Icon name="help" size={14}/>聊天时请勿轻信汇款、中奖消息，注意保护个人信息。</div>
+          <div className="qq-safe"><Icon name="help" size={14}/>{isOicq99 ? 'OICQ 99b · 东河旧邮电局 163 拨号专线 · 1999' : '聊天时请勿轻信汇款、中奖消息，注意保护个人信息。'}</div>
           {messages.map((m,i)=><div className="msg" key={i}>
             <div className={m.from==='me'?'mine':'theirs'}>{m.from==='me'?meLabel:fLabel}　{m.time}</div>
             <p>{m.text}</p>

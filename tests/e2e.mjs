@@ -288,7 +288,7 @@ async function run() {
     assert.equal(initial.filmH, 1080, '默认 4:3 输出舞台高应为 1080')
     assert.equal(initial.rasterW, 1024, '默认 4:3 桌面逻辑宽应为 1024')
     assert.equal(initial.rasterH, 768, '默认 4:3 桌面逻辑高应为 768')
-    assert.equal(initial.epCount, 21, 'HUD 应提供完整六季 21 集切换列表')
+    assert.equal(initial.epCount, 22, 'HUD 应提供完整六季 22 集切换列表')
     assert.equal(initial.seasonGroups, 6, 'HUD 剧集下拉框应按六季分组')
     assert.equal(initial.imagesLoaded, true)
 
@@ -1041,6 +1041,168 @@ async function run() {
     await runFullEpisode(client, 'ep21', '16:9')
     await runFullEpisode(client, 'ep21', '9:16')
 
+    // 6b. Season 6 EP22 verification (1999 Win98 replay, 1.00x framing, OICQ single-pass typing, trim 2 files, receipt, aligned extension records across 4:3 / 16:9 / 9:16)
+    await setViewport(client, 1440, 1080)
+    await navigate(client, `${baseUrl}?ep=s6e02`)
+    const ep22Init = await client.eval(`(() => {
+      const film = document.querySelector('#film').getBoundingClientRect();
+      const po = document.querySelector('#postoffice')?.getBoundingClientRect();
+      const dt = document.querySelector('#po-replay-datetime')?.textContent || '';
+      const officer = document.querySelector('#po-duty-officer')?.textContent || '';
+      const title = document.querySelector('#postoffice .caption b')?.textContent || '';
+      return {
+        url: location.search,
+        aspect: document.querySelector('[aria-label="选择画幅"]')?.value || '',
+        isWin98: document.querySelector('.desk')?.classList.contains('win98') || false,
+        title,
+        dt,
+        officer,
+        poInFilm: Boolean(po && po.left >= film.left && po.right <= film.right + 1 && po.bottom <= film.bottom + 1)
+      };
+    })()`)
+    assert.match(ep22Init.url, /ep=ep22/, '别名 ?ep=s6e02 应自动解析为 ep22')
+    assert.equal(ep22Init.aspect, 'classic', 'EP22 默认应以 4:3 打开')
+    assert.equal(ep22Init.isWin98, true, 'EP22 开场应直接进入旧邮电局 Win98 终端')
+    assert.match(ep22Init.title, /第 17 路转报席/)
+    assert.match(ep22Init.dt, /1999年3月13日.*07:43/)
+    assert.match(ep22Init.officer, /沈砚（渡口值班员）/)
+    assert.equal(ep22Init.poInFilm, true)
+
+    if (saveShots) {
+      await setSelectValue(client, '播放倍速', '4')
+      await pressKey(client, 'h', 'KeyH', 72)
+      await pressKey(client, 'r', 'KeyR', 82)
+
+      // Shot 1: Scene 1 duty & dialogue
+      await waitUntil(client, `(document.querySelector('#po-caption')?.textContent || '').includes('别转给我爸')`, 8000, 'EP22 S1 dialogue')
+      await sleep(140)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s6-ep22-01-duty-1999.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Shot 2: Scene 2 past 00:04 with full sentence and breath tag
+      await waitUntil(client, `(document.querySelector('#po-caption')?.textContent || '').includes('安顿好了自己打来')`, 10000, 'EP22 S2 full')
+      await sleep(140)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s6-ep22-02-full-wave.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Shot 3: Scene 3 OICQ 99b single-pass chat + Chen reply
+      await waitUntil(client, `Boolean(document.querySelector('#chat:not([hidden])')) && (document.querySelector('#chat')?.textContent || '').includes('那就连后头也放给她听')`, 12000, 'EP22 S3 OICQ')
+      await sleep(160)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s6-ep22-03-oicq-99b.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Shot 4: Scene 4 trim cut, 0.2s rain gap, padded to 8s, 2 files saved
+      await waitUntil(client, `(document.querySelector('#po-file-list')?.textContent || '').includes('给家里.wav') && (document.querySelector('#po-file-list')?.textContent || '').includes('宁宁原话.wav')`, 12000, 'EP22 S4 two files')
+      await sleep(160)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s6-ep22-04-trim-files.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Shot 5: Scene 5 receipt signed "签认人 沈砚" beside quote, gray auto-takeover, saved
+      await waitUntil(client, `Boolean(document.querySelector('#po-receipt-saved'))`, 12000, 'EP22 S5 receipt saved')
+      await sleep(220)
+      await pressKey(client, ' ', 'Space', 32)
+      const receiptDom = await client.eval(`({
+        sign: document.querySelector('#po-sign-value')?.textContent || '',
+        quote: document.querySelector('#po-girl-quote')?.textContent || '',
+        autoTakeover: document.querySelector('#po-auto-takeover')?.textContent || '',
+        scale: document.querySelector('.world')?.style.transform || ''
+      })`)
+      assert.match(receiptDom.sign, /签认人\s*沈砚/)
+      assert.match(receiptDom.quote, /先别告诉他我在哪儿/)
+      assert.match(receiptDom.autoTakeover, /自动接管/)
+      assert.match(receiptDom.scale, /scale\(1\)/, 'EP22 回执幕应保持 1.00x 原景')
+      await client.screenshot('qa-s6-ep22-05-receipt-4x3.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Shot 6: Scene 6 next-day 03:14 delivery + aligned records + 41 plays
+      await waitUntil(client, `Boolean(document.querySelector('#po-playcount-line'))`, 12000, 'EP22 S6 delivery 41x')
+      await sleep(180)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s6-ep22-06-delivery-4x3.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
+
+    // Verify EP22 full playthrough + signature bar & aligned time columns across 4:3, 16:9, and 9:16
+    for (const asp of ['4:3', '16:9', '9:16']) {
+      const ep22End = await runFullEpisode(client, 'ep22', asp)
+      assert.equal(ep22End.hasBsod, false)
+      assert.equal(ep22End.hasTitleCard, false)
+      const aligned = await client.eval(`(() => {
+        const film = document.querySelector('#film').getBoundingClientRect();
+        const r1 = document.querySelector('#po-ext-row-1');
+        const r2 = document.querySelector('#po-ext-row-2');
+        const c1 = r1 ? [...r1.querySelectorAll('code')].map(el => el.getBoundingClientRect()) : [];
+        const c2 = r2 ? [...r2.querySelectorAll('code')].map(el => el.getBoundingClientRect()) : [];
+        const pc = document.querySelector('#po-playcount-line')?.getBoundingClientRect();
+        const port = document.querySelector('.po-port')?.textContent || '';
+        return {
+          r1Text: r1?.textContent || '',
+          r2Text: r2?.textContent || '',
+          pcText: document.querySelector('#po-playcount-line')?.textContent || '',
+          port,
+          dateAligned: c1[0] && c2[0] ? Math.abs(c1[0].left - c2[0].left) <= 1 : false,
+          timeAligned: c1[1] && c2[1] ? Math.abs(c1[1].left - c2[1].left) <= 1 : false,
+          noWrapDate: c1[0] && c2[0] ? c1[0].height < 36 && c2[0].height < 36 : false,
+          noWrapTime: c1[1] && c2[1] ? c1[1].height < 36 && c2[1].height < 36 : false,
+          inFilm: Boolean(r1 && r2 && pc && r1.getBoundingClientRect().right <= film.right + 1 && pc.bottom <= film.bottom + 1)
+        };
+      })()`)
+      assert.match(aligned.r1Text, /1999-03-13.*06:50.*床旁电话已拆/, `EP22 ${asp} 第 1 条分机记录缺失`)
+      assert.match(aligned.r2Text, /1999-03-13.*07:43.*收到来话/, `EP22 ${asp} 第 2 条分机记录缺失`)
+      assert.match(aligned.pcText, /给家里\.wav.*完整播放 41 次/, `EP22 ${asp} 41 次播放记录缺失`)
+      assert.match(aligned.port, /1999-03-14/, `EP22 ${asp} 菜单栏日期应同步翻到 1999-03-14`)
+      assert.equal(aligned.dateAligned, true, `EP22 ${asp} 两条记录日期列应严格对齐`)
+      assert.equal(aligned.timeAligned, true, `EP22 ${asp} 两条记录时间列应严格对齐`)
+      assert.equal(aligned.noWrapDate, true, `EP22 ${asp} 日期列不应换行`)
+      assert.equal(aligned.noWrapTime, true, `EP22 ${asp} 时间列不应换行`)
+      assert.equal(aligned.inFilm, true, `EP22 ${asp} 分机记录与播放行不应溢出画幅`)
+
+      // Also check Scene 5 receipt signature bar geometry in 16:9 and 9:16
+      if (asp !== '4:3') {
+        const slug = asp === '16:9' ? '16x9' : '9x16'
+        if (saveShots) {
+          await pressKey(client, 'h', 'KeyH', 72)
+          await sleep(100)
+          await client.screenshot(`qa-s6-ep22-delivery-${slug}.png`)
+          await pressKey(client, 'h', 'KeyH', 72)
+        }
+        await setSelectValue(client, '选择幕', '4')
+        await sleep(140)
+        await setSelectValue(client, '播放倍速', '4')
+        await pressKey(client, ' ', 'Space', 32)
+        await waitUntil(client, `Boolean(document.querySelector('#po-receipt-saved'))`, 10000, `EP22 ${asp} S5 receipt`)
+        await sleep(220)
+        await pressKey(client, ' ', 'Space', 32)
+        const sigBox = await client.eval(`(() => {
+          const film = document.querySelector('#film').getBoundingClientRect();
+          const bar = document.querySelector('#po-sign-bar')?.getBoundingClientRect();
+          const val = document.querySelector('#po-sign-value')?.getBoundingClientRect();
+          const p = document.querySelector('#po-radio-proxy')?.getBoundingClientRect();
+          const s = document.querySelector('#po-radio-self')?.getBoundingClientRect();
+          return {
+            text: document.querySelector('#po-sign-value')?.textContent || '',
+            sideBySide: Boolean(p && s && Math.abs(p.top - s.top) <= 2 && p.right <= s.left + 2),
+            sigSingleLine: Boolean(val && val.height < 42),
+            inFilm: Boolean(bar && bar.left >= film.left && bar.right <= film.right + 1 && bar.bottom <= film.bottom + 1)
+          };
+        })()`)
+        assert.match(sigBox.text, /签认人\s*沈砚/, `EP22 ${asp} 署名栏应显示签认人 沈砚`)
+        assert.equal(sigBox.sideBySide, true, `EP22 ${asp} 「请代转」「本人确认」应并排显示`)
+        assert.equal(sigBox.sigSingleLine, true, `EP22 ${asp} 署名栏文字不应折行`)
+        assert.equal(sigBox.inFilm, true, `EP22 ${asp} 署名栏不应溢出画幅`)
+        if (saveShots) {
+          await pressKey(client, 'h', 'KeyH', 72)
+          await sleep(100)
+          await client.screenshot(`qa-s6-ep22-receipt-${slug}.png`)
+          await pressKey(client, 'h', 'KeyH', 72)
+        }
+      }
+    }
+
     // 7. Standalone file:// HTML smoke check in 4:3 default + 16:9/9:16 switching across all 6 seasons
     const previewFile = resolve(root, 'outputs/0314-Preview.html')
     assert.ok(existsSync(previewFile), 'outputs/0314-Preview.html 不存在，请先运行 npm run build:all')
@@ -1059,7 +1221,7 @@ async function run() {
     assert.equal(standaloneEp01.aspect, 'classic', '离线单页默认画幅应为 4:3')
     assert.equal(standaloneEp01.filmW, 1440)
     assert.equal(standaloneEp01.filmH, 1080)
-    assert.equal(standaloneEp01.epCount, 21)
+    assert.equal(standaloneEp01.epCount, 22)
     assert.equal(standaloneEp01.imagesOk, true)
     assert.equal(standaloneEp01.fault, '')
 
@@ -1069,7 +1231,7 @@ async function run() {
       assert.equal(await client.eval(`document.querySelector('.desk')?.classList.contains('${nextAspect}')`), true)
     }
 
-    for (const target of ['ep05', 'ep09', 'ep13', 'ep17', 'ep20', 'ep21']) {
+    for (const target of ['ep05', 'ep09', 'ep13', 'ep17', 'ep20', 'ep21', 'ep22']) {
       await setSelectValue(client, '选择剧集', target)
       await sleep(220)
       const check = await client.eval(`({
