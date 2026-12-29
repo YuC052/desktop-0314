@@ -27,7 +27,7 @@ const ep08Assets: Props = {
   notepad: {
     file: '设备交接清单.txt',
     initial:
-      '=== 东河二中 旧微机资产转让交接清单 ===\n数量：24 台（含 17 号机原盘未清空）\n买方：东街 · 星河网吧（筹）\n经办备注：勿覆盖 C:\\FERRY\\FERRY_0314.GHO\n'
+      '=== 东河二中 旧微机资产转让交接单 ===\n日期：2004-11-15\n去向：东街 · 星河网吧（筹） 共 24 台\n备注：17 号机原盘未清空；另留 1 块只读备份盘由许言保管\n'
   },
   mail: {
     account: 'xuyan@dh2z.edu.example',
@@ -39,13 +39,13 @@ const ep08Assets: Props = {
         from: '陈老师',
         fromAddr: 'chenjg@dh2z.edu.example',
         to: '许言 <xuyan@dh2z.edu.example>',
-        subject: '小许，立刻离开东河，别去查另外六个节点',
+        subject: '这批旧机今天运去星河网吧，备份盘我留给你了',
         date: '2004-11-15 02:40',
         unread: true,
         eerie: true,
         body: [
-          '小许：我离开东河了。当年我只是帮邮电局沈工托管了 00 号备份节点，我真不知道它会记住坐过椅子的人。',
-          '苏禾留下的《末班车》试音带里，混进了不属于 2004 年的声音。我已经把一份只读硬盘留在广播站铁柜里——千万别在 03:14 点开它，也别去查星河网吧和另外五个节点！'
+          '小许：我离职离开东河了。二中这批旧电脑今天装车卖去东街的星河网吧，买家点名不要清空 17 号机原盘。',
+          '我把另一块只读备份硬盘锁在了广播站铁柜里，里头有苏禾那盘《末班车》和全部记录。别留在学校，找个安全的地方寄出去。'
         ]
       },
       ...season2Archive.mail!.items
@@ -113,12 +113,12 @@ export const ep08Show: Show = {
         ['sound', 'error'],
         ['cmdLine', '\n错误 (32): 另一个程序正在使用此文件，进程无法访问。\n'],
         ['wait', 420],
-        ['cmdLine', '远端锁持有者: [NODE-03 :: XINGHE-17 :: 2006-08-17 03:14]\n\n'],
+        ['cmdLine', '远端占用者: [星河网吧 17号机 :: 2006-08-17 03:14]\n\n'],
         ['sound', 'heartbeat'],
         ['glitch', 2],
         ['wait', 360],
         ['glitch', 0],
-        ['cmdType', '它已经被搬进两年后的星河网吧了。\n', 74],
+        ['cmdType', '这台电脑两年后已经在星河网吧开机了。\n', 70],
         ['wait', 1200],
         ['reset', 600]
       ]
@@ -129,18 +129,18 @@ export const ep08Show: Show = {
       actions: [
         ['open', 'lan'],
         ['focus', '#lan', 1.44, 680, 'out'],
-        ['lanHost', { id: 'xinghe17', host: 'XINGHE-17', user: '风过无痕 (2006)', ip: '192.168.0.17', group: 'NODE-03', online: true, eerie: true }],
+        ['lanHost', { id: 'xinghe17', host: 'XINGHE-17', user: '林默 / 风过无痕 (2006)', ip: '192.168.0.17', group: '东街星河网吧', online: true, eerie: true }],
         ['wait', 480],
-        ['lanMsg', { fromHost: 'XINGHE-17', fromIp: '192.168.0.17', time: '2006-08-17 03:14', text: '有人在吗？！我是风过无痕，星河网吧 17 号机后门打不开！', eerie: true }],
+        ['lanMsg', { fromHost: 'XINGHE-17', fromIp: '192.168.0.17', time: '2006-08-17 03:14', text: '有人在吗？！我是林默（风过无痕），星河网吧 17 号机后门打不开！', eerie: true }],
         ['sound', 'heartbeat'],
         ['wait', 1800],
-        ['lanMsg', { fromHost: 'LAB3-17', fromIp: '10.14.0.17', time: '2004-11-15 03:14', text: '【苏禾】：别关机，这里也有一扇打不开的门。', eerie: true }],
+        ['lanMsg', { fromHost: 'LAB3-17', fromIp: '10.14.0.17', time: '2004-11-15 03:14', text: '【苏禾】：别关机，2004 年的四楼也有一扇打不开的门。', eerie: true }],
         ['wait', 1800],
         ['reset', 620]
       ]
     },
     {
-      title: '许言的记号',
+      title: '许言的留言',
       duration: 10000,
       actions: [
         ['chat', 'suhe'],
@@ -148,17 +148,17 @@ export const ep08Show: Show = {
         ['click'],
         ['focus', '#draft', 1.82, 660],
         ['type', [
+          { spell: 'bei', words: ['备', '被', '背'] },
+          { spell: 'fen', words: ['份', '分', '纷'] },
+          { spell: 'pan', words: ['盘', '判', '盼'] },
           { spell: 'wo', words: ['我', '握', '卧'] },
-          { spell: 'zhao', words: ['找', '照', '招'] },
-          { spell: 'ni', words: ['你', '尼', '拟'], hold: 260 },
-          { pause: 360 },
-          { erase: 3 },
-          { pause: 220 },
+          { spell: 'liu', words: ['留', '流', '六'] },
+          { spell: 'zhe', words: ['着', '这', '折'] },
+          { literal: '，' },
           { spell: 'deng', words: ['等', '灯', '登'] },
-          { spell: 'wo', words: ['我', '握', '卧'], hold: 220 },
-          { literal: '93.14' }
+          { spell: 'wo', words: ['我', '握', '卧'], hold: 220 }
         ]],
-        ['hijack', '#send', 520],
+        ['move', '#send', 500],
         ['click'],
         ['send'],
         ['reset', 520],
@@ -167,39 +167,17 @@ export const ep08Show: Show = {
       ]
     },
     {
-      title: '运往东街',
+      title: '四年后的寄件存根',
       duration: 9500,
       actions: [
         ['tape', true],
-        ['glitch', 3],
-        ['av', {
-          title: '瑞星杀毒软件 2004 - 跨时空环网警报',
-          level: '节点迁移已启动',
-          threat: 'Timeline.Leak.0314',
-          file: 'C:\\FERRY\\FERRY_0314.GHO',
-          detail: '节点 #02 已完成克隆，目标：东街星河网吧。'
-        }],
-        ['wait', 820],
-        ['blackout', true],
-        ['sound', 'noise'],
-        ['glitch', 0],
-        ['wait', 420],
-        ['blackout', false],
-        ['bsod', {
-          code: '0x00000314 (0x20041115, 0x20060817, 0x00000002, 0x00000003)',
-          file: 'FERRY_NODE02.SYS',
-          lines: [
-            '东河二中三号微机室已封存，24 台终端正在发往东街星河网吧。',
-            '剩余 1 块只读备份硬盘，将于 2008 年 10 月抵达 FM 93.14 午夜电台。'
-          ]
-        }],
-        ['wait', 2800],
-        ['titlecard', {
-          date: '2004-11-15  →  2008-10-16',
-          title: '24 台电脑被搬进了星河网吧。而许言留下的备份硬盘，四年后寄到了午夜电台。',
-          subtitle: '第二季 完 · 第三季《FM 93.14 午夜电台》接续'
-        }],
-        ['wait', 2500]
+        ['open', 'notepad'],
+        ['notepad', '=== 东河市邮政局 包裹寄件存根 ===\n寄件日期：2008-10-16\n收件地址：东河交通文艺台 FM 93.14 午夜电台\n内件品名：二中 17 号机只读备份硬盘\n寄件人：许言\n附言：请帮我听听，她唱完后说了什么。\n', '邮局寄件存根.txt'],
+        ['focus', '#notepad', 1.48, 720, 'out'],
+        ['sound', 'heartbeat'],
+        ['wait', 1400],
+        ['notepadType', '\n[邮戳] 2008-10-16  东河东街支局  已收寄\n', 68],
+        ['wait', 3200]
       ]
     }
   ]

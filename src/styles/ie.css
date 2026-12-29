@@ -183,3 +183,7 @@
 .ty-post.eerie .ty-post-meta b,.ty-post.eerie .ty-date{color:#a80d16;font-weight:bold}
 .ty-post.eerie .ty-copy{color:#75070e;font-weight:bold}
 .ty-end{text-align:center;padding:12px 0 4px;color:#5b7085;font:12px SimSun}
+#radio-mic{float:right;font:12px/14px SimSun;color:#b8ff97;border:1px outset #628ab2;background:#1c3c58;padding:0 3px}
+#radio-mic[aria-pressed=true]{color:#fee1a1;border-style:inset;background:#101a27}
+.rd-post p{font-size:14px;line-height:20px}
+.rd-post-head b{font-size:13px}

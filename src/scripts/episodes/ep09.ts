@@ -4,18 +4,16 @@ import { season3Archive } from '../season3'
 const ep09Assets: Props = {
   ...season3Archive,
   track: {
-    name: '末班车 (2004 东河二中试音母带).mp3',
+    name: '末班车 (2004 东河二中试音带).mp3',
     length: 204,
     lyrics: [
-      [0, '末班车 · FM 93.14 匿名点歌'],
-      [6, '穿过东街最后一盏灯'],
-      [12, '星河网吧已经拆成平地'],
-      [18, '2004 年的广播 还在四楼空转'],
-      [24, '2006 年的后门 从来没关上'],
-      [30.5, '陆沉 你听见我们的声音了吗'],
-      [33.5, '别看导播室隔音玻璃外面'],
-      [37, '第 17 位听众 就在门外站着'],
-      [44, '314 个人正在听你呼吸'],
+      [0, '末班车 · FM 93.14'],
+      [7, '周宇 听得见吗'],
+      [14, '你借我的白耳机 还在桌角'],
+      [22, '星河网吧拆平了'],
+      [29, '陆沉 别回头看导播玻璃'],
+      [36, '话筒灯还亮着'],
+      [44, '314 个人 都在听你喘气'],
       [53, '⋯ ⋯']
     ]
   }
@@ -39,29 +37,29 @@ export const ep09Show: Show = {
       title: '第 17 位听众',
       duration: 10000,
       actions: [
-        ['titlecard', { date: '2008-10-16  03:08', title: '凌晨三点只有 16 个听众的午夜电台，连进了第 17 个人', subtitle: '第三季 EP09 · FM 93.14《末班车夜话》' }],
+        ['titlecard', { date: '2008-10-16  03:08', title: '2008 年夜班主播陆沉，直播间连进了第 17 位听众', subtitle: '第三季 EP09 · FM 93.14《末班车夜话》' }],
         ['wait', 1950],
         ['sound', 'radio'],
         ['titlecard', null],
         ['wait', 320],
         ['radioState', { listeners: 17, live: true }],
         ['radioPost', {
-          author: '风过无痕 (NODE-03)',
+          author: '风过无痕',
           time: '03:14',
           song: '末班车 (2004试音带)',
-          text: '帮我告诉周宇，星河网吧拆了，可我还在后门。',
+          text: '帮我告诉周宇，星河网吧拆了，我怎么还在后门？',
           eerie: true
         }],
         ['move', '#radio-post-1', 640, 0.88, 0.78],
-        ['focus', '#radio-post-1', 1.72, 820, 'slow'],
+        ['focus', '#radio-post-1', 1.49, 820, 'slow'],
         ['sound', 'heartbeat'],
-        ['wait', 1800],
+        ['wait', 2200],
         ['reset', 620]
       ]
     },
     {
       title: '周宇来信',
-      duration: 10500,
+      duration: 10000,
       actions: [
         ['move', '#shortcut-mail', 560],
         ['click', 'double'],
@@ -71,21 +69,22 @@ export const ep09Show: Show = {
           from: '听雨 (周宇)',
           fromAddr: 'tingyu4021@dh-mail.example',
           to: '夜班DJ阿沉 <dj_chen@fm9314.dh-radio.example>',
-          subject: '【急】主播请立刻停播这首《末班车》！',
+          subject: '主播，快停下这首《末班车》',
           date: '2008-10-16 03:10',
           unread: true,
           eerie: true,
           attachment: 'CAM_STUDIO_17.JPG (演播室抓拍)',
           openApp: 'viewer',
           body: [
-            '阿沉你好，我叫周宇。两年前我最好的朋友林默在星河网吧 17 号机失踪，今晚你直播间播的那盘试音带底噪里，有他喊我名字的声音！',
-            '我查过那首歌的来源，它最早是 2004 年东河二中流出来的。请立刻加我 QQ 402178691，另外——你导播窗外是不是站着人？'
+            '阿沉你好，我是周宇。失踪两年的林默，刚才在你直播底噪里喊我名字。',
+            '他走前管我借的那副白耳机，当年留在网吧没带走。',
+            '我加你 QQ 了。你导播窗外面，是不是站着人？'
           ]
         }],
         ['mailSelect', 'r_zhouyu'],
         ['focus', '#mail', 1.32, 700, 'out'],
         ['sound', 'heartbeat'],
-        ['wait', 3400],
+        ['wait', 3800],
         ['reset', 560]
       ]
     },
@@ -110,7 +109,7 @@ export const ep09Show: Show = {
       ]
     },
     {
-      title: '双声道歌词',
+      title: '底噪里的声音',
       duration: 9500,
       actions: [
         ['open', 'player'],
@@ -129,76 +128,57 @@ export const ep09Show: Show = {
     },
     {
       title: '314 位听众',
-      duration: 11000,
+      duration: 10500,
       actions: [
         ['open', 'ie'],
         ['radioState', { listeners: 314, live: true }],
         ['radioPost', {
-          author: '白鸽不回信 (NODE-02)',
-          time: '03:14',
-          text: '下一位点歌的，是现在坐在话筒前的人。',
+          author: '白鸽不回信',
+          time: '03:13',
+          text: '下一首，轮到话筒前的人点了。',
           eerie: true
         }],
-        ['wait', 720],
+        ['wait', 900],
         ['chat', 'rain'],
-        ['move', '#draft', 480, 0.15, 0.31],
+        ['message', { from: 'rain', time: '03:13', text: '阿沉，快把麦关了！底噪里有人贴着话筒喘气。' }],
+        ['wait', 1100],
+        ['move', '#draft', 460, 0.15, 0.31],
         ['click'],
-        ['focus', '#draft', 1.82, 660],
+        ['focus', '#draft', 1.82, 620],
         ['type', [
-          { spell: 'ni', words: ['你', '尼', '拟'] },
-          { spell: 'zai', words: ['在', '再', '载'] },
-          { spell: 'na', words: ['哪', '那', '拿'], hold: 240 },
-          { pause: 360 },
-          { erase: 3 },
-          { pause: 220 },
-          { spell: 'bie', words: ['别', '憋', '瘪'] },
-          { spell: 'guan', words: ['关', '管', '观'] },
-          { spell: 'mai', words: ['麦', '卖', '买'], hold: 220 }
+          { spell: 'wo', words: ['我', '握', '窝'] },
+          { spell: 'zhe', words: ['这', '着', '折'] },
+          { spell: 'jiu', words: ['就', '旧', '九'] },
+          { spell: 'guan', words: ['关', '管', '观'], hold: 200 }
         ]],
-        ['hijack', '#send', 520],
+        ['move', '#send', 420],
         ['click'],
         ['send'],
-        ['reset', 520],
-        ['clock', '03:14'],
-        ['sound', 'knock']
+        ['reset', 500]
       ]
     },
     {
-      title: '载波锁频',
-      duration: 9000,
+      title: '关不掉的麦',
+      duration: 10000,
       actions: [
-        ['glitch', 2],
-        ['av', {
-          title: '瑞星杀毒软件 2008 - 音频流异常',
-          level: '93.14MHz 载波劫持',
-          threat: 'Radio.Carrier.9314',
-          file: 'C:\\RADIO\\stream_tx.dll',
-          detail: '警告：演播室话筒已被 314 个未知节点双向监听。'
+        ['open', 'ie'],
+        ['focus', '#radio-mic', 2.45, 450],
+        ['move', '#radio-mic', 500],
+        ['click'],
+        ['radioState', { micMuted: true, listeners: 314 }],
+        ['play', false],
+        ['clock', '03:14'],
+        ['wait', 950],
+        ['radioPost', {
+          author: '寂寞沙洲冷',
+          time: '03:14',
+          text: '阿沉，你能不能离话筒远点？我这儿全是你喘气的声儿。',
+          eerie: true
         }],
-        ['wait', 620],
-        ['glitch', 3],
-        ['error', 'Windows - 音频设备错误', '声卡静音失败，FM 93.14 正在强制推流。'],
-        ['wait', 660],
-        ['blackout', true],
-        ['sound', 'noise'],
-        ['glitch', 0],
-        ['wait', 360],
-        ['blackout', false],
-        ['bsod', {
-          code: '0x00000314 (0x20081016, 0x00009314, 0x00000314, 0x00000004)',
-          file: 'AUDIO_9314.SYS',
-          lines: [
-            '节点 #04（东河广电塔演播室）已锁定 93.14 MHz 载波。',
-            '当前在线听众：314 人（均来自已封闭历史网段）。'
-          ]
-        }],
-        ['wait', 2350],
-        ['titlecard', {
-          date: '2008-10-16  03:14',
-          title: '直播间明明已经静音了，可那 314 个听众，全都还在听你呼吸。',
-          subtitle: '第三季 EP09 完 · 下集《EP10 寄给电台的旧硬盘》'
-        }],
-        ['wait', 2300]
+        ['move', '#radio-post-1', 560, 0.88, 0.78],
+        ['focus', '#radio-post-1', 1.49, 760, 'slow'],
+        ['sound', 'heartbeat'],
+        ['wait', 3600]
       ]
     }
   ]
@@ -211,7 +191,7 @@ export const ep09: Episode = {
   seasonTitle: 'FM 93.14 午夜电台',
   era: '2008',
   title: '93.14 匿名点歌台',
-  tagline: '午夜电台直播页 · 林默点歌 · 周宇来信 · 导播玻璃人影',
+  tagline: '午夜电台直播页 · 林默点歌 · 周宇来信 · 导播玻璃人影 · 静音后的喘气声',
   aliases: ['s3e01'],
   show: ep09Show
 }

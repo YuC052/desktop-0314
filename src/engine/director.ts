@@ -311,7 +311,8 @@ export class Director {
           radio:{
             ...cur,
             listeners:a[1].listeners??cur.listeners,
-            live:a[1].live??cur.live
+            live:a[1].live??cur.live,
+            micMuted:a[1].micMuted??cur.micMuted
           }
         })
       }

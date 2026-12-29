@@ -19,9 +19,10 @@ main{display:flex;align-items:center;justify-content:center;background:#060709}
 .running,.clean,body:has(.clean){cursor:none!important}
 .clean *{cursor:none!important}
 .ghost{position:absolute;top:0;left:0;z-index:999999;pointer-events:none;filter:drop-shadow(1px 1.5px 1px #0006)}
-.ghost.hidden{opacity:0}
+.pointers.hidden,.ghost.remote:not(.split){visibility:hidden}
+.ghost.remote{filter:drop-shadow(1px 1px 1px #0009)}
 .ghost.down svg{transform:scale(.89);transform-origin:0 0}
-.ghost.hijacked{filter:drop-shadow(-3px 0 0 #ff1e3caa) drop-shadow(3px 0 0 #00e5ffaa) drop-shadow(1px 2px 1px #0009)}
+button[data-aim=held]{outline:1px dotted currentColor;outline-offset:-3px}
 .blackout-layer{position:absolute;inset:0;z-index:999985;background:#020305;pointer-events:none}
 .bsod-screen{position:absolute;inset:0;z-index:999990;background:#0000aa;color:#ffffff;padding:42px 46px;font:15px/23px 'Lucida Console','Courier New',SimSun,monospace;letter-spacing:.2px;display:flex;flex-direction:column;gap:16px}
 .tall .bsod-screen{padding:92px 30px 180px;font-size:14px;line-height:22px;gap:16px}

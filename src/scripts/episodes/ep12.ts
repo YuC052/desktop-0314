@@ -9,14 +9,14 @@ const ep12Assets: Props = {
     nick: '听雨',
     number: '402178691',
     face: 'cat',
-    signature: '为了林默、苏禾和陆沉，这次绝不退缩。',
+    signature: '林默、苏禾、陆沉，总得有人去把他们找回来。',
     status: '在线',
     ip: '10.14.4.17',
     location: '东河市 广电塔老楼(已断网)'
   },
   groups: [
     {
-      name: '天亮以前调查组',
+      name: '天亮以前',
       friends: [
         {
           id: 'xuyan',
@@ -88,7 +88,7 @@ const ep12Assets: Props = {
   notepad: {
     file: '周宇的调查笔记.txt',
     initial:
-      '=== 周宇 · 03:14 跨季线索整理 ===\nNODE-02 (2004)：东河二中三号机房 → 苏禾失联\nNODE-03 (2006)：东街星河网吧17号机 → 林默失联\nNODE-04 (2008)：广电塔午夜直播间 → 陆沉失联\n'
+      '周宇的笔记（广电塔老楼）\n02（2004）二中微机室 — 苏禾\n03（2006）星河网吧17号 — 林默\n04（2008）广电塔直播间 — 陆沉\n'
   },
   cmd: {
     initial:
@@ -113,159 +113,137 @@ export const ep12Show: Show = {
   scenes: [
     {
       title: '停播快讯',
-      duration: 9500,
+      duration: 9000,
       actions: [
-        ['titlecard', { date: '2008-10-19  03:10', title: '主播陆沉失联后，连夜走进断网演播室开机的人，是周宇', subtitle: '第三季 EP12 · 季终章《凌晨三点十四分的直播间》' }],
-        ['wait', 1950],
+        ['titlecard', { date: '2008-10-19  03:10', title: '陆沉失联次日，周宇连夜进了断网演播室', subtitle: '第三季 EP12 · 凌晨三点十四分的直播间' }],
+        ['wait', 1900],
         ['sound', 'noise'],
         ['titlecard', null],
         ['wait', 260],
-        ['move', '#ie .news h2', 600],
-        ['focus', '#ie .news h2', 1.6, 740, 'slow'],
-        ['wait', 820],
-        ['scroll', 110, 860],
+        ['move', '#ie .news h2', 580],
+        ['focus', '#ie .news h2', 1.6, 700, 'slow'],
+        ['wait', 700],
+        ['scroll', 110, 820],
         ['sound', 'heartbeat'],
-        ['wait', 1750],
-        ['reset', 620]
-      ]
-    },
-    {
-      title: '周宇的调查笔记',
-      duration: 10500,
-      actions: [
-        ['move', '#shortcut-notepad', 560],
-        ['click', 'double'],
-        ['open', 'notepad'],
-        ['wait', 320],
-        ['focus', '#notepad', 1.46, 680, 'out'],
-        ['wait', 520],
-        ['notepadType', '\n[03:11] 陆沉留下的纸条写着：05-病案库。\n', 72],
-        ['wait', 460],
-        ['notepadType', '[03:11] 东河市人民医院旧病案库——寂寞沙洲冷在那里值班？\n', 72],
-        ['sound', 'heartbeat'],
-        ['wait', 1200],
+        ['wait', 1700],
         ['reset', 580]
       ]
     },
     {
-      title: '双主角正式结盟',
-      duration: 8500,
+      title: '周宇的笔记',
+      duration: 9500,
       actions: [
-        ['alert', { from: 'xuyan', time: '03:12', text: '周宇！陆沉断电前把广电塔底层的加密档案全转给我了。' }],
+        ['move', '#shortcut-notepad', 540],
+        ['click', 'double'],
+        ['open', 'notepad'],
+        ['wait', 280],
+        ['focus', '#notepad', 1.46, 660, 'out'],
+        ['wait', 420],
+        ['notepadType', '\n[03:11] 话筒旁留着磁带，纸套上写着：05 病案库。\n', 64],
+        ['wait', 420],
+        ['notepadType', '[03:11] 市人民医院旧病案库——寂寞沙洲冷在那儿值夜班。\n', 64],
+        ['sound', 'heartbeat'],
+        ['wait', 1100],
+        ['reset', 540]
+      ]
+    },
+    {
+      title: '商量找人',
+      duration: 9000,
+      actions: [
+        ['alert', { from: 'xuyan', time: '03:12', text: '周宇，陆沉断电前把台账和录音全发给我了。' }],
         ['wait', 560],
-        ['move', '#tray-qq', 580],
+        ['move', '#tray-qq', 560],
         ['click'],
         ['chat', 'xuyan'],
-        ['shake', 320],
-        ['wait', 620],
-        ['message', { from: 'xuyan', time: '03:12', text: '林默、苏禾和陆沉都还在 03:14 同步层里！我买了明早回东河的火车票。' }],
-        ['wait', 1500],
-        ['message', { from: 'xuyan', time: '03:12', text: '明天我们一起去第五个节点——市医院旧病案库！' }],
-        ['focus', '#chat', 1.42, 700, 'slow'],
-        ['wait', 1400],
+        ['shake', 300],
+        ['wait', 600],
+        ['message', { from: 'xuyan', time: '03:12', text: '林默、苏禾、陆沉都没走远。我买了明早回东河的火车票。' }],
+        ['wait', 1600],
+        ['message', { from: 'xuyan', time: '03:12', text: '明早汇合，一起去市医院旧病案库找人。' }],
+        ['focus', '#chat', 1.42, 680, 'slow'],
+        ['wait', 1800],
+        ['reset', 540]
+      ]
+    },
+    {
+      title: '断网的直播间',
+      duration: 13500,
+      actions: [
+        ['open', 'ie'],
+        ['navigate', 'radio', 640],
+        ['sound', 'radio'],
+        ['glitch', 1],
+        ['radioState', { listeners: 4, live: true }],
+        ['wait', 260],
+        ['glitch', 0],
+        ['radioPost', {
+          author: '林默 · 苏禾 · 陆沉',
+          time: '03:13',
+          text: '周宇、许言，去市医院旧病案库查 1999 年的原始清单，我们都在门后。',
+          eerie: true
+        }],
+        ['move', '#radio-post-1', 540, 0.88, 0.78],
+        ['focus', '#radio-post-1', 1.49, 760, 'slow'],
+        ['wait', 3500],
+        ['radioPost', {
+          author: '沈砚',
+          time: '03:14',
+          song: '末班车 (1999母带)',
+          text: '七处旧址已亮 4/7。四位听众都在了——下一站？',
+          eerie: true
+        }],
+        ['sound', 'heartbeat'],
+        ['wait', 3800],
         ['reset', 560]
       ]
     },
     {
-      title: '断网自启的直播间',
-      duration: 10500,
-      actions: [
-        ['open', 'ie'],
-        ['navigate', 'radio', 680],
-        ['sound', 'radio'],
-        ['glitch', 1],
-        ['radioState', { listeners: 4, live: true }],
-        ['wait', 280],
-        ['glitch', 0],
-        ['radioPost', {
-          author: '林默 · 苏禾 · 陆沉 [NODE-02/03/04]',
-          time: '03:13',
-          text: '周宇、许言！去市医院旧病案库找 1999 年的原始清单，我们都在门后！',
-          eerie: true
-        }],
-        ['wait', 1100],
-        ['radioPost', {
-          author: '沈砚 [NODE-01 · 注册于 1999-03-14]',
-          time: '03:14',
-          song: '末班车 (1999母带)',
-          text: '七节点即将过半。欢迎新听众，下一站：东河市人民医院旧病案库。',
-          eerie: true
-        }],
-        ['move', '#radio-post-1', 560, 0.88, 0.78],
-        ['focus', '#radio-post-1', 1.72, 820, 'slow'],
-        ['sound', 'heartbeat'],
-        ['wait', 2500],
-        ['reset', 580]
-      ]
-    },
-    {
-      title: '第五节点唤醒',
-      duration: 11500,
-      actions: [
-        ['open', 'cmd'],
-        ['focus', '#cmd', 1.44, 620, 'out'],
-        ['cmdLine', '\n[NODE-01 远程下发指令]\n'],
-        ['cmdType', '> SYNC NODE-05 [市医院旧病案库] ... READY\n', 46],
-        ['wait', 480],
-        ['reset', 480],
-        ['open', 'chat'],
-        ['move', '#draft', 440, 0.15, 0.31],
-        ['click'],
-        ['focus', '#draft', 1.82, 580],
-        ['type', [
-          { spell: 'ni', words: ['你', '尼', '拟'] },
-          { spell: 'shi', words: ['是', '时', '事'] },
-          { spell: 'shui', words: ['谁', '水', '睡'], hold: 200 },
-          { pause: 260 },
-          { erase: 3 },
-          { pause: 180 },
-          { spell: 'xia', words: ['下', '夏', '吓'] },
-          { spell: 'yi', words: ['一', '以', '已'] },
-          { spell: 'zhan', words: ['站', '战', '占'], hold: 180 },
-          { literal: '？' }
-        ]],
-        ['hijack', '#send', 480],
-        ['click'],
-        ['send'],
-        ['reset', 460],
-        ['clock', '03:14'],
-        ['sound', 'knock']
-      ]
-    },
-    {
-      title: '未完待续 · 病案库',
+      title: '4/7 · 下一站？',
       duration: 9500,
       actions: [
+        ['open', 'cmd'],
+        ['focus', '#cmd', 1.44, 520, 'out'],
+        ['clock', '03:14'],
+        ['cmdLine', '\n[台账更新]\n'],
+        ['cmdType', '4/7 已连通 · 05 市医院旧病案库\n', 42],
+        ['wait', 600],
+        ['reset', 440],
+        ['chat', 'xuyan'],
+        ['move', '#draft', 420, 0.15, 0.31],
+        ['click'],
+        ['focus', '#draft', 1.82, 540],
+        ['type', [
+          { spell: 'ming', words: ['明', '名', '命'] },
+          { spell: 'zao', words: ['早', '找', '造'] },
+          { spell: 'yi', words: ['医', '一', '已'] },
+          { spell: 'yuan', words: ['院', '远', '原'] },
+          { spell: 'jian', words: ['见', '间', '件'], hold: 200 }
+        ]],
+        ['move', '#send', 380],
+        ['click'],
+        ['send'],
+        ['reset', 440]
+      ]
+    },
+    {
+      title: '给谁开的门',
+      duration: 9500,
+      actions: [
+        ['clock', '03:14'],
         ['tape', true],
-        ['glitch', 3],
-        ['av', {
-          title: '瑞星杀毒软件 2008 - 环网唤醒通知',
-          level: 'NODE-05 准备就绪',
-          threat: 'Ferryman.Node05.Wake',
-          file: 'C:\\FERRY\\NODE05_HOSPITAL.SYS',
-          detail: '目标地址：东河市人民医院旧病案库 17 号检索机。'
-        }],
-        ['wait', 720],
-        ['blackout', true],
-        ['sound', 'noise'],
-        ['glitch', 0],
-        ['wait', 420],
-        ['blackout', false],
-        ['bsod', {
-          code: '0x00000314 (0x19990314, 0x00000004, 0x00000005, 0x20090314)',
-          file: 'NODE05_WAKE_0314.SYS',
-          lines: [
-            '东河环网 4 / 7 节点已连通，NODE-01（沈砚）保持在线。',
-            '下一个 03:14 将在东河市人民医院旧病案库 17 号检索机亮屏。'
-          ]
-        }],
-        ['wait', 2600],
-        ['titlecard', {
-          date: '未完待续  ·  03:14 东河环网档案',
-          title: '四个节点已连通，三个节点仍在沉睡。下一站：市医院旧病案库。',
-          subtitle: '第三季 完 · 第四季《旧病案库 17 号检索机》长线连载筹备中'
-        }],
-        ['wait', 2600]
+        ['wait', 700],
+        ['alert', { from: 'night', time: '03:14', text: '你不是说明早才来吗？' }],
+        ['wait', 700],
+        ['move', '#tray-qq', 560],
+        ['click'],
+        ['chat', 'night'],
+        ['shake', 280],
+        ['wait', 1100],
+        ['message', { from: 'night', time: '03:14', text: '刚刚我给谁开的门？' }],
+        ['focus', '#chat', 1.48, 700, 'slow'],
+        ['sound', 'heartbeat'],
+        ['wait', 3800]
       ]
     }
   ]
@@ -278,7 +256,7 @@ export const ep12: Episode = {
   seasonTitle: 'FM 93.14 午夜电台',
   era: '2008',
   title: '凌晨三点十四分的直播间',
-  tagline: '第三季终章 · 周宇视角接棒 · 沈砚现身 · 唤醒第四季节点05',
+  tagline: '第三季终章 · 周宇接手 · 断网直播间四位听众 · 医院夜班的门',
   aliases: ['s3e04'],
   show: ep12Show
 }

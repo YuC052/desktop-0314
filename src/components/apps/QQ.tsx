@@ -105,6 +105,10 @@ export function Chat(){
       </aside>
     </div>
     <div className="chat-foot"><span>{s.typing?'智能 ABC 输入法':f.status==='离线'?'对方不在线，您可以发送离线消息。':''}</span>
-      <button onClick={()=>store.close('chat')}>关闭(C)</button><button id="send" onClick={()=>{store.send();d.audio.play('click',true)}}>发送(S)　▾</button></div>
+      <div id="chat-choice">
+        <button id="dismiss-chat" onClick={()=>store.close('chat')}>关闭(C)</button>
+        <button id="send" onClick={()=>{store.send();d.audio.play('click',true)}}>发送(S)　▾</button>
+      </div>
+    </div>
   </XPWindow>
 }

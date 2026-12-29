@@ -11,7 +11,7 @@ export const season2Archive: Props = {
     nick: '零点自习室',
     number: '18403142',
     face: 'star',
-    signature: '高三信息奥赛 · 机房值班中',
+    signature: '高三(4) 许言 · 机房值班中',
     status: '在线',
     ip: '10.14.0.17',
     location: '东河二中  三号微机室  17号机'
@@ -26,7 +26,7 @@ export const season2Archive: Props = {
           number: '20941703',
           face: 'flower',
           status: '隐身',
-          signature: '广播站试音带《末班车》未剪完',
+          signature: '录完《末班车》就把橡皮还你',
           ip: '10.14.0.17',
           location: '东河二中  三号微机室  17号机'
         },
@@ -146,17 +146,17 @@ export const season2Archive: Props = {
     entryTitle: '[加密随笔] 《末班车》试音带里多了一个声音',
     entryDate: '2004-11-14 03:14',
     entryLines: [
-      '昨晚我明明在宿舍睡觉，可桌面录音机自己录了四分钟底噪。',
-      '倒带听见一个男生一直在喊“星河网吧 17 号机”，我们学校附近有这家网吧吗？'
+      '昨晚我明明在宿舍睡觉，可桌上的录音机自己录了四分钟底噪。',
+      '倒带听见一个男生一直在喊“星河网吧 17 号机”——东街根本没有这家网吧啊。'
     ],
     albumTitle: '实验楼四楼_凌晨抓拍 (1)',
     visitors: [
       { name: '零点自习室', face: 'star', time: '02:44', note: '东河二中' },
       { name: '寂寞沙洲冷', face: 'moon', time: '02:51', note: '东河市 电信' },
-      { name: '渡口值班员', face: 'moon', time: '03:14', note: '来自 NODE-00', eerie: true }
+      { name: '渡口值班员', face: 'moon', time: '03:14', note: '来自 10.14.0.0', eerie: true }
     ],
     guestbook: [
-      { author: '小陈', time: '2004-11-13 22:08', text: '苏禾你今天晚自习怎么没来？班主任到处找你呢。' },
+      { author: '小陈', time: '2004-11-13 22:08', text: '苏禾你晚自习怎么没来？许言还在问你借他的橡皮呢。' },
       { author: '10.14.0.0', time: '2004-11-14 03:14', text: '四楼门已经打开了，下来取你的磁带。' }
     ]
   },
@@ -198,8 +198,8 @@ export const season2Archive: Props = {
         openApp: 'viewer',
         body: [
           '小许：',
-          '今晚不论你看到 17 号机屏幕上跳出什么文件，千万不要格式化 C:\\FERRY 或 D:\\FERRY_0314.GHO。',
-          '这批电脑下周就要移交封存。如果你听见四楼绿铁门有人敲玻璃，立刻拔掉耳机，不要回头看玻璃。'
+          '今晚不论你在 17 号机屏幕上看到什么文件，千万不要格式化 D:\\FERRY_0314.GHO。',
+          '这批电脑下周就要封存移交。如果你听见四楼绿铁门有人敲玻璃，立刻拔掉耳机，不要回头看玻璃。'
         ]
       },
       {

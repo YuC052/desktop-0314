@@ -185,7 +185,7 @@ export interface State {
   cmd: { text: string; typing: boolean }
   lan: { hosts: LanHost[]; messages: LanMessage[] }
   mail: { items: MailItem[]; selectedId: string }
-  radio: { listeners: number; live: boolean; posts: RadioPost[] }
+  radio: { listeners: number; live: boolean; micMuted: boolean; posts: RadioPost[] }
   his: { query: string; typing: boolean; records: HisRecord[]; selectedId: string }
   blackout: boolean; bsod: BSODState | null; titlecard: TitleCardState | null; hijacked: boolean
 }
@@ -216,7 +216,7 @@ export type Action =
   | ['lanMsg', LanMessage]
   | ['mailReceive', MailItem]
   | ['mailSelect', string]
-  | ['radioState', { listeners?: number; live?: boolean }]
+  | ['radioState', { listeners?: number; live?: boolean; micMuted?: boolean }]
   | ['radioPost', RadioPost]
   | ['hisQuery', string, number?]
   | ['hisAdd', HisRecord]

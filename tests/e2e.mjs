@@ -206,6 +206,12 @@ async function runFullEpisode(client, epId, aspect = '16:9') {
     hasBsod: Boolean(document.querySelector('#bsod')),
     hasTitleCard: Boolean(document.querySelector('#titlecard')),
     titleText: document.querySelector('#titlecard h1')?.textContent || '',
+    notepadText: document.querySelector('#notepad-text')?.value || '',
+    mailPreview: document.querySelector('#mail-preview')?.textContent || '',
+    lanLog: document.querySelector('#lan-log')?.textContent || '',
+    chatLog: document.querySelector('#chat')?.textContent || '',
+    hasRadioMic: Boolean(document.querySelector('#radio-mic')),
+    radioPost1: document.querySelector('#radio-post-1')?.textContent || '',
     imagesOk: [...document.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0)
   })`)
   assert.equal(end.fault, '', `${epId} ${aspect} 演出报错: ${end.fault}`)
@@ -286,7 +292,7 @@ async function run() {
       25000,
       'EP01 16:9 playthrough'
     )
-    assert.equal(await client.eval(`document.querySelectorAll('.dialog').length`), 7)
+    assert.equal(await client.eval(`document.querySelectorAll('.dialog').length`), 0)
 
     // Verify EP02 Qzone unclipped + EP04 finale regression
     await setSelectValue(client, '选择剧集', 'ep02')
@@ -345,11 +351,13 @@ async function run() {
       await client.screenshot('qa-s2-ep05-wide-mail.png')
     }
     const ep05Wide = await runFullEpisode(client, 'ep05', '16:9')
-    assert.equal(ep05Wide.hasTitleCard, true)
-    assert.match(ep05Wide.titleText, /铁门明明反锁着/)
+    assert.equal(ep05Wide.hasBsod, false)
+    assert.equal(ep05Wide.hasTitleCard, false)
+    assert.match(ep05Wide.lanLog, /橡皮/)
 
     const ep05Tall = await runFullEpisode(client, 'ep05', '9:16')
-    assert.equal(ep05Tall.hasTitleCard, true)
+    assert.equal(ep05Tall.hasBsod, false)
+    assert.equal(ep05Tall.hasTitleCard, false)
     if (saveShots) {
       await setSelectValue(client, '选择幕', '1')
       await sleep(140)
@@ -371,8 +379,9 @@ async function run() {
     }
 
     const ep06Wide = await runFullEpisode(client, 'ep06', '16:9')
-    assert.equal(ep06Wide.hasBsod, true)
-    assert.match(ep06Wide.titleText, /星河/)
+    assert.equal(ep06Wide.hasBsod, false)
+    assert.equal(ep06Wide.hasTitleCard, false)
+    assert.match(ep06Wide.mailPreview, /坐那儿的人也回来了/)
 
     // EP07: verify dynamic Qzone owner (苏禾/白鸽不回信, NOT hardcoded 听雨)
     await setViewport(client, 1440, 810)
@@ -393,12 +402,15 @@ async function run() {
     assert.equal(ep07Init.photoUnclipped, true, 'EP07 16:9 空间相册应完整不被裁切')
     if (saveShots) await client.screenshot('qa-s2-ep07-wide-qzone.png')
     const ep07Wide = await runFullEpisode(client, 'ep07', '16:9')
-    assert.equal(ep07Wide.hasBsod, true)
+    assert.equal(ep07Wide.hasBsod, false)
+    assert.equal(ep07Wide.hasTitleCard, false)
+    assert.match(ep07Wide.chatLog, /明天放学别/)
 
     // EP08 Season 2 Finale (16:9 + 9:16)
     const ep08Wide = await runFullEpisode(client, 'ep08', '16:9')
-    assert.equal(ep08Wide.hasBsod, true)
-    assert.match(ep08Wide.titleText, /午夜电台/)
+    assert.equal(ep08Wide.hasBsod, false)
+    assert.equal(ep08Wide.hasTitleCard, false)
+    assert.match(ep08Wide.notepadText, /93\.14/)
     if (saveShots) {
       await setSelectValue(client, '选择幕', '3')
       await sleep(140)
@@ -434,8 +446,10 @@ async function run() {
     assert.equal(ep09WideInit.listenersVisible, true)
 
     const ep09Wide = await runFullEpisode(client, 'ep09', '16:9')
-    assert.equal(ep09Wide.hasBsod, true)
-    assert.match(ep09Wide.titleText, /314/)
+    assert.equal(ep09Wide.hasBsod, false)
+    assert.equal(ep09Wide.hasTitleCard, false)
+    assert.equal(ep09Wide.hasRadioMic, true)
+    assert.match(ep09Wide.radioPost1, /喘气/)
     if (saveShots) {
       await setSelectValue(client, '选择幕', '0')
       await sleep(140)
@@ -459,10 +473,14 @@ async function run() {
     await runFullEpisode(client, 'ep09', '9:16')
 
     const ep10Wide = await runFullEpisode(client, 'ep10', '16:9')
-    assert.equal(ep10Wide.hasBsod, true)
+    assert.equal(ep10Wide.hasBsod, false)
+    assert.equal(ep10Wide.hasTitleCard, false)
+    assert.match(ep10Wide.notepadText, /三点十四/)
 
     const ep11Wide = await runFullEpisode(client, 'ep11', '16:9')
-    assert.equal(ep11Wide.hasBsod, true)
+    assert.equal(ep11Wide.hasBsod, false)
+    assert.equal(ep11Wide.hasTitleCard, false)
+    assert.match(ep11Wide.radioPost1, /话筒前还坐着一个人/)
     if (saveShots) {
       await setSelectValue(client, '选择幕', '1')
       await sleep(140)
@@ -484,9 +502,9 @@ async function run() {
     assert.equal(ep12Init.shortcutLabel, '周宇的调查笔记.txt')
 
     const ep12Wide = await runFullEpisode(client, 'ep12', '16:9')
-    assert.equal(ep12Wide.hasBsod, true)
-    assert.equal(ep12Wide.hasTitleCard, true)
-    assert.match(ep12Wide.titleText, /市医院旧病案库/)
+    assert.equal(ep12Wide.hasBsod, false)
+    assert.equal(ep12Wide.hasTitleCard, false)
+    assert.match(ep12Wide.chatLog, /刚刚我给谁开的门/)
     if (saveShots) {
       await setSelectValue(client, '选择幕', '3')
       await sleep(140)
@@ -498,7 +516,9 @@ async function run() {
     }
 
     const ep12Tall = await runFullEpisode(client, 'ep12', '9:16')
-    assert.equal(ep12Tall.hasTitleCard, true)
+    assert.equal(ep12Tall.hasBsod, false)
+    assert.equal(ep12Tall.hasTitleCard, false)
+    assert.match(ep12Tall.chatLog, /刚刚我给谁开的门/)
     if (saveShots) {
       await pressKey(client, 'h', 'KeyH', 72)
       await sleep(120)
