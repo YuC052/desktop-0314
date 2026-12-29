@@ -25,6 +25,8 @@ export type DesktopIconId =
   | 'game'
   | 'print'
   | 'audio'
+  | 'dialup'
+  | 'postoffice'
 
 export interface DesktopShortcut {
   id: string

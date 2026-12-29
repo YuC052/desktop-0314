@@ -9,12 +9,13 @@ export interface ValidationIssue {
   message: string
 }
 
-const VALID_APPS = new Set<AppId>(['ie', 'qq', 'chat', 'player', 'viewer', 'notepad', 'cmd', 'lan', 'mail', 'his', 'explorer', 'station'])
-const VALID_PAGES = new Set<Page>(['forum', 'news', 'missing', 'broken', 'qzone', 'radio', 'tianya'])
+const VALID_APPS = new Set<AppId>(['ie', 'qq', 'chat', 'player', 'viewer', 'notepad', 'cmd', 'lan', 'mail', 'his', 'explorer', 'station', 'dialup', 'postoffice'])
+const VALID_PAGES = new Set<Page>(['forum', 'news', 'missing', 'broken', 'qzone', 'radio', 'tianya', 'parcel'])
 const VALID_SOUNDS = new Set<Sound>([
   'qq', 'knock', 'key', 'click', 'double', 'error', 'noise', 'tape',
   'alarm', 'bsod', 'heartbeat', 'lan', 'radio', 'dialup', 'beeper', 'printer',
-  'train', 'cart', 'ring3', 'disconnect'
+  'train', 'cart', 'ring3', 'disconnect',
+  'lock', 'dialup163', 'voiceGirl', 'throatEn', 'hangup', 'ringback8s', 'throatSingle', 'fan'
 ])
 
 export function estimateActionMs(action: Action): number {
@@ -47,6 +48,7 @@ export function estimateActionMs(action: Action): number {
     case 'stationQuery':
       return Array.from(action[1]).length * Math.max(20, action[2] ?? 66)
     case 'stationPlayhead':
+    case 'postofficePlayhead':
       return Math.max(0, action[2])
     case 'zoom':
       return Math.max(0, action[4])

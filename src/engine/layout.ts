@@ -1,5 +1,5 @@
 import { cloneFileSystem } from '../desktop/filesystem'
-import type { AppId, Aspect, Box, Pane, Show, State, StationState } from './types'
+import type { AppId, Aspect, Box, DialupState, Pane, PostOfficeState, Show, State, StationState } from './types'
 export const sizes = {
   classic: {width:1024, height:768, frameWidth:1440, frameHeight:1080},
   wide: {width:1152, height:648, frameWidth:1920, frameHeight:1080},
@@ -17,7 +17,9 @@ export function layout(aspect:Aspect): Record<AppId,Box> {
       lan:{x:146,y:80,w:580,h:454}, mail:{x:98,y:40,w:658,h:562},
       his:{x:98,y:36,w:658,h:588},
       explorer:{x:102,y:46,w:654,h:540},
-      station:{x:98,y:36,w:656,h:586}
+      station:{x:98,y:36,w:656,h:586},
+      dialup:{x:584,y:428,w:404,h:244},
+      postoffice:{x:106,y:36,w:744,h:616}
     }
   }
   return aspect === 'wide' ? {
@@ -28,7 +30,9 @@ export function layout(aspect:Aspect): Record<AppId,Box> {
     lan:{x:176,y:66,w:564,h:404}, mail:{x:112,y:44,w:726,h:492},
     his:{x:108,y:40,w:738,h:512},
     explorer:{x:142,y:52,w:692,h:468},
-    station:{x:106,y:38,w:748,h:516}
+    station:{x:106,y:38,w:748,h:516},
+    dialup:{x:702,y:332,w:404,h:244},
+    postoffice:{x:112,y:34,w:760,h:548}
   } : {
     ie:{x:12,y:123,w:624,h:523}, qq:{x:382,y:660,w:250,h:449},
     player:{x:44,y:772,w:286,h:131}, chat:{x:30,y:357,w:588,h:455},
@@ -37,7 +41,9 @@ export function layout(aspect:Aspect): Record<AppId,Box> {
     lan:{x:24,y:198,w:600,h:446}, mail:{x:14,y:152,w:620,h:508},
     his:{x:12,y:144,w:624,h:524},
     explorer:{x:16,y:168,w:616,h:486},
-    station:{x:12,y:140,w:624,h:526}
+    station:{x:12,y:140,w:624,h:526},
+    dialup:{x:120,y:696,w:408,h:248},
+    postoffice:{x:12,y:136,w:624,h:560}
   }
 }
 export const people = (show:Show) => show.assets.groups.flatMap(g => g.friends)
@@ -90,6 +96,35 @@ export function initialState(show:Show,aspect:Aspect):State {
     nodesLit: stCfg?.nodesLit ?? 5,
     destNote: stCfg?.destNote ?? ''
   }
+  const duCfg = show.assets.dialup
+  const dialup: DialupState = {
+    title: duCfg?.title ?? '163 拨号网络 - 东河旧邮电局三楼',
+    number: duCfg?.number ?? '163（东河邮电专线 · 17席）',
+    user: duCfg?.user ?? 'postoffice17',
+    status: duCfg?.status ?? '准备拨号 163...',
+    connected: duCfg?.connected ?? false,
+    step: duCfg?.step ?? 0
+  }
+  const poCfg = show.assets.postoffice
+  const postoffice: PostOfficeState = {
+    title: poCfg?.title ?? '超级终端 - 东河旧邮电局三楼第17路转报席',
+    portLabel: poCfg?.portLabel ?? 'COM1 · 9600-8-N-1 · NODE-01',
+    mode: poCfg?.mode ?? 'hyperterm',
+    liveYear: poCfg?.liveYear ?? '2011',
+    liveDate: poCfg?.liveDate ?? '2011-01-07',
+    liveOfficer: poCfg?.liveOfficer ?? '沈砚',
+    archiveYear: poCfg?.archiveYear ?? '1999',
+    archiveDate: poCfg?.archiveDate ?? '1999-03-13',
+    archiveOfficer: poCfg?.archiveOfficer ?? '沈砚',
+    filePath: poCfg?.filePath ?? 'D:\\2006_未接转存\\给家里.wav',
+    recordingId: poCfg?.recordingId ?? 'REC-19990313-0314-17',
+    channel: poCfg?.channel ?? null,
+    playhead: poCfg?.playhead ?? 0,
+    caption: poCfg?.caption ?? '',
+    callStatus: poCfg?.callStatus ?? '未接',
+    visibleNodes: poCfg?.visibleNodes ?? 0,
+    nodesAligned: poCfg?.nodesAligned ?? false
+  }
   return {
     aspect, windows, top:init.windows.length, dialogs:[], clock:init.clock,
     messages:[...init.messages], friend:init.friend, ip:false, unread:'', draft:'', ime:null,
@@ -133,6 +168,10 @@ export function initialState(show:Show,aspect:Aspect):State {
       filesystem:fs
     },
     station,
+    dialup,
+    postoffice,
+    osTheme:'xp',
+    voiceCall:null,
     viewer:null,
     tremor:show.assets.desktopProfile?.typingHabit.baseTremor ?? 0,
     blackout:false, bsod:null, titlecard:null, hijacked:false

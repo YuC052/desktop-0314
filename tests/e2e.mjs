@@ -288,8 +288,8 @@ async function run() {
     assert.equal(initial.filmH, 1080, '默认 4:3 输出舞台高应为 1080')
     assert.equal(initial.rasterW, 1024, '默认 4:3 桌面逻辑宽应为 1024')
     assert.equal(initial.rasterH, 768, '默认 4:3 桌面逻辑高应为 768')
-    assert.equal(initial.epCount, 20, 'HUD 应提供完整五季 20 集切换列表')
-    assert.equal(initial.seasonGroups, 5, 'HUD 剧集下拉框应按五季分组')
+    assert.equal(initial.epCount, 21, 'HUD 应提供完整六季 21 集切换列表')
+    assert.equal(initial.seasonGroups, 6, 'HUD 剧集下拉框应按六季分组')
     assert.equal(initial.imagesLoaded, true)
 
     // Verify switching 4:3 -> 16:9 -> 9:16 -> 4:3 via HUD selector
@@ -314,7 +314,7 @@ async function run() {
       assert.ok(switched.deskClass.includes(val), `切换 ${val} 后 .desk 应带 ${val} 类`)
     }
 
-    if (scope !== 's5') {
+    if (scope !== 's5' && scope !== 's6') {
 
     // Regression: switch QQ tab + open IE menu, replay resets both
     await client.eval(`
@@ -689,6 +689,7 @@ async function run() {
     }
 
     // 5. Season 5 full verification in 4:3 default (EP17-EP20) + 16:9/9:16 switching
+    if (scope !== 's6') {
     await setViewport(client, 1440, 1080)
     await navigate(client, `${baseUrl}?ep=s5e01`)
     const ep17Init = await client.eval(`(() => {
@@ -930,8 +931,117 @@ async function run() {
     const ep20Tall = await runFullEpisode(client, 'ep20', '9:16')
     assert.equal(ep20Tall.hasBsod, false)
     assert.match(ep20Tall.chatLog, /不听我给我妈打电话/)
+    }
 
-    // 6. Standalone file:// HTML smoke check in 4:3 default + 16:9/9:16 switching across all 5 seasons
+    // 6. Season 6 EP21 verification (XP -> Win98 switch, 56-day parcel, 8s dual-ear send/recv, 03:14 3-node align)
+    await setViewport(client, 1440, 1080)
+    await navigate(client, `${baseUrl}?ep=s6e01`)
+    const ep21Init = await client.eval(`(() => {
+      const film = document.querySelector('#film').getBoundingClientRect();
+      const f01 = document.querySelector('#shortcut-xy-01')?.getBoundingClientRect();
+      const fSuhe = document.querySelector('#shortcut-suhe-folder')?.getBoundingClientRect();
+      const qq = document.querySelector('#qq')?.getBoundingClientRect();
+      const clock = document.querySelector('#clock')?.getBoundingClientRect();
+      return {
+        url: location.search,
+        aspect: document.querySelector('[aria-label="选择画幅"]')?.value || '',
+        meLabel: document.querySelector('.qq-user b')?.textContent || '',
+        zhouyuText: document.querySelector('#friend-zhouyu')?.textContent || '',
+        isWin98: document.querySelector('.desk')?.classList.contains('win98') || false,
+        allInFilm: Boolean(f01 && fSuhe && qq && clock && f01.left >= film.left && qq.right <= film.right + 1 && clock.bottom <= film.bottom + 1)
+      };
+    })()`)
+    assert.match(ep21Init.url, /ep=ep21/, '别名 ?ep=s6e01 应自动解析为 ep21')
+    assert.equal(ep21Init.aspect, 'classic', 'EP21 默认应以 4:3 打开')
+    assert.equal(ep21Init.meLabel, '许言（零点自习室）')
+    assert.equal(ep21Init.zhouyuText, '周宇（听雨）')
+    assert.equal(ep21Init.isWin98, false, 'EP21 开场应为许言 XP 笔记本而非直接进入 Win98')
+    assert.equal(ep21Init.allInFilm, true)
+
+    if (saveShots) {
+      await setSelectValue(client, '播放倍速', '4')
+      // Beat 1: Xu Yan XP + Zhou Yu alert
+      await pressKey(client, 'h', 'KeyH', 72)
+      await pressKey(client, 'r', 'KeyR', 82)
+      await waitUntil(client, `(document.querySelector('#chat')?.textContent || '').includes('今天才到')`, 8000, 'EP21 Zhou Yu msg')
+      await sleep(160)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s6-ep21-01-xuyan-xp.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Beat 2: 56-day parcel query scrolled up to 2010-11-12 with voice call connected
+      await waitUntil(client, `Boolean(document.querySelector('#ie:not([hidden])')) && (document.querySelector('.webpage')?.scrollTop ?? 0) > 200`, 10000, 'EP21 parcel scrolled down')
+      await waitUntil(client, `Boolean(document.querySelector('#parcel-earliest')) && (document.querySelector('.webpage')?.scrollTop ?? 999) <= 2 && Boolean(document.querySelector('#voice-pill'))`, 10000, 'EP21 parcel top')
+      await sleep(100)
+      await pressKey(client, ' ', 'Space', 32)
+      const parcelCheck = await client.eval(`({
+        count: document.querySelector('#parcel-count')?.textContent || '',
+        earliest: document.querySelector('#parcel-earliest')?.textContent || ''
+      })`)
+      assert.match(parcelCheck.count, /56/)
+      assert.match(parcelCheck.earliest, /2010-11-12.*收件人已代收/)
+      await client.screenshot('qa-s6-ep21-02-parcel56.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Beat 3: Gray Windows 98 + HyperTerminal 2011 / 1999 both Shen Yan
+      await waitUntil(client, `document.querySelector('.desk')?.classList.contains('win98') && Boolean(document.querySelector('#po-hyperterm')) && Boolean(document.querySelector('#dialup[hidden]'))`, 12000, 'EP21 Win98 HyperTerminal')
+      await sleep(320)
+      await pressKey(client, ' ', 'Space', 32)
+      const termCheck = await client.eval(`({
+        col2011: document.querySelector('#po-col-2011')?.textContent || '',
+        col1999: document.querySelector('#po-col-1999')?.textContent || ''
+      })`)
+      assert.match(termCheck.col2011, /实时线路.*2011.*沈砚/)
+      assert.match(termCheck.col1999, /当班记录.*1999.*沈砚/)
+      await client.screenshot('qa-s6-ep21-03-win98-term.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Beat 4: Send channel at 00:04 male throat-clear
+      await waitUntil(client, `(document.querySelector('#po-caption')?.textContent || '').includes('嗯，收到了')`, 12000, 'EP21 send 4s')
+      await sleep(160)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s6-ep21-04-send-4s.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Beat 5: Recv channel ringback + status "未接"
+      await waitUntil(client, `(document.querySelector('#po-caption')?.textContent || '').includes('经过第 4 秒接缝')`, 12000, 'EP21 recv 4s')
+      await sleep(180)
+      await pressKey(client, ' ', 'Space', 32)
+      const recvStatus = await client.eval(`document.querySelector('#po-call-status')?.textContent || ''`)
+      assert.match(recvStatus, /未接/)
+      await client.screenshot('qa-s6-ep21-05-recv-missed.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Beat 6: Back to Xu Yan XP -> Zhou Yu chat window open with "刚才那声“嗯”，是我。"
+      await waitUntil(client, `!document.querySelector('.desk')?.classList.contains('win98') && Boolean(document.querySelector('#chat:not([hidden])')) && (document.querySelector('#chat')?.textContent || '').includes('刚才那声')`, 12000, 'EP21 Zhou Yu recognize')
+      await sleep(180)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s6-ep21-06-zhouyu-en.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Beat 7: 03:14 3-node waveform alignment
+      await waitUntil(client, `Boolean(document.querySelector('#po-node-list.aligned'))`, 12000, 'EP21 03:14 align')
+      await sleep(220)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s6-ep21-07-0314-align.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
+
+    const ep21Classic = await runFullEpisode(client, 'ep21', '4:3')
+    assert.equal(ep21Classic.hasBsod, false)
+    assert.equal(ep21Classic.hasTitleCard, false)
+    const ep21EndDom = await client.eval(`({
+      isWin98: document.querySelector('.desk')?.classList.contains('win98') || false,
+      aligned: Boolean(document.querySelector('#po-node-list.aligned')),
+      nodesText: document.querySelector('#po-node-list')?.textContent || ''
+    })`)
+    assert.equal(ep21EndDom.isWin98, true, 'EP21 结尾应停在旧邮电局 Win98 终端三轨重合画面')
+    assert.equal(ep21EndDom.aligned, true, 'EP21 结尾三条波形应同步亮起重合')
+    assert.match(ep21EndDom.nodesText, /2006 星河网吧.*2008 午夜电台.*2009 市医院/)
+    await runFullEpisode(client, 'ep21', '16:9')
+    await runFullEpisode(client, 'ep21', '9:16')
+
+    // 7. Standalone file:// HTML smoke check in 4:3 default + 16:9/9:16 switching across all 6 seasons
     const previewFile = resolve(root, 'outputs/0314-Preview.html')
     assert.ok(existsSync(previewFile), 'outputs/0314-Preview.html 不存在，请先运行 npm run build:all')
     await setViewport(client, 1440, 1080)
@@ -949,7 +1059,7 @@ async function run() {
     assert.equal(standaloneEp01.aspect, 'classic', '离线单页默认画幅应为 4:3')
     assert.equal(standaloneEp01.filmW, 1440)
     assert.equal(standaloneEp01.filmH, 1080)
-    assert.equal(standaloneEp01.epCount, 20)
+    assert.equal(standaloneEp01.epCount, 21)
     assert.equal(standaloneEp01.imagesOk, true)
     assert.equal(standaloneEp01.fault, '')
 
@@ -959,7 +1069,7 @@ async function run() {
       assert.equal(await client.eval(`document.querySelector('.desk')?.classList.contains('${nextAspect}')`), true)
     }
 
-    for (const target of ['ep05', 'ep09', 'ep13', 'ep17', 'ep18', 'ep19', 'ep20']) {
+    for (const target of ['ep05', 'ep09', 'ep13', 'ep17', 'ep20', 'ep21']) {
       await setSelectValue(client, '选择剧集', target)
       await sleep(220)
       const check = await client.eval(`({
@@ -972,7 +1082,7 @@ async function run() {
 
     assert.deepEqual(errors, [], `检测到页面控制台或运行时错误:\n${errors.join('\n')}`)
     console.log(
-      `E2E PASS: All 5 Seasons (scope=${scope}, default 4:3 1024x768/1440x1080 + 16:9/9:16 switching + S5 framing/playhead/key-zoom + standalone file:// OK), 0 console/page errors.`
+      `E2E PASS: All 6 Seasons (scope=${scope}, default 4:3 1024x768/1440x1080 + 16:9/9:16 + S6 EP21 XP->Win98/Parcel56/DualEar/Align + standalone file:// OK), 0 console/page errors.`
     )
   } finally {
     client?.close()

@@ -184,6 +184,18 @@ const icons={
     <path d="M3 20l15-2 4-4 23-3-3 26L4 43z" fill={u('gold')} stroke="#a75c07"/>
     <circle cx="32" cy="31" r="9" fill={u('aqua')} stroke="#154d8f" strokeWidth="2"/>
     <path d="M38 37l6 6" stroke="#154d8f" strokeWidth="3.5" strokeLinecap="round"/>
+  </g>,
+  dialup:<g strokeLinejoin="round">
+    <rect x="6" y="25" width="36" height="14" rx="2" fill={u('steel')} stroke="#38445c" strokeWidth="1.6"/>
+    <circle cx="13" cy="32" r="2.2" fill="#4ce364"/><circle cx="20" cy="32" r="2.2" fill="#ffe159"/>
+    <path d="M27 32h10" stroke="#485978" strokeWidth="2.4"/>
+    <path d="M12 19c4-7 20-7 24 0l3 4-7 2-3-4h-10l-3 4-7-2z" fill={u('gold')} stroke="#7c4a08" strokeWidth="1.5"/>
+  </g>,
+  postoffice:<g strokeLinejoin="round">
+    <rect x="5" y="6" width="38" height="28" rx="2" fill={u('steel')} stroke="#343d52" strokeWidth="1.7"/>
+    <rect x="9" y="10" width="30" height="20" fill="#0d1e16" stroke="#1e3d2d" strokeWidth="1.3"/>
+    <path d="M13 17h10M13 22h16M13 26h8" stroke="#5ff09a" strokeWidth="2"/>
+    <path d="M16 35h16l4 7H12z" fill={u('steel')} stroke="#3d4963" strokeWidth="1.4"/>
   </g>
 } satisfies Record<string,ReactNode>
 

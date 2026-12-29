@@ -399,6 +399,26 @@ export class Director {
           patch({station:{...cur,audioPlayhead:from+(to-from)*p}})
         })
       }
+      case 'osTheme':
+        return patch({osTheme:a[1]})
+      case 'voiceCall':
+        return patch({voiceCall:a[1]})
+      case 'dialupUpdate':{
+        const cur=store.get().dialup
+        return patch({dialup:{...cur,...a[1]}})
+      }
+      case 'postofficeUpdate':{
+        const cur=store.get().postoffice
+        return patch({postoffice:{...cur,...a[1]}})
+      }
+      case 'postofficePlayhead':{
+        const from=store.get().postoffice.playhead
+        const to=a[1]
+        return c.tween(a[2],p=>{
+          const cur=store.get().postoffice
+          patch({postoffice:{...cur,playhead:from+(to-from)*p}})
+        })
+      }
       case 'blackout':return patch({blackout:a[1]})
       case 'bsod':
         if(a[1])this.sound('bsod')

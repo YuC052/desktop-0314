@@ -11,6 +11,8 @@ import { MailClient } from '../apps/MailClient'
 import { HisArchive } from '../apps/HisArchive'
 import { Explorer } from '../apps/Explorer'
 import { StationDesk } from '../apps/StationDesk'
+import { DialupWindow } from '../apps/DialupWindow'
+import { PostOfficeDesk } from '../apps/PostOfficeDesk'
 import { useStage } from '../context'
 import { ErrorDialog } from './Window'
 import { Icon,type IconKey } from './Icon'
@@ -47,6 +49,13 @@ export function Desktop(){
     if(sc.app) launch(sc.app, sc.page)
   }
   const profile=assets.desktopProfile
+  const isWin98=s.osTheme==='win98'
+  const alt=isWin98?assets.altDesktop:undefined
+  const activeShortcuts=alt?.shortcuts ?? profile?.shortcuts
+  const activeWallpaper=alt ? (alt.wallpaper ? 'url("'+alt.wallpaper+'")' : 'none') : 'url("'+assets.wallpaper+'")'
+  const activeBgTint=alt?.wallpaperTint ?? profile?.wallpaperTint
+  const activeBadge=alt?.machineBadge ?? profile?.machineBadge
+  const activeStartUser=alt?.startUser ?? profile?.startUser ?? assets.me.nick
   const shortcuts:[IconKey,string,AppId,Page?,string?][]=baseShortcuts.map((item,i)=>
     i===2&&assets.desktopSlot
       ?[assets.desktopSlot.app,assets.desktopSlot.label,assets.desktopSlot.app,undefined,assets.desktopSlot.domId]
@@ -67,16 +76,20 @@ export function Desktop(){
     mail:(assets.mail?.folder ?? '收件箱')+' - '+mailClient,
     his:assets.his?.title ?? 'HIS 病案检索终端',
     explorer:activeFolder?.name ?? '我的电脑',
-    station:s.station.title
+    station:s.station.title,
+    dialup:s.dialup.title ?? '163 拨号网络',
+    postoffice:s.postoffice.title
   }
   const startItems:[AppId,string,Page?][]=[
-    ['ie','Internet Explorer',assets.tianya?'tianya':'forum'],
+    ['ie','Internet Explorer',assets.parcel?'parcel':assets.tianya?'tianya':'forum'],
     assets.tianya
       ?['ie','天涯社区 · 莲蓬鬼话','tianya']
       :assets.radio
         ?['ie','FM 93.14 午夜电台','radio']
         :['ie',assets.qzone?.owner ?? 'QQ 空间','qzone'],
     ['ie',assets.news.site,'news'],
+    ...(assets.postoffice?[['postoffice',s.postoffice.title] as [AppId,string]]:[]),
+    ...(assets.dialup?[['dialup','163 拨号网络'] as [AppId,string]]:[]),
     ...(assets.station?[['station',s.station.title] as [AppId,string]]:[]),
     ...(profile?[['explorer','我的文档'] as [AppId,string]]:[]),
     ...(assets.his?[['his','HIS 病案检索终端'] as [AppId,string]]:[]),
@@ -87,14 +100,14 @@ export function Desktop(){
     ['qq',assets.qqTitle ?? '腾讯QQ'],
     ['player','千千静听']
   ]
-  return <div className={'desk '+s.aspect} style={{backgroundColor:profile?.wallpaperTint,backgroundImage:'url("'+assets.wallpaper+'")'}}
+  return <div className={'desk '+s.aspect+(isWin98?' win98':'')} style={{backgroundColor:activeBgTint,backgroundImage:activeWallpaper}}
     onPointerDown={e=>{
       if(e.target===e.currentTarget)select(-1)
       if(s.start&&!(e.target as Element).closest('.start-menu,.start-btn'))store.patch({start:false})
     }}>
-    {profile ? (
-      <div className={'shortcuts profile-shortcuts '+(profile.kind==='personal'?'personal':'public')}>
-        {profile.shortcuts.map((sc,i)=>{
+    {activeShortcuts ? (
+      <div className={'shortcuts profile-shortcuts '+(isWin98?'public':profile?.kind==='personal'?'personal':'public')}>
+        {activeShortcuts.map((sc,i)=>{
           const style=s.aspect!=='tall'&&sc.col!==undefined&&sc.row!==undefined
             ?{position:'absolute' as const,left:6+sc.col*86+(sc.jitterX??0),top:8+sc.row*76+(sc.jitterY??0)}
             :undefined
@@ -116,15 +129,15 @@ export function Desktop(){
         </button>})}
       </div>
     )}
-    <Browser/><Friends/><Chat/><Notepad/><CommandPrompt/><LanMessenger/><MailClient/><HisArchive/><Explorer/><StationDesk/><Player/><Viewer/>
+    <Browser/><Friends/><Chat/><Notepad/><CommandPrompt/><LanMessenger/><MailClient/><HisArchive/><Explorer/><StationDesk/><DialupWindow/><PostOfficeDesk/><Player/><Viewer/>
     {s.dialogs.map(x=><ErrorDialog key={x.id} data={x}/>)}
     {s.start&&<div className="start-menu">
-      <header><Icon name="windows" size={31}/>{profile?.startUser ?? assets.me.nick}</header>
+      <header><Icon name="windows" size={31}/>{activeStartUser}</header>
       {startItems.map(([id,label,page])=>
         <button key={label} onClick={()=>launch(id,page)}><Icon name={id} size={23}/>{label}</button>)}
     </div>}
     <footer className="taskbar">
-      <button className="start-btn" onClick={()=>store.patch({start:!s.start})}><Icon name="windows" size={24}/>开始</button>
+      <button className="start-btn" onClick={()=>store.patch({start:!s.start})}><Icon name="windows" size={isWin98?18:24}/>开始</button>
       <div className="quick">
         <button title="显示桌面" onClick={()=>{
           const some=Object.values(s.windows).some(w=>w.open&&!w.mini)
@@ -134,18 +147,21 @@ export function Desktop(){
         <button title="千千静听" onClick={()=>launch('player')}><Icon name="player" size={17}/></button>
       </div>
       <div className="tasks">
-        {(['ie','qq','chat','explorer','station','his','lan','mail','notepad','cmd','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
+        {(['ie','qq','chat','postoffice','dialup','explorer','station','his','lan','mail','notepad','cmd','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
           const w=s.windows[id],active=!w.mini&&w.z===store.front()
           return <button key={id} className={active?'pressed':''} onClick={()=>active?store.pane(id,{mini:true}):store.open(id)}>
             <Icon name={id==='chat'?'qq':id}/><span>{labels[id]}</span></button>
         })}
       </div>
-      {profile?.machineBadge&&<span id="machine-badge" className="machine-badge" title={profile.machineLabel}>{profile.machineBadge}</span>}
+      {s.voiceCall?.connected&&<span id="voice-pill" className="voice-pill" title="许言与周宇 QQ 语音保持接通">
+        <Icon name="volume" size={13}/>{s.voiceCall.speakerOut?'旁机外放':'QQ 语音'}：{s.voiceCall.withLabel}
+      </span>}
+      {activeBadge&&<span id="machine-badge" className="machine-badge" title={profile?.machineLabel}>{activeBadge}</span>}
       <span className="lang">CH</span>
       <div className="tray">
         <i>‹</i><Icon name="network" size={17}/><Icon name="volume" size={16}/>
-        <button id="tray-qq" title={s.unread?'您有新的消息':'腾讯QQ'} className={s.unread?'notify':''}
-          onClick={()=>s.unread?store.chat(s.unread):store.open('qq')}><Icon name="qq" size={18}/></button>
+        {!isWin98&&<button id="tray-qq" title={s.unread?'您有新的消息':'腾讯QQ'} className={s.unread?'notify':''}
+          onClick={()=>s.unread?store.chat(s.unread):store.open('qq')}><Icon name="qq" size={18}/></button>}
         <time id="clock" title={d.show.initial.date}>{s.clock}</time>
       </div>
     </footer>

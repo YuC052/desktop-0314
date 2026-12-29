@@ -20,7 +20,15 @@ const durations: Record<Sound, number> = {
   train: 1.05,
   cart: 1.15,
   ring3: 1.55,
-  disconnect: 0.42
+  disconnect: 0.42,
+  lock: 0.38,
+  dialup163: 2.35,
+  voiceGirl: 3.6,
+  throatEn: 3.1,
+  hangup: 0.34,
+  ringback8s: 7.85,
+  throatSingle: 0.82,
+  fan: 3.8
 }
 
 type Route = { node: AudioBufferSourceNode; gain: GainNode }
@@ -43,6 +51,14 @@ function soundGain(name: Sound): number {
     : name === 'cart' ? 0.68
     : name === 'ring3' ? 0.56
     : name === 'disconnect' ? 0.66
+    : name === 'lock' ? 0.78
+    : name === 'dialup163' ? 0.56
+    : name === 'voiceGirl' ? 0.62
+    : name === 'throatEn' ? 0.78
+    : name === 'hangup' ? 0.74
+    : name === 'ringback8s' ? 0.58
+    : name === 'throatSingle' ? 0.82
+    : name === 'fan' ? 0.48
     : 0.78
 }
 
@@ -589,6 +605,135 @@ function synth(ctx: BaseAudioContext, name: Sound) {
           0.14 * pulse(0, 1760, 26) +
           0.42 * pulse(0.115, 587.3, 14, 0.01) +
           0.14 * pulse(0.115, 1174.6, 22)
+        break
+      }
+      case 'lock': {
+        // Heavy metal door-latch release + hollow wooden door-frame click
+        v =
+          0.52 * pulse(0.01, 1420, 72, 0.75, -420) +
+          0.46 * pulse(0.045, 220, 24, 0.35, -75) +
+          0.34 * pulse(0.15, 2180, 95, 0.65, -520)
+        break
+      }
+      case 'dialup163': {
+        // 163 dial-up modem carrier handshake with 2 short crisp DTMF keypad beeps embedded inside
+        const env = Math.min(1, t * 25) * Math.min(1, Math.max(0, (2.35 - t) * 8))
+        let dtmf = 0
+        if (t >= 0.22 && t < 0.35) {
+          dtmf = 0.36 * (Math.sin(tau * 697 * t) + Math.sin(tau * 1209 * t))
+        } else if (t >= 0.48 && t < 0.61) {
+          dtmf = 0.36 * (Math.sin(tau * 770 * t) + Math.sin(tau * 1477 * t))
+        }
+        let carrier = 0
+        if (t >= 0.72 && t < 1.35) {
+          const f = t < 1.05 ? 1400 : 2100
+          carrier = 0.24 * Math.sin(tau * f * t) + 0.14 * Math.sin(tau * (f * 1.25) * t)
+        } else if (t >= 1.35) {
+          carrier = (mid - low) * 0.36 + 0.15 * Math.sin(tau * 1850 * t) * Math.sin(tau * 38 * t)
+        } else {
+          carrier = 0.08 * Math.sin(tau * 450 * t) + (mid - low) * 0.06
+        }
+        v = (dtmf + carrier) * env
+        break
+      }
+      case 'voiceGirl': {
+        // Telephone-band cassette-filtered gentle 4-syllable speech cadence ("妈，到站了") + line hiss
+        const syllables: readonly (readonly [number, number, number])[] = [
+          [0.32, 0.42, 278],
+          [1.12, 0.36, 264],
+          [1.62, 0.38, 252],
+          [2.16, 0.48, 240]
+        ]
+        let voice = 0
+        for (const [start, dur, f0] of syllables) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const se = Math.sin((Math.PI * a) / dur) ** 0.75
+            const vibrato = f0 * (1 + 0.012 * Math.sin(tau * 5.2 * a))
+            voice += (
+              0.28 * Math.sin(tau * vibrato * a) +
+              0.16 * Math.sin(tau * vibrato * 2.0 * a) +
+              0.09 * Math.sin(tau * vibrato * 3.0 * a) +
+              (mid - low) * 0.08
+            ) * se
+          }
+        }
+        const hiss = (mid - low) * 0.09 + 0.025 * Math.sin(tau * 50 * t)
+        v = voice + hiss
+        break
+      }
+      case 'throatEn': {
+        // Exact 00:04 cue: soft male throat-clear (0.02-0.34s) followed by calm low telephone response ("嗯，收到了")
+        let s = 0
+        // Two tight breathy vocal-fold bursts for soft throat-clear
+        for (const [start, dur] of [[0.02, 0.12], [0.18, 0.15]] as const) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const e = Math.sin((Math.PI * a) / dur)
+            const rasp = (mid - low) * 0.48 + 0.24 * Math.sin(tau * 136 * a) + 0.16 * Math.sin(tau * 272 * a)
+            s += rasp * e * 0.95
+          }
+        }
+        // Low calm male response syllables ("嗯，收到了")
+        for (const [start, dur, f0] of [
+          [0.64, 0.36, 128],
+          [1.22, 0.32, 134],
+          [1.64, 0.32, 126],
+          [2.04, 0.38, 118]
+        ] as const) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const e = Math.sin((Math.PI * a) / dur) ** 0.8
+            s += (
+              0.30 * Math.sin(tau * f0 * a) +
+              0.17 * Math.sin(tau * f0 * 2.0 * a) +
+              0.08 * Math.sin(tau * f0 * 3.0 * a) +
+              (mid - low) * 0.06
+            ) * e
+          }
+        }
+        v = s + (mid - low) * 0.07
+        break
+      }
+      case 'throatSingle': {
+        // Exact single unified throat-clear motif heard once when all 3 node waveforms lock at 03:14
+        let s = 0
+        for (const [start, dur] of [[0.04, 0.12], [0.20, 0.16]] as const) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const e = Math.sin((Math.PI * a) / dur)
+            s += ((mid - low) * 0.52 + 0.26 * Math.sin(tau * 136 * a) + 0.16 * Math.sin(tau * 272 * a)) * e
+          }
+        }
+        v = s + (mid - low) * 0.04 * Math.exp(-t * 3.5)
+        break
+      }
+      case 'hangup': {
+        // Analog handset switch-hook mechanical "咔哒" + line cut thump
+        v =
+          0.54 * pulse(0.01, 1860, 88, 0.9, -620) +
+          0.42 * pulse(0.055, 420, 42, 0.55, -180) +
+          0.26 * pulse(0.11, 120, 26, 0.2)
+        break
+      }
+      case 'ringback8s': {
+        // Authentic 8-second Chinese PSTN 450Hz ringback tone (steady across 00:04 splice, unanswered)
+        let ring = 0
+        for (const start of [0.1, 2.8, 5.5]) {
+          const a = t - start
+          if (a >= 0 && a < 1.0) {
+            const env = Math.min(1, a * 80) * Math.min(1, (1.0 - a) * 80)
+            ring += (0.34 * Math.sin(tau * 450 * a) + 0.05 * Math.sin(tau * 900 * a)) * env
+          }
+        }
+        const line = (mid - low) * 0.045 + 0.018 * Math.sin(tau * 50 * t)
+        v = ring + line
+        break
+      }
+      case 'fan': {
+        // Quiet old server-room cooling fan low-pass airflow + faint 50/100Hz power transformer hum
+        const env = Math.min(1, t * 2.5) * Math.min(1, Math.max(0, (3.8 - t) * 2.0))
+        v = (low * 0.42 + (mid - low) * 0.08 + 0.055 * Math.sin(tau * 50 * t) + 0.028 * Math.sin(tau * 100 * t)) * env
         break
       }
       case 'tape': {

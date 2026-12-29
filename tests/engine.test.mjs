@@ -39,10 +39,10 @@ async function loadTsModules() {
 
 const mod = await loadTsModules()
 
-test('all 20 registered episodes across Seasons 1-5 pass static preflight validation with exact 60s budget', () => {
-  assert.equal(mod.episodes.length, 20, '应注册完整五季共 20 集剧本 (EP01-EP20)')
-  assert.equal(mod.seasons.length, 5, '应注册 5 个季分组 (S1-S5)')
-  assert.deepEqual(mod.seasons.map(s => s.episodes.length), [4, 4, 4, 4, 4])
+test('all 21 registered episodes across Seasons 1-6 pass static preflight validation with exact 60s budget', () => {
+  assert.equal(mod.episodes.length, 21, '应注册完整六季共 21 集剧本 (EP01-EP21)')
+  assert.equal(mod.seasons.length, 6, '应注册 6 个季分组 (S1-S6)')
+  assert.deepEqual(mod.seasons.map(s => s.episodes.length), [4, 4, 4, 4, 4, 1])
 
   for (const ep of mod.episodes) {
     const issues = mod.validateShow(ep.show)
@@ -80,9 +80,13 @@ test('all 20 registered episodes across Seasons 1-5 pass static preflight valida
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep19').show).includes('#shortcut-suhe-folder'))
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep20').show).includes('#shortcut-linmo-folder'))
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep20').show).includes('#station-confirm-all'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep21').show).includes('#parcel-earliest'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep21').show).includes('#postoffice'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep21').show).includes('#po-btn-send'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep21').show).includes('#po-btn-recv'))
 })
 
-test('findEpisode resolves by id, code, season aliases (s1e01-s5e04), case-insensitively, and falls back safely', () => {
+test('findEpisode resolves by id, code, season aliases (s1e01-s6e01), case-insensitively, and falls back safely', () => {
   assert.equal(mod.findEpisode().id, 'ep01')
   assert.equal(mod.findEpisode('ep02').id, 'ep02')
   assert.equal(mod.findEpisode('EP03').id, 'ep03')
@@ -95,6 +99,8 @@ test('findEpisode resolves by id, code, season aliases (s1e01-s5e04), case-insen
   assert.equal(mod.findEpisode('S4E04').id, 'ep16')
   assert.equal(mod.findEpisode('s5e01').id, 'ep17')
   assert.equal(mod.findEpisode('S5E04').id, 'ep20')
+  assert.equal(mod.findEpisode('s6e01').id, 'ep21')
+  assert.equal(mod.findEpisode('EP21').id, 'ep21')
   assert.equal(mod.findEpisode('  Ep14 ').id, 'ep14')
   assert.equal(mod.findEpisode('non-existent').id, 'ep01')
 })
@@ -168,6 +174,44 @@ test('validateShow flags duration overflow, unknown friend, invalid IME pick, em
   assert.equal(mod.estimateActionMs(['cmdType', 'whoami\n', 70]), 490)
   assert.equal(mod.estimateActionMs(['hisQuery', '1999-03-14', 66]), 660)
   assert.equal(mod.estimateActionMs(['stationPlayhead', 4, 2800]), 2800)
+  assert.equal(mod.estimateActionMs(['postofficePlayhead', 4, 4000]), 4000)
+})
+
+test('EP21 encodes 56 daily parcel records, exact 8s dual-ear timing, 4s male cue, and Win98 postoffice bounds', () => {
+  const ep21 = mod.findEpisode('s6e01').show
+  const parcel = ep21.assets.parcel
+  assert.equal(parcel.itemNote, '邮电三楼')
+  assert.equal(parcel.shippedDate, '2010-11-12')
+  assert.equal(parcel.totalCount, 56)
+  assert.equal(parcel.records.length, 56)
+  assert.equal(parcel.records[0].date, '2010-11-12')
+  assert.ok(parcel.records.every(r => r.status === '收件人已代收'))
+
+  // Scene 4 ("送出") must be exact 8000ms with throatEn triggered at exact 4000ms
+  const sceneSend = ep21.scenes[3]
+  assert.equal(sceneSend.duration, 8000)
+  let elapsedBeforeThroat = 0
+  for (const a of sceneSend.actions) {
+    if (a[0] === 'sound' && a[1] === 'throatEn') break
+    elapsedBeforeThroat += mod.estimateActionMs(a)
+  }
+  assert.equal(elapsedBeforeThroat, 4000, 'EP21 送出通道男声清嗓子应在精确第 4000ms 进入')
+
+  // Scene 5 ("来话") must be 10000ms (2s switch incl. >=500ms silence + 8s ringback)
+  const sceneRecv = ep21.scenes[4]
+  assert.equal(sceneRecv.duration, 10000)
+  assert.equal(sceneRecv.actions[0][0], 'wait')
+  assert.ok(sceneRecv.actions[0][1] >= 500, 'EP21 换边前应保留至少半秒静音')
+  let elapsedBeforeRing = 0
+  for (const a of sceneRecv.actions) {
+    if (a[0] === 'sound' && a[1] === 'ringback8s') break
+    elapsedBeforeRing += mod.estimateActionMs(a)
+  }
+  assert.equal(elapsedBeforeRing, 2000, 'EP21 来话 8 秒回铃音应在换边满 2000ms 后启动')
+
+  const classic = mod.layout('classic')
+  assert.ok(classic.postoffice.x >= 94 && classic.postoffice.x + classic.postoffice.w <= 1024)
+  assert.ok(classic.dialup.x + classic.dialup.w <= 1024 && classic.dialup.y + classic.dialup.h <= 768 - mod.barHeight)
 })
 
 test('4:3 classic aspect defines 1024x768 desktop / 1440x1080 export without overlapping left icons, right QQ, or taskbar clock', () => {
@@ -333,18 +377,26 @@ test('AudioBus capture mode records exact oneshot cues (including lan/radio/dial
   bus.play('cart', false, 5200)
   bus.play('ring3', false, 5500)
   bus.play('disconnect', false, 5800)
+  bus.play('lock', false, 5850)
+  bus.play('dialup163', false, 5900)
+  bus.play('throatEn', false, 5920)
+  bus.play('ringback8s', false, 5940)
+  bus.play('throatSingle', false, 5960)
+  bus.play('fan', false, 5980)
   bus.tape(true, true, 4.2, 5000)
   bus.play('bsod', false, 6000)
   bus.clear(6500)
 
   const rec = bus.getRecording()
-  assert.equal(rec.oneshots.length, 10)
+  assert.equal(rec.oneshots.length, 16)
   assert.deepEqual(rec.oneshots[0], { timeMs: 1250, name: 'lan' })
   assert.deepEqual(rec.oneshots[5], { timeMs: 4800, name: 'train' })
   assert.deepEqual(rec.oneshots[6], { timeMs: 5200, name: 'cart' })
   assert.deepEqual(rec.oneshots[7], { timeMs: 5500, name: 'ring3' })
   assert.deepEqual(rec.oneshots[8], { timeMs: 5800, name: 'disconnect' })
-  assert.deepEqual(rec.oneshots[9], { timeMs: 6000, name: 'bsod' })
+  assert.deepEqual(rec.oneshots[9], { timeMs: 5850, name: 'lock' })
+  assert.deepEqual(rec.oneshots[14], { timeMs: 5980, name: 'fan' })
+  assert.deepEqual(rec.oneshots[15], { timeMs: 6000, name: 'bsod' })
   assert.equal(rec.tapeSegments.length, 2)
 })
 
@@ -370,7 +422,8 @@ test('render.mjs resolveEpisodeSpecs and resolveAspectList support 4:3 default, 
   assert.deepEqual(resolveEpisodeSpecs('S3', catalog), ['ep09', 'ep10', 'ep11', 'ep12'])
   assert.deepEqual(resolveEpisodeSpecs('s4', catalog), ['ep13', 'ep14', 'ep15', 'ep16'])
   assert.deepEqual(resolveEpisodeSpecs('s5', catalog), ['ep17', 'ep18', 'ep19', 'ep20'])
-  assert.deepEqual(resolveEpisodeSpecs('ep05-ep07,s2e01,S5E04', catalog), ['ep05', 'ep06', 'ep07', 'ep20'])
+  assert.deepEqual(resolveEpisodeSpecs('s6', catalog), ['ep21'])
+  assert.deepEqual(resolveEpisodeSpecs('ep05-ep07,s2e01,S5E04,s6e01', catalog), ['ep05', 'ep06', 'ep07', 'ep20', 'ep21'])
   assert.throws(() => resolveEpisodeSpecs('s9', catalog), /未找到第 9 季/)
   assert.throws(() => resolveEpisodeSpecs('ep99', catalog), /未知剧集标识/)
 

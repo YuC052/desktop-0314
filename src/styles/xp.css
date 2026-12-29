@@ -12,6 +12,119 @@
 .profile-shortcuts span{max-width:80px;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .machine-badge{flex:none;font:11px/18px SimSun,Tahoma,sans-serif;color:#e6f2ff;background:#164ea8;border:1px solid #4c86df;border-radius:2px;padding:0 6px;margin-right:6px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tall .machine-badge{max-width:136px;padding:0 4px}
+.voice-pill{flex:none;display:inline-flex;align-items:center;gap:4px;font:11px/18px SimSun,Tahoma,sans-serif;color:#e6ffe8;background:#1a6e34;border:1px solid #59c977;border-radius:2px;padding:0 6px;margin-right:5px;white-space:nowrap}
+/* Windows 98 Classic Gray Theme (Post Office 3F Terminal) */
+.desk.win98{background-color:#5f676d;background-image:none}
+.desk.win98 .window{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;box-shadow:inset 1px 1px #dfdfdf,inset -1px -1px #808080,2px 2px 0 #0004}
+.desk.win98 .window.inactive{background:#c0c0c0;border-color:#dfdfdf #404040 #404040 #dfdfdf}
+.desk.win98 .caption{height:22px;border-radius:0;padding:0 3px 0 5px;background:linear-gradient(90deg,#000080,#1084d0);box-shadow:none;color:#fff}
+.desk.win98 .inactive .caption{background:linear-gradient(90deg,#7f7f7f,#b5b5b5);color:#dfdfdf}
+.desk.win98 .caption>b{font:bold 12px/16px SimSun,Tahoma,sans-serif;text-shadow:none}
+.desk.win98 .caption-controls button{width:16px;height:14px;border-radius:0;background:#c0c0c0;border:1px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #808080}
+.desk.win98 .caption-controls button.close{background:#c0c0c0}
+.desk.win98 .caption-controls button.close:before,.desk.win98 .caption-controls button.close:after{top:1px;left:6px;width:2px;height:10px;background:#000}
+.desk.win98 .caption-controls button.min:before{width:6px;height:2px;left:4px;bottom:2px;background:#000}
+.desk.win98 .caption-controls button.maximize:before,.desk.win98 .caption-controls button.restore:before,.desk.win98 .caption-controls button.restore:after{width:8px;height:6px;left:2px;top:2px;border-color:#000}
+.desk.win98 .window-body{margin:2px;background:#c0c0c0}
+.desk.win98 .taskbar{background:#c0c0c0;border-top:2px solid #fff;box-shadow:none;color:#000}
+.desk.win98 .start-btn{width:68px;height:24px;margin-left:3px;border-radius:0;padding:0 4px;background:#c0c0c0;color:#000;font:bold 12px SimSun,sans-serif;letter-spacing:0;text-shadow:none;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #808080}
+.desk.win98 .quick{width:64px}
+.desk.win98 .quick:before,.desk.win98 .quick:after{background:#808080;width:1px;border-right:1px solid #fff}
+.desk.win98 .tasks button{height:23px;border-radius:0;color:#000;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:none}
+.desk.win98 .tasks .pressed{background:#d4d0c8;border-color:#404040 #fff #fff #404040;font-weight:bold}
+.desk.win98 .machine-badge{background:#b4b4b4;color:#111;border:1px inset #808080;border-radius:0}
+.desk.win98 .voice-pill{background:#23572f;color:#e6ffe9;border:1px solid #0d3616;border-radius:0}
+.desk.win98 .lang{background:#000080;color:#fff;margin-right:6px}
+.desk.win98 .tray{height:24px;margin-right:3px;background:#c0c0c0;color:#000;text-shadow:none;border:1px solid;border-color:#808080 #fff #fff #808080;box-shadow:none;min-width:96px;padding:0 8px}
+.desk.win98 .tray>i{display:none}
+.desk.win98 #clock{color:#000;font:12px Tahoma,SimSun,sans-serif}
+/* 163 Dial-Up Dialog */
+.du-body{flex:1;padding:10px 12px;display:flex;flex-direction:column;gap:9px;background:#c0c0c0;color:#111;font:12px/18px SimSun,Tahoma,sans-serif}
+.du-head{display:flex;align-items:center;gap:10px}
+.du-icon-box{width:44px;height:44px;background:#dcdcdc;display:flex;align-items:center;justify-content:center;flex:none}
+.du-meta strong{display:block;font:bold 13px/18px SimSun;color:#000080}
+.du-meta span{display:block;font:11px/16px Tahoma,SimSun;color:#333}
+.du-rows{background:#fff;padding:7px 9px;display:flex;flex-direction:column;gap:4px}
+.du-row{display:flex;align-items:center;gap:6px}
+.du-row>span{color:#444;flex:none}
+.du-row code{font:bold 12px 'Courier New',SimSun,monospace;color:#111}
+.du-dialing{color:#8f4a00}
+.du-ok{color:#0f6b24}
+.du-led-bar{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:4px}
+.du-led{display:inline-flex;align-items:center;gap:4px;font:11px Tahoma,SimSun;color:#333}
+.du-led i{width:8px;height:8px;border-radius:50%;background:#6b6b6b;border:1px solid #333}
+.du-led.on i{background:#f0c419;box-shadow:0 0 4px #f0c419}
+.du-led.ok i{background:#34c759;box-shadow:0 0 5px #34c759}
+.du-btn{margin-left:auto;min-width:74px;height:23px;padding:0 10px;font:12px SimSun;color:#000}
+/* Post Office 3F HyperTerminal & Dual-Ear Monitor */
+.po-menu{height:22px;background:#c0c0c0;border-bottom:1px solid #808080}
+.po-menu button{padding:1px 6px;color:#000}
+.po-port{margin-left:auto;padding-right:6px;font:11px 'Courier New',monospace;color:#222}
+.po-voice-bar{flex:none;display:flex;align-items:center;gap:6px;padding:3px 9px;background:#10291c;border-bottom:1px solid #2b6e49;color:#d6ffe3;font:12px/16px SimSun}
+.po-voice-live{margin-left:auto;color:#6cff9a;font:bold 11px SimSun}
+.po-body{flex:1;min-height:0;padding:8px 10px;display:flex;flex-direction:column;gap:8px;background:#c0c0c0;overflow-y:auto}
+.po-body.po-dark{background:#0c141c;color:#dcebe3}
+.po-term-banner{display:flex;justify-content:space-between;align-items:center;padding:5px 9px;background:#0a1912;border:1px solid #2c5c44;color:#9df7be;font:bold 13px/18px SimSun,'Courier New',monospace}
+.po-term-banner code{font-size:11px;color:#ffd97d}
+.po-split{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0}
+.po-col{background:#091410;color:#bce8cc;padding:9px 11px;display:flex;flex-direction:column;gap:6px;font:12px/18px SimSun,'Courier New',monospace}
+.po-col header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #27543e;padding-bottom:5px;margin-bottom:2px}
+.po-col header strong{font:bold 16px/20px SimSun;color:#fff}
+.po-badge{padding:1px 6px;font:bold 10px Tahoma;letter-spacing:.6px;border:1px solid}
+.po-badge.live{background:#124d26;border-color:#53e383;color:#c8ffd9}
+.po-badge.arch{background:#4d3510;border-color:#e0ab43;color:#ffebc2}
+.po-kv{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #1e3d2d;padding-bottom:3px}
+.po-kv span{color:#7eb092}
+.po-kv code{color:#e6fff0;font-family:'Courier New',SimSun,monospace}
+.po-officer{margin:4px 0;padding:8px 10px;background:#10241b;border:1px solid #3c7d5b;display:flex;justify-content:space-between;align-items:center}
+.po-officer small{color:#9fd4b3;font-size:12px}
+.po-officer b{font:bold 20px/22px SimSun;color:#ffe680;letter-spacing:3px}
+.po-log{margin-top:auto;padding-top:6px;border-top:1px solid #1e3d2d;font:11px/16px 'Courier New',monospace;color:#6ca384}
+.po-log .po-hl{color:#ffe27a;font-weight:bold}
+.po-rec-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;background:#070e14;border:1px solid #29465c;font:12px/18px SimSun}
+.po-rec-head small{color:#84a9c4}
+.po-rec-head code{font:bold 12px 'Courier New',SimSun,monospace;color:#d8f0ff}
+.po-rec-id strong{font:bold 13px 'Courier New',monospace;color:#ffd978;letter-spacing:.5px}
+.po-meter-bar{display:flex;justify-content:space-between;align-items:center;padding:3px 8px;background:#0a131c;border:1px solid #233c4f;font:12px/18px SimSun}
+.po-meter-bar .ch-send{color:#7bffb2}
+.po-meter-bar .ch-recv{color:#7bd8ff}
+.po-ruler{margin:0 8px}
+.po-scope{flex:1;min-height:146px;background:#071017;padding:7px 8px;display:flex;flex-direction:column;gap:5px}
+.po-scope-tag{display:flex;justify-content:space-between;font:11px/15px Tahoma,SimSun;color:#8cb8d6}
+.po-splice-note{color:#ff8f96;font-weight:bold}
+.po-wave-bars{height:108px;min-height:108px}
+.po-wave-bars i.po-unplayed{opacity:.3}
+.po-wave-bars i.po-throat-bar,.po-node-wave i.po-throat-bar{background:#ff6972!important;box-shadow:0 0 6px #ff5c6688}
+.po-zone-labels{display:flex;justify-content:space-between;font:11px/14px 'Courier New',SimSun,monospace;color:#7da4bf}
+.po-zone-mid{color:#ff8f96;font-weight:bold}
+.po-caption-box{background:#09131c;color:#f5fbff;padding:8px 11px;font:bold 14px/20px SimSun;min-height:38px;display:flex;align-items:center}
+.po-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 9px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;color:#000}
+.po-radio-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.po-ch-btn{min-width:86px;height:28px;padding:0 12px;font:bold 13px/24px SimSun;color:#000;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.po-ch-btn.active{border-color:#404040 #fff #fff #404040;background:#d8e6f5;box-shadow:inset 1px 1px #808080}
+.po-ch-btn.active.send .po-radio-dot{color:#0e7a34}
+.po-ch-btn.active.recv .po-radio-dot{color:#0b55a8}
+.po-rule-hint{font:11px SimSun;color:#333}
+.po-call-status{padding:4px 10px;background:#1a222b;border:1px solid #404040;color:#d6e4f0;font:12px/18px SimSun;white-space:nowrap}
+.po-call-status.missed{background:#3b0d12;border-color:#c9323f;color:#ffd4d8}
+.po-call-status.missed b{color:#ff6e78;font-size:14px}
+.po-align-tag{padding:2px 8px;background:#162838;border:1px solid #355873;color:#9cd4f5;font:bold 11px SimSun}
+.po-align-tag.locked{background:#471118;border-color:#ff5c66;color:#ffe0e3}
+.po-compare-ruler-row{display:grid;grid-template-columns:138px 1fr;gap:8px;align-items:end;padding:0 9px;flex:none}
+.po-ruler-col-label{font:11px/18px SimSun;color:#7da4bf;padding-bottom:2px}
+.po-compare-ruler{margin:0}
+.po-node-list{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.po-node-row{display:grid;grid-template-columns:138px 1fr;gap:8px;align-items:center;padding:6px 8px;background:#08121a;border:1px solid #264257;transition:opacity .25s ease}
+.po-node-row.hidden-row{opacity:.14}
+.po-node-row.lit{border-color:#ff6b74;background:#14131c;box-shadow:inset 0 0 0 1px #ff5c6655}
+.po-node-meta b{display:block;font:bold 13px/18px SimSun;color:#e8f6ff}
+.po-node-meta small{display:block;font:11px/15px 'Courier New',SimSun,monospace;color:#82aac4}
+.po-node-row.lit .po-node-meta b{color:#ffe082}
+.po-node-wave{height:60px;min-height:60px;flex:none}
+.po-lock-band{position:absolute;top:0;bottom:0;left:50%;width:9.5%;background:#ff5c6633;border-left:2px solid #ff5c66;border-right:2px solid #ffd257;pointer-events:none;z-index:3}
+.po-status{display:flex;justify-content:space-between;align-items:center;height:21px;flex:none;background:#c0c0c0;border-top:1px solid #808080;padding:0 8px;font:11px Tahoma,SimSun;color:#111}
+.tall .po-split{grid-template-columns:1fr}
+.tall .po-node-row,.tall .po-compare-ruler-row{grid-template-columns:112px 1fr}
 /* XP Explorer */
 .exp-menu{height:22px}.exp-menu button{padding:2px 6px}
 .exp-tools{height:28px;gap:3px}.exp-tools button{height:23px;padding:1px 6px}

@@ -226,6 +226,55 @@ function TianyaPage(){
     <p className="ty-end"><a onClick={()=>store.scroll(0)}>返回顶部</a>　|　<a onClick={()=>d.browse('tianya')}>返回{t.board}</a>　　©1999-{t.year ?? '2009'} 天涯社区 Tianya.cn</p>
   </div>
 }
+function ParcelPage(){
+  const {assets:{parcel},d}=useStage()
+  const p=parcel ?? {
+    siteTitle:'中国邮政 · 国内给据邮件跟踪查询',
+    trackingNo:'XA 1999 0314 2010',
+    itemNote:'邮电三楼',
+    sender:'陈建国（东河老邮电宿舍）',
+    shippedDate:'2010-11-12',
+    arrivedDate:'2011-01-07',
+    totalCount:56,
+    records:[]
+  }
+  return <div className="parcel-page" id="parcel-page">
+    <div className="pc-topbar">
+      <span><b>中国邮政 CHINA POST</b> · 国内给据邮件跟踪查询系统</span>
+      <div><a onClick={()=>d.browse('parcel')}>重新查询</a> | <a onClick={()=>d.browse('news')}>东河新闻</a></div>
+    </div>
+    <div className="pc-summary">
+      <div className="pc-sum-row">
+        <div><span>邮件号码：</span><code>{p.trackingNo}</code></div>
+        <div><span>包裹备注：</span><b className="pc-note">{p.itemNote}</b></div>
+        <div><span>寄出日期：</span><b>{p.shippedDate}</b></div>
+      </div>
+      <div className="pc-sum-row">
+        <div><span>寄件人：</span><span>{p.sender}</span></div>
+        <div><span>到件日期：</span><span>{p.arrivedDate}</span></div>
+        <div><span>投递记录：</span><b className="pc-count" id="parcel-count">共 {p.totalCount} 条投递记录</b></div>
+      </div>
+    </div>
+    <div className="pc-table-wrap">
+      <table className="pc-table">
+        <thead>
+          <tr>
+            <th style={{width:'26%'}}>日期 / 时间</th>
+            <th style={{width:'42%'}}>经转局 / 投递班</th>
+            <th style={{width:'32%'}}>投递状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {p.records.map((r,i)=><tr key={r.date+'-'+i} id={i===0?'parcel-earliest':i===p.records.length-1?'parcel-latest':undefined} className={i===0?'earliest':''}>
+            <td><code>{r.date}</code> <small>{r.time}</small></td>
+            <td>{r.location}</td>
+            <td className="pc-status">{r.status}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
 function WebPage(){
   const {assets:{news,brokenText},d,s}=useStage()
   switch(s.web.page){
@@ -233,6 +282,7 @@ function WebPage(){
     case 'qzone':return <Qzone/>
     case 'radio':return <RadioPage/>
     case 'tianya':return <TianyaPage/>
+    case 'parcel':return <ParcelPage/>
     case 'news':return <div className="news">
       <h1>{news.site}</h1><div className="news-nav"><a onClick={()=>d.browse('forum')}>首页</a>　|　东河新闻　|　社会民生　|　教育　|　服务　|　分类信息</div>
       <h2>{news.title}</h2><div className="news-date">{news.date}　　来源：{news.site}</div>
@@ -258,7 +308,7 @@ export function Browser(){
   const content=useRef<HTMLDivElement>(null)
   useEffect(()=>{setMenu('');setStatus('')},[s.revision])
   useLayoutEffect(()=>{setAddress(site.url);setMenu('')},[site.url])
-  useLayoutEffect(()=>{if(content.current)content.current.scrollTop=scroll},[scroll,page,s.aspect])
+  useLayoutEffect(()=>{if(content.current)content.current.scrollTop=scroll},[scroll,page,s.aspect,s.windows.ie.open,s.windows.ie.mini])
   function go(){
     const key=(Object.keys(assets.web) as Page[]).find(p=>assets.web[p]?.url===address)
     d.browse(key??'missing')

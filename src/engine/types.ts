@@ -1,14 +1,17 @@
 import type { DesktopProfile } from '../desktop/profiles'
 import type { VirtualFileSystem } from '../desktop/filesystem'
+import type { DesktopShortcut } from '../desktop/shortcuts'
 
-export type AppId = 'ie' | 'qq' | 'chat' | 'player' | 'viewer' | 'notepad' | 'cmd' | 'lan' | 'mail' | 'his' | 'explorer' | 'station'
+export type AppId = 'ie' | 'qq' | 'chat' | 'player' | 'viewer' | 'notepad' | 'cmd' | 'lan' | 'mail' | 'his' | 'explorer' | 'station' | 'dialup' | 'postoffice'
 export type Aspect = 'classic' | 'wide' | 'tall'
+export type OsTheme = 'xp' | 'win98'
 export type Glitch = 0 | 1 | 2 | 3
 export type Sound =
   | 'qq' | 'knock' | 'key' | 'click' | 'double' | 'error' | 'noise' | 'tape'
   | 'alarm' | 'bsod' | 'heartbeat' | 'lan' | 'radio' | 'dialup' | 'beeper' | 'printer'
   | 'train' | 'cart' | 'ring3' | 'disconnect'
-export type Page = 'forum' | 'news' | 'missing' | 'broken' | 'qzone' | 'radio' | 'tianya'
+  | 'lock' | 'dialup163' | 'voiceGirl' | 'throatEn' | 'hangup' | 'ringback8s' | 'throatSingle' | 'fan'
+export type Page = 'forum' | 'news' | 'missing' | 'broken' | 'qzone' | 'radio' | 'tianya' | 'parcel'
 export type Face = 'boy' | 'girl' | 'cat' | 'flower' | 'sun' | 'dog' | 'moon' | 'duck' | 'star'
 export type Presence = '在线' | '离开' | '离线' | '隐身'
 export interface Point { x: number; y: number }
@@ -225,6 +228,87 @@ export interface ExplorerState {
   reopenCounts: Record<string, number>
   filesystem?: VirtualFileSystem
 }
+export interface ParcelRecord {
+  date: string
+  time: string
+  location: string
+  status: string
+  eerie?: boolean
+}
+export interface ParcelData {
+  siteTitle: string
+  trackingNo: string
+  itemNote: string
+  sender: string
+  shippedDate: string
+  arrivedDate: string
+  totalCount: number
+  records: ParcelRecord[]
+}
+export interface DialupData {
+  title?: string
+  number: string
+  user: string
+  status: string
+  connected?: boolean
+  step?: number
+}
+export interface DialupState extends DialupData {
+  connected: boolean
+  step: number
+}
+export type PostOfficeMode = 'hyperterm' | 'dualear' | 'compare'
+export type PostOfficeChannel = 'send' | 'recv' | null
+export interface PostOfficeData {
+  title?: string
+  portLabel?: string
+  mode?: PostOfficeMode
+  liveYear?: string
+  liveDate?: string
+  liveOfficer?: string
+  archiveYear?: string
+  archiveDate?: string
+  archiveOfficer?: string
+  filePath?: string
+  recordingId?: string
+  channel?: PostOfficeChannel
+  playhead?: number
+  caption?: string
+  callStatus?: string
+  visibleNodes?: number
+  nodesAligned?: boolean
+}
+export interface PostOfficeState {
+  title: string
+  portLabel: string
+  mode: PostOfficeMode
+  liveYear: string
+  liveDate: string
+  liveOfficer: string
+  archiveYear: string
+  archiveDate: string
+  archiveOfficer: string
+  filePath: string
+  recordingId: string
+  channel: PostOfficeChannel
+  playhead: number
+  caption: string
+  callStatus: string
+  visibleNodes: number
+  nodesAligned: boolean
+}
+export interface VoiceCallState {
+  withLabel: string
+  speakerOut: boolean
+  connected: boolean
+}
+export interface AltDesktopConfig {
+  wallpaper?: string
+  wallpaperTint?: string
+  machineBadge?: string
+  startUser?: string
+  shortcuts: DesktopShortcut[]
+}
 export interface Props {
   me: Profile
   qqTitle?: string
@@ -236,8 +320,12 @@ export interface Props {
   qzone?: QzoneData
   radio?: RadioData
   tianya?: TianyaData
+  parcel?: ParcelData
   his?: HisData
   station?: StationData
+  dialup?: DialupData
+  postoffice?: PostOfficeData
+  altDesktop?: AltDesktopConfig
   desktopProfile?: DesktopProfile
   notepad?: { file: string; initial: string }
   cmd?: { initial: string }
@@ -277,6 +365,10 @@ export interface State {
   his: { query: string; typing: boolean; records: HisRecord[]; selectedId: string }
   explorer: ExplorerState
   station: StationState
+  dialup: DialupState
+  postoffice: PostOfficeState
+  osTheme: OsTheme
+  voiceCall: VoiceCallState | null
   viewer: ViewerMedia | null
   tremor: number
   blackout: boolean; bsod: BSODState | null; titlecard: TitleCardState | null; hijacked: boolean
@@ -321,6 +413,11 @@ export type Action =
   | ['stationQuery', string, number?]
   | ['stationUpdate', Partial<StationState>]
   | ['stationPlayhead', number, number]
+  | ['osTheme', OsTheme]
+  | ['voiceCall', VoiceCallState | null]
+  | ['dialupUpdate', Partial<DialupState>]
+  | ['postofficeUpdate', Partial<PostOfficeState>]
+  | ['postofficePlayhead', number, number]
   | ['blackout', boolean]
   | ['bsod', BSODState | null]
   | ['titlecard', TitleCardState | null]

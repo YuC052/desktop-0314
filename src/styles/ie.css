@@ -187,3 +187,23 @@
 #radio-mic[aria-pressed=true]{color:#fee1a1;border-style:inset;background:#101a27}
 .rd-post p{font-size:14px;line-height:20px}
 .rd-post-head b{font-size:13px}
+/* China Post 2010 Parcel Tracking Page */
+.parcel-page{background:#f7faf7;color:#1b261d;min-height:100%;font:12px/1.5 SimSun,serif;padding-bottom:14px}
+.pc-topbar{display:flex;justify-content:space-between;align-items:center;height:28px;padding:0 12px;background:linear-gradient(#1b7a3d,#11592b);color:#effff3;border-bottom:2px solid #e6b82e}
+.pc-topbar a{color:#d4ffe0}
+.pc-summary{margin:8px 10px;padding:8px 10px;background:#fff;border:1px solid #8eb89c;display:flex;flex-direction:column;gap:5px}
+.pc-sum-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pc-sum-row span{color:#4b6352}
+.pc-sum-row code{font:bold 12px 'Courier New',monospace;color:#124d26}
+.pc-note{color:#9e1818;background:#fff0f0;border:1px solid #d99595;padding:0 5px}
+.pc-count{color:#12592c}
+.pc-table-wrap{padding:0 10px}
+.pc-table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;border:1px solid #96b8a0}
+.pc-table th{position:sticky;top:0;background:linear-gradient(#e9f5ec,#d2ead8);border:1px solid #96b8a0;padding:4px 8px;text-align:left;color:#144724;font-weight:bold}
+.pc-table td{border:1px solid #d6e4da;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-table td code{font:bold 12px 'Courier New',monospace;color:#1c2d21}
+.pc-table td small{color:#5e7062;font:11px Tahoma}
+.pc-table tbody tr:nth-child(even){background:#f8fbf9}
+.pc-table tbody tr.earliest{background:#fff5d6}
+.pc-table tbody tr.earliest td{border-top:2px solid #c99220;border-bottom:2px solid #c99220}
+.pc-status{font-weight:bold;color:#a8151d}
