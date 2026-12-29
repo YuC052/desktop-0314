@@ -256,6 +256,141 @@
 .wide .po-1999-scope{min-height:132px}
 .wide .po-1999-bars{height:92px;min-height:92px}
 .wide .po-1999-caption{min-height:38px;padding:7px 10px;font-size:14px}
+/* EP23: Night-Duty Loopback, Thermal Fax Notice, Trial Table, Independent Dual VU Meters & Win98 Overlays */
+.po-park-zone{position:absolute;right:54px;top:332px;width:16px;height:16px;pointer-events:none}
+.wide .po-park-zone{right:138px;top:256px}
+.tall .po-park-zone{right:92px;top:676px}
+.oicq-toast{position:absolute;right:14px;bottom:38px;width:360px;z-index:99990;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset 1px 1px #dfdfdf,inset -1px -1px #808080,2px 3px 6px #0006;color:#111}
+.wide .oicq-toast{right:10px;bottom:42px;width:276px}
+.tall .oicq-toast{right:16px;bottom:44px;width:380px}
+.oicq-toast header{display:flex;align-items:center;gap:5px;height:21px;padding:0 6px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font:bold 12px/18px SimSun}
+.oicq-toast header span{margin-left:auto;font:11px 'Courier New',monospace;color:#ffe680}
+.oicq-toast-body{margin:3px;padding:8px 10px;background:#fffff0;border:1px solid #808080;font:14px/20px SimSun;color:#111}
+.oicq-toast-body strong{display:block;font:bold 12px/16px SimSun;color:#003fae;margin-bottom:3px}
+.oicq-toast-body p{font:bold 15px/21px SimSun;color:#111}
+.stage-sub{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);z-index:99985;max-width:86%;padding:6px 18px;background:#081018e6;border:1px solid #5c758c;color:#f4f9ff;font:bold 16px/24px SimSun;letter-spacing:.6px;text-align:center;box-shadow:0 2px 10px #0009;pointer-events:none;white-space:nowrap}
+.wide .stage-sub{bottom:35px;padding:4px 16px;font-size:15px;line-height:22px}
+.tall .stage-sub{top:668px;bottom:auto;left:16px;transform:none;max-width:492px;padding:5px 12px;font-size:14px;line-height:20px;text-align:left;white-space:nowrap}
+.po-loopback-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.po-loop-strip{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0c1620;color:#e6f4ff;flex:none}
+.po-loop-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.po-loop-file{display:flex;align-items:center;gap:8px;font:14px/18px SimSun}
+.po-loop-file code{font:bold 15px 'Courier New',SimSun,monospace;color:#ffe680}
+.po-loop-dur{margin-left:auto;font:12px 'Courier New',monospace;color:#9cd4f5}
+.po-loop-bar{height:10px;background:#060c12;border:1px solid #2b4c63;overflow:hidden}
+.po-loop-bar i{display:block;height:100%;background:linear-gradient(90deg,#2fa866,#62e89d)}
+.po-loop-counter{padding:4px 12px;background:#171015;border:1px solid #b8424d;text-align:center;flex:none}
+.po-loop-counter small{display:block;font:11px/14px SimSun;color:#e0b8bc}
+.po-loop-counter strong{display:block;font:bold 22px/26px 'Courier New',monospace;color:#fff}
+.po-loop-btn{height:34px;padding:0 12px;font:bold 14px/28px SimSun;color:#111;display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
+.po-loop-btn.active{background:#dce8fa;border-color:#000080 #404040 #404040 #000080;color:#000080}
+.po-fax-bay{flex:1;min-height:0;background:#262b30;padding:10px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.po-fax-slot{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#161a1e;border-bottom:2px solid #0d1012;color:#b8c7d4;font:12px/16px SimSun;flex:none}
+.po-fax-slot code{font:11px 'Courier New',SimSun,monospace;color:#8ad4a5}
+.po-fax-viewport{flex:1;min-height:0;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;padding:4px 0}
+.po-fax-sheet{width:100%;max-width:560px;background:#f7f5ee;border:1px solid #9e9a8d;border-top:3px dashed #7a776d;box-shadow:0 4px 14px #0008;padding:16px 22px;color:#181816;display:flex;flex-direction:column;gap:12px}
+.po-fax-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid #2b2b28;padding-bottom:8px}
+.po-fax-org strong{display:block;font:bold 20px/26px SimSun;color:#111;letter-spacing:1.5px}
+.po-fax-org span{display:block;font:bold 14px/20px SimSun;color:#3d3d38;margin-top:2px}
+.po-fax-tag{padding:2px 8px;border:1px solid #333;font:bold 12px/18px SimSun;color:#222;background:#ece9df;white-space:nowrap}
+.po-fax-rows{display:flex;flex-direction:column;gap:8px}
+.po-fax-row{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:12px;padding:7px 12px;background:#efede4;border:1px solid #cbc7b8;font:16px/22px SimSun}
+.po-fax-row span{color:#4a4a44;font-weight:bold}
+.po-fax-row code{font:bold 19px/24px 'Courier New',Consolas,monospace;color:#111;letter-spacing:.4px}
+.po-fax-row strong{font:bold 20px/24px SimSun;color:#111;letter-spacing:2px}
+.po-fax-row.highlight{background:#f7eceb;border-color:#b88080}
+.po-fax-row.highlight code{color:#7d1216}
+.po-fax-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #969285;padding-top:6px;font:12px/16px SimSun;color:#555}
+.po-fax-foot code{font:11px 'Courier New',monospace;color:#555}
+.po-fax-idle{flex:1;display:flex;align-items:center;justify-content:center;color:#8c9ba8;font:13px SimSun}
+/* Act 3: Trial Settings Panel */
+.po-trial-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;padding:10px 12px;background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;color:#111}
+.po-trial-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;background:#000080;color:#fff;font:bold 14px/20px SimSun;flex:none}
+.po-trial-badge{padding:1px 8px;background:#223a78;border:1px solid #96b8eb;color:#e6f2ff;font:bold 12px/18px SimSun;white-space:nowrap}
+.po-trial-badge.persisted{background:#5c1a20;border-color:#ff949c;color:#fff0f2}
+.po-trial-table-wrap{background:#fff;flex:none;overflow:hidden}
+.po-trial-table{width:100%;border-collapse:collapse;table-layout:fixed;font:13px/20px SimSun,'Courier New',monospace}
+.po-trial-table th{background:#ece9d8;border-bottom:1px solid #808080;border-right:1px solid #c0c0c0;padding:4px 7px;text-align:left;font-weight:bold;color:#111}
+.po-trial-table td{padding:5px 7px;border-bottom:1px solid #e2e2dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-trial-table td code{font:bold 12px 'Courier New',monospace;color:#111}
+.po-trial-chk{text-align:center;font:bold 14px/18px SimSun;color:#000080}
+.po-trial-table tbody tr.selected-row{background:#dce8fa;color:#000080;font-weight:bold}
+.po-trial-table tbody tr.selected-row code{color:#000080}
+.po-trial-table tbody tr.persisted-row{background:#f5e4e6;color:#7a0e16;font-weight:bold}
+.po-trial-table tbody tr.persisted-row code,.po-trial-table tbody tr.persisted-row .po-trial-chk{color:#7a0e16}
+.po-trial-form{display:flex;flex-direction:column;gap:8px;padding:9px 11px;background:#ece9d8;border:1px solid #808080;flex:1;justify-content:center}
+.po-trial-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.po-trial-label{width:124px;flex:none;font:bold 14px/20px SimSun;color:#111}
+.po-trial-radios{flex:1;display:flex;gap:10px;min-width:0}
+.po-trial-opt{flex:1;height:34px;padding:0 10px;font:bold 14px/28px SimSun;color:#111;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#f4f2ea;white-space:nowrap}
+.po-trial-opt.selected{background:#dce8fa;border-color:#000080 #404040 #404040 #000080;color:#000080;box-shadow:inset 1px 1px #fff,inset -1px -1px #7c9cc9}
+.po-trial-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;background:#c0c0c0;border-top:2px solid #808080;flex:none}
+.po-trial-hint{flex:1;font:13px/18px SimSun;color:#4f4f4b;padding:4px 8px;background:#cfcdc4;border:1px inset #999}
+.po-trial-save{min-width:96px;height:30px;padding:0 14px;font:bold 14px/24px SimSun;color:#000;flex:none}
+.po-trial-save[data-aim]{background:#e6f0fc;border-color:#000080 #404040 #404040 #000080}
+.po-trial-save.saved{background:#d4d0c8;color:#444}
+/* Act 4-5: Dual Independent VU Meters & Host Reboot Status */
+.po-meters-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px 12px;background:#0b141c;border:2px solid;border-color:#808080 #fff #fff #808080;color:#dcecf7}
+.po-meters-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:#071018;border:1px solid #2b4a61;flex:none;flex-wrap:wrap}
+.po-load-led{display:inline-flex;align-items:center;gap:8px;font:14px/18px SimSun;color:#9bb6c9}
+.po-load-led i{width:13px;height:13px;border-radius:50%;background:#4a4e52;border:1px solid #222;flex:none}
+.po-load-led.lit{color:#fff3cf}
+.po-load-led.lit i{background:#ffad33;border-color:#ffe59e;box-shadow:0 0 8px #ffad33cc}
+.po-load-led strong{font:bold 15px/18px SimSun;letter-spacing:.5px}
+.po-load-led span{padding:1px 7px;background:#2e220d;border:1px solid #b88228;color:#ffd982;font:12px/16px SimSun}
+.po-host-pill{display:inline-flex;align-items:center;gap:7px;padding:3px 10px;border:1px solid #35664b;background:#0e261a;color:#a8f5c4;font:bold 13px/18px SimSun}
+.po-host-pill i{width:9px;height:9px;border-radius:50%;background:#4be37d;box-shadow:0 0 6px #4be37d}
+.po-host-pill.restarting{border-color:#d44852;background:#331015;color:#ffb3b9}
+.po-host-pill.restarting i{background:#ff5460;box-shadow:0 0 6px #ff5460}
+.po-host-pill.restored{border-color:#c99a38;background:#29200d;color:#ffe699}
+.po-host-pill.restored i{background:#ffd24d;box-shadow:0 0 6px #ffd24d}
+.po-meters-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.po-meter-card{background:#071118;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border-color:#2d4a60 #4c6e87 #4c6e87 #2d4a60}
+.po-meter-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid #213a4d;padding-bottom:8px}
+.po-meter-head strong{display:block;font:bold 19px/24px SimSun;color:#fff;letter-spacing:1px}
+.po-meter-head small{display:block;font:11px/15px 'Courier New',monospace;color:#7ca4bf;margin-top:2px}
+.po-mic-badge{padding:3px 9px;background:#262626;border:1px solid #8a8a8a;color:#e0e0e0;font:bold 13px/18px SimSun;white-space:nowrap}
+.po-line-badge{padding:3px 9px;background:#102433;border:1px solid #3b698a;color:#a6d6f5;font:bold 13px/18px SimSun;white-space:nowrap}
+.po-line-badge.active{background:#123824;border-color:#53e383;color:#c2ffd6}
+.po-line-badge.down{background:#381216;border-color:#e04f5a;color:#ffc4c8}
+.po-vu-track{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;height:68px;padding:8px;background:#03080c;border:1px solid #1f3647;align-items:stretch}
+.po-vu-seg{display:block;background:#14212b;border:1px solid #1c2e3b}
+.po-vu-seg.green.on{background:#3de07a;border-color:#aaffc8;box-shadow:0 0 6px #3de07a99}
+.po-vu-seg.amber.on{background:#f5c542;border-color:#fff0a8;box-shadow:0 0 6px #f5c54299}
+.po-vu-seg.red.on{background:#ff4d57;border-color:#ffb3b8;box-shadow:0 0 6px #ff4d57aa}
+.po-meter-foot{display:flex;justify-content:space-between;align-items:center;font:12px/16px 'Courier New',monospace;color:#7fa3bd}
+.po-meter-foot code{font:bold 15px/18px 'Courier New',monospace;color:#e8f6ff}
+.po-host-log{flex:none;background:#060d13;padding:8px 12px;border-color:#264154 #476880 #476880 #264154}
+.po-host-log-head{display:flex;justify-content:space-between;align-items:center;font:bold 12px/16px SimSun;color:#8ab6d4;border-bottom:1px dashed #213c4f;padding-bottom:4px;margin-bottom:5px}
+.po-host-log-head code{font:11px 'Courier New',monospace;color:#9be6b8}
+.po-host-log-lines{display:flex;flex-direction:column;gap:3px;font:13px/18px 'Courier New',SimSun,monospace;color:#cde4f2}
+.po-host-log-lines .po-log-warn{color:#ff949c}
+.po-host-log-lines .po-log-keep{color:#ffe478;font-weight:bold}
+.wide .po-fax-sheet{padding:12px 18px;gap:9px}
+.wide .po-fax-row{padding:5px 10px;font-size:15px}
+.wide .po-fax-row code,.wide .po-fax-row strong{font-size:17px}
+.wide .po-trial-table td,.wide .po-trial-table th{padding:4px 6px;font-size:12px}
+.wide .po-trial-opt{height:30px;font-size:13px}
+.tall .po-loop-strip{flex-wrap:wrap;gap:8px;padding:8px 10px}
+.tall .po-fax-sheet{padding:12px 14px;gap:8px}
+.tall .po-fax-org strong{font-size:17px}
+.tall .po-fax-row{grid-template-columns:86px 1fr;padding:6px 10px;font-size:14px}
+.tall .po-fax-row code,.tall .po-fax-row strong{font-size:16px}
+.tall .po-trial-panel{padding:8px 9px;gap:7px}
+.tall .po-trial-table{font-size:12px;line-height:17px}
+.tall .po-trial-table td,.tall .po-trial-table th{padding:4px 5px}
+.tall .po-trial-label{width:108px;font-size:13px}
+.tall .po-trial-opt{height:30px;font-size:12px;padding:0 6px}
+.tall .po-trial-hint{font-size:12px}
+.tall .po-meters-grid{grid-template-columns:1fr 1fr;gap:8px}
+.tall .po-meter-card{padding:9px 10px;gap:8px}
+.tall .po-meter-head{flex-direction:column;align-items:flex-start;gap:5px;padding-bottom:6px}
+.tall .po-meter-head strong{font-size:16px;line-height:20px}
+.tall .po-mic-badge,.tall .po-line-badge{font-size:12px;padding:2px 7px}
+.tall .po-vu-track{height:52px;padding:6px;gap:2px}
+.tall .po-host-log{padding:6px 9px}
+.tall .po-host-log-lines{font-size:12px;line-height:16px}
+.desk.tall.win98 .draft-box{height:68px}
 /* XP Explorer */
 .exp-menu{height:22px}.exp-menu button{padding:2px 6px}
 .exp-tools{height:28px;gap:3px}.exp-tools button{height:23px;padding:1px 6px}

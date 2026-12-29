@@ -16,7 +16,9 @@ const VALID_SOUNDS = new Set<Sound>([
   'alarm', 'bsod', 'heartbeat', 'lan', 'radio', 'dialup', 'beeper', 'printer',
   'train', 'cart', 'ring3', 'disconnect',
   'lock', 'dialup163', 'voiceGirl', 'throatEn', 'hangup', 'ringback8s', 'throatSingle', 'fan',
-  'operator1999', 'voiceGirlFull', 'busyTone', 'voiceGirlCut', 'relay'
+  'operator1999', 'voiceGirlFull', 'busyTone', 'voiceGirlCut', 'relay',
+  'voiceShortTail', 'faxFeed', 'termBeep', 'glassTap3', 'chairScrape',
+  'girlGlassAsk', 'shenyanAnswerRoom', 'shenyanAnswerPhone', 'hostReboot', 'dutyRing1'
 ])
 
 export function estimateActionMs(action: Action): number {
@@ -50,7 +52,10 @@ export function estimateActionMs(action: Action): number {
       return Array.from(action[1]).length * Math.max(20, action[2] ?? 66)
     case 'stationPlayhead':
     case 'postofficePlayhead':
+    case 'postofficeFax':
       return Math.max(0, action[2])
+    case 'postofficeMeter':
+      return Math.max(0, action[3])
     case 'zoom':
       return Math.max(0, action[4])
     default:
@@ -134,8 +139,14 @@ export function validateShow(show: Show): ValidationIssue[] {
           break
         case 'alert':
         case 'message':
+        case 'silentMessage':
           if (a[1].from !== 'me' && !friendIds.has(a[1].from)) {
             issues.push({ level: 'error', scene: si, action: ai, message: `消息发送方不存在: ${a[1].from}` })
+          }
+          break
+        case 'oicqToast':
+          if (a[1] && a[1].from !== 'me' && !friendIds.has(a[1].from)) {
+            issues.push({ level: 'error', scene: si, action: ai, message: `弹窗消息发送方不存在: ${a[1].from}` })
           }
           break
         case 'mailReceive':

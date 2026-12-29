@@ -35,7 +35,7 @@ async function run() {
       process.execPath,
       [
         resolve(root, 'tools/render.mjs'),
-        '--ep=ep03,s2e01,s3e01,s4e01,s5e01,s6e01,s6e02',
+        '--ep=ep03,s2e01,s3e01,s4e01,s5e01,s6e01,s6e02,s6e03',
         '--fps=15',
         '--scale=0.5',
         '--duration=3',
@@ -45,7 +45,7 @@ async function run() {
     )
     assert.equal(res.code, 0, `render.mjs 执行失败:\n${res.stdout}\n${res.stderr}`)
 
-    const expectedIds = ['ep03', 'ep05', 'ep09', 'ep13', 'ep17', 'ep21', 'ep22']
+    const expectedIds = ['ep03', 'ep05', 'ep09', 'ep13', 'ep17', 'ep21', 'ep22', 'ep23']
     const summaries = []
     for (const id of expectedIds) {
       const mp4 = resolve(tmpOut, `${id}-4x3-15fps-720x540.mp4`)

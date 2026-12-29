@@ -135,6 +135,58 @@ export function PostOfficeDesk() {
     })
   }
 
+  function toggleLoop() {
+    d.audio.play('click', true)
+    const next = !po.loopEnabled
+    store.patch({
+      postoffice: {
+        ...po,
+        loopEnabled: next,
+        callStatus: next ? '循环播放中' : '循环播放已关闭'
+      }
+    })
+  }
+
+  function setTrialRule(rule: 'return' | 'reuse') {
+    d.audio.play('click', true)
+    store.patch({
+      postoffice: {
+        ...po,
+        trialRule: rule
+      }
+    })
+  }
+
+  function setTrialScope(scope: 'single' | 'all') {
+    d.audio.play('click', true)
+    store.patch({
+      postoffice: {
+        ...po,
+        trialScope: scope,
+        trialHintVisible: true
+      }
+    })
+  }
+
+  function saveTrial() {
+    d.audio.play('relay', true)
+    store.patch({
+      postoffice: {
+        ...po,
+        trialSaved: true,
+        trialAffectedRows: po.trialScope === 'all' ? Math.max(1, po.trialRows.length) : 1,
+        callStatus: po.trialScope === 'all' ? '整张试验表已保存（断电保留）' : '本分机设置已保存（断电还原）'
+      }
+    })
+  }
+
+  const meterSegments = 16
+  const formatDb = (level: number) => {
+    if (level <= 0) return '-∞ dB'
+    const db = Math.round((-40 + (Math.min(100, level) / 100) * 37) * 10) / 10
+    return `${db.toFixed(1)} dB`
+  }
+
   return (
     <XPWindow id="postoffice" title={po.title}>
       <div className="po-menu tool-row">
@@ -674,9 +726,290 @@ export function PostOfficeDesk() {
               {po.deliveryStage >= 3 && (
                 <div className="po-playcount-card" id="po-playcount-line">
                   <code className="po-playcount-file">给家里.wav</code>
-                  <strong className="po-playcount-val">完整播放 41 次</strong>
+                  <strong className="po-playcount-val">完整播放 {po.playCount} 次</strong>
                 </div>
               )}
+            </div>
+          )}
+
+          {po.subMode === 'loopback' && (
+            <div className="po-loopback-panel" id="po-loopback-panel">
+              <div className="po-loop-strip inset" id="po-loop-strip">
+                <div className="po-loop-info">
+                  <div className="po-loop-file">
+                    <Icon name="volume" size={16} />
+                    <code>给家里.wav</code>
+                    <span className="po-loop-dur">{formatSec(playhead, 8)} / 00:08.0</span>
+                  </div>
+                  <div className="po-loop-progress">
+                    <div className="po-loop-bar">
+                      <i style={{ width: `${Math.min(100, (playhead / 8) * 100)}%` }} />
+                    </div>
+                  </div>
+                </div>
+                <div className="po-loop-counter" id="po-loop-count">
+                  <small>完整播放次数</small>
+                  <strong>{po.playCount}</strong>
+                </div>
+                <button
+                  id="po-btn-loop"
+                  className={'classic po-loop-btn' + (po.loopEnabled ? ' active' : '')}
+                  aria-pressed={po.loopEnabled}
+                  onClick={toggleLoop}
+                >
+                  <span className="po-chk-box">{po.loopEnabled ? '☑' : '☐'}</span>
+                  <span>循环播放</span>
+                </button>
+              </div>
+
+              <div className="po-fax-bay inset" id="po-fax-bay">
+                <div className="po-fax-slot">
+                  <span>传真接收口 · 热敏纸进纸</span>
+                  <code>{po.faxVisible ? 'RX · 1999-03-14 03:11 · 接收完成' : '待机'}</code>
+                </div>
+                {po.faxVisible && po.faxNotice ? (
+                  <div className="po-fax-viewport">
+                    <article
+                      className="po-fax-sheet"
+                      id="po-fax-notice"
+                      style={{
+                        transform: `translateY(${Math.round((1 - Math.max(0, Math.min(1, po.faxFeed))) * -100)}%)`,
+                        opacity: Math.min(1, po.faxFeed * 2.5 + 0.15)
+                      }}
+                    >
+                      <header className="po-fax-head">
+                        <div className="po-fax-org">
+                          <strong>{po.faxNotice.hospital}</strong>
+                          <span>{po.faxNotice.dept}</span>
+                        </div>
+                        <span className="po-fax-tag">传真通知单</span>
+                      </header>
+                      <div className="po-fax-rows">
+                        <div className="po-fax-row" id="po-fax-ext">
+                          <span>分机</span>
+                          <code>{po.faxNotice.ext}</code>
+                        </div>
+                        <div className="po-fax-row highlight" id="po-fax-death">
+                          <span>病故时间</span>
+                          <code>{po.faxNotice.deathTime}</code>
+                        </div>
+                        <div className="po-fax-row" id="po-fax-family">
+                          <span>家属</span>
+                          <strong>{po.faxNotice.family}</strong>
+                        </div>
+                      </div>
+                      {po.faxNotice.stamp && (
+                        <footer className="po-fax-foot">
+                          <span>{po.faxNotice.stamp}</span>
+                          <code>FAX-17 / 03:11</code>
+                        </footer>
+                      )}
+                    </article>
+                  </div>
+                ) : (
+                  <div className="po-fax-idle">传真线路空闲 · 等待接入…</div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {po.subMode === 'trial' && (
+            <div className="po-trial-panel" id="po-trial-panel">
+              <div className="po-trial-head">
+                <strong>第 17 路转报席 · 自动转报试验设置</strong>
+                <span className={'po-trial-badge' + (po.trialSaved && po.trialScope === 'all' ? ' persisted' : '')}>
+                  {po.trialSaved
+                    ? (po.trialScope === 'all' ? '整张试验表 · 断电保留' : '单线临时生效')
+                    : '试验表待保存'}
+                </span>
+              </div>
+
+              <div className="po-trial-table-wrap inset" id="po-trial-table">
+                <table className="po-trial-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '9%' }}>选</th>
+                      <th style={{ width: '25%' }}>分机号</th>
+                      <th style={{ width: '34%' }}>对应线路</th>
+                      <th>找不到收件人时</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {po.trialRows.map((row, idx) => {
+                      const affected = idx < po.trialAffectedRows
+                      const appliedReuse = affected && po.trialRule === 'reuse'
+                      const persisted = affected && po.trialSaved && po.trialScope === 'all'
+                      return (
+                        <tr
+                          key={row.ext}
+                          id={'po-trial-row-' + (idx + 1)}
+                          className={(affected ? 'selected-row' : '') + (persisted ? ' persisted-row' : '')}
+                        >
+                          <td className="po-trial-chk">{affected ? '☑' : '☐'}</td>
+                          <td><code>{row.ext}</code></td>
+                          <td>{row.name}</td>
+                          <td className="po-trial-rule-cell">
+                            {appliedReuse
+                              ? (persisted ? '沿用上次有效应答（断电保留）' : '沿用上次有效应答')
+                              : row.defaultRule}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="po-trial-form" id="po-trial-form">
+                <div className="po-trial-group">
+                  <span className="po-trial-label">找不到收件人时：</span>
+                  <div className="po-trial-radios" role="radiogroup" aria-label="找不到收件人时">
+                    <button
+                      id="po-rule-return"
+                      className={'classic po-trial-opt' + (po.trialRule === 'return' ? ' selected' : '')}
+                      aria-pressed={po.trialRule === 'return'}
+                      onClick={() => setTrialRule('return')}
+                    >
+                      <span>{po.trialRule === 'return' ? '●' : '○'}</span> 退给来话人
+                    </button>
+                    <button
+                      id="po-rule-reuse"
+                      className={'classic po-trial-opt' + (po.trialRule === 'reuse' ? ' selected' : '')}
+                      aria-pressed={po.trialRule === 'reuse'}
+                      onClick={() => setTrialRule('reuse')}
+                    >
+                      <span>{po.trialRule === 'reuse' ? '●' : '○'}</span> 沿用上次有效应答
+                    </button>
+                  </div>
+                </div>
+
+                <div className="po-trial-group">
+                  <span className="po-trial-label">生效范围：</span>
+                  <div className="po-trial-radios" role="radiogroup" aria-label="生效范围">
+                    <button
+                      id="po-scope-single"
+                      className={'classic po-trial-opt' + (po.trialScope === 'single' ? ' selected' : '')}
+                      aria-pressed={po.trialScope === 'single'}
+                      onClick={() => setTrialScope('single')}
+                    >
+                      <span>{po.trialScope === 'single' ? '●' : '○'}</span> 仅本分机
+                    </button>
+                    <button
+                      id="po-scope-all"
+                      className={'classic po-trial-opt' + (po.trialScope === 'all' ? ' selected' : '')}
+                      aria-pressed={po.trialScope === 'all'}
+                      onClick={() => setTrialScope('all')}
+                    >
+                      <span>{po.trialScope === 'all' ? '●' : '○'}</span> 整张试验表（断电保留）
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="po-trial-foot" id="po-trial-foot">
+                <div className="po-trial-hint" id="po-trial-hint">
+                  {po.trialHintVisible
+                    ? (po.trialScope === 'single'
+                        ? '本分机设置仅本次有效，03:14 断电后还原。'
+                        : '整张试验表写入断电保留区，03:14 重启后依然生效。')
+                    : '当前选中：市医院内科病房分机（0714-314017）'}
+                </div>
+                <button
+                  id="po-trial-save"
+                  className={'classic po-trial-save' + (po.trialSaved ? ' saved' : '')}
+                  onClick={saveTrial}
+                >
+                  保存(S)
+                </button>
+              </div>
+            </div>
+          )}
+
+          {po.subMode === 'meters' && (
+            <div className="po-meters-panel" id="po-meters-panel">
+              <div className="po-meters-bar">
+                <div className={'po-load-led' + (po.fullLoadLed ? ' lit' : '')} id="po-load-led">
+                  <i aria-hidden="true" />
+                  <strong>满负荷试验</strong>
+                  <span>{po.fullLoadLed ? '已开启' : '未开启'}</span>
+                </div>
+                <div className={'po-host-pill ' + po.hostState} id="po-host-status">
+                  <i aria-hidden="true" />
+                  <span>
+                    {po.hostState === 'restarting'
+                      ? '转报主机：重启断线中…'
+                      : po.hostState === 'restored'
+                        ? '转报主机：已恢复连接'
+                        : '转报主机：在线'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="po-meters-grid" id="po-meters-grid">
+                <section className="po-meter-card inset" id="po-meter-mic">
+                  <header className="po-meter-head">
+                    <div>
+                      <strong>话筒输入</strong>
+                      <small>CH-1 · MIC IN</small>
+                    </div>
+                    <span className="po-mic-badge" id="po-mic-status">
+                      话筒状态：{po.micStatus}
+                    </span>
+                  </header>
+                  <div className="po-vu-track" aria-label="话筒输入电平表" data-level={po.micLevel}>
+                    {Array.from({ length: meterSegments }, (_, idx) => {
+                      const threshold = ((idx + 1) / meterSegments) * 100
+                      const on = po.micLevel >= threshold - 3 && po.micLevel > 0
+                      const zone = idx >= 13 ? 'red' : idx >= 10 ? 'amber' : 'green'
+                      return <i key={idx} className={'po-vu-seg ' + zone + (on ? ' on' : '')} />
+                    })}
+                  </div>
+                  <div className="po-meter-foot">
+                    <span>-40dB</span>
+                    <code id="po-meter-mic-val">{formatDb(po.micLevel)}</code>
+                    <span>0dB</span>
+                  </div>
+                </section>
+
+                <section className="po-meter-card inset" id="po-meter-line">
+                  <header className="po-meter-head">
+                    <div>
+                      <strong>线路回放</strong>
+                      <small>CH-2 · LINE OUT</small>
+                    </div>
+                    <span className={'po-line-badge' + (po.lineLevel > 0 ? ' active' : po.hostState === 'restarting' ? ' down' : '')} id="po-line-status">
+                      {po.lineStatus}
+                    </span>
+                  </header>
+                  <div className="po-vu-track" aria-label="线路回放电平表" data-level={po.lineLevel}>
+                    {Array.from({ length: meterSegments }, (_, idx) => {
+                      const threshold = ((idx + 1) / meterSegments) * 100
+                      const on = po.lineLevel >= threshold - 3 && po.lineLevel > 0
+                      const zone = idx >= 13 ? 'red' : idx >= 10 ? 'amber' : 'green'
+                      return <i key={idx} className={'po-vu-seg ' + zone + (on ? ' on' : '')} />
+                    })}
+                  </div>
+                  <div className="po-meter-foot">
+                    <span>-40dB</span>
+                    <code id="po-meter-line-val">{formatDb(po.lineLevel)}</code>
+                    <span>0dB</span>
+                  </div>
+                </section>
+              </div>
+
+              <div className={'po-host-log inset ' + po.hostState} id="po-host-log">
+                <div className="po-host-log-head">
+                  <span>转报链路与试验表状态</span>
+                  <code>{po.hostState === 'restarting' ? 'COM1 OFFLINE' : 'COM1 ACTIVE'}</code>
+                </div>
+                <div className="po-host-log-lines">
+                  {po.hostLog.map((line, i) => (
+                    <div key={i} className={line.includes('保留') ? 'po-log-keep' : line.includes('中断') || line.includes('重启') ? 'po-log-warn' : ''}>
+                      &gt; {line}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </div>

@@ -288,7 +288,7 @@ async function run() {
     assert.equal(initial.filmH, 1080, '默认 4:3 输出舞台高应为 1080')
     assert.equal(initial.rasterW, 1024, '默认 4:3 桌面逻辑宽应为 1024')
     assert.equal(initial.rasterH, 768, '默认 4:3 桌面逻辑高应为 768')
-    assert.equal(initial.epCount, 22, 'HUD 应提供完整六季 22 集切换列表')
+    assert.equal(initial.epCount, 23, 'HUD 应提供完整六季 23 集切换列表')
     assert.equal(initial.seasonGroups, 6, 'HUD 剧集下拉框应按六季分组')
     assert.equal(initial.imagesLoaded, true)
 
@@ -1203,6 +1203,201 @@ async function run() {
       }
     }
 
+    // 6c. Season 6 EP23 verification (1999 nightwatch, fax notice, unsent draft, full-table save, dual meters, static cursor handover across 4:3 / 16:9 / 9:16)
+    await setViewport(client, 1440, 1080)
+    await navigate(client, `${baseUrl}?ep=s6e03`)
+    const ep23Init = await client.eval(`(() => {
+      const film = document.querySelector('#film').getBoundingClientRect();
+      const po = document.querySelector('#postoffice')?.getBoundingClientRect();
+      return {
+        url: location.search,
+        aspect: document.querySelector('[aria-label="选择画幅"]')?.value || '',
+        isWin98: document.querySelector('.desk')?.classList.contains('win98') || false,
+        playcount: document.querySelector('#po-playcount-line')?.textContent || '',
+        poInFilm: Boolean(po && po.left >= film.left && po.right <= film.right + 1 && po.bottom <= film.bottom + 1)
+      };
+    })()`)
+    assert.match(ep23Init.url, /ep=ep23/, '别名 ?ep=s6e03 应自动解析为 ep23')
+    assert.equal(ep23Init.aspect, 'classic', 'EP23 默认应以 4:3 打开')
+    assert.equal(ep23Init.isWin98, true, 'EP23 应使用 Windows 98 界面')
+    assert.match(ep23Init.playcount, /完整播放 41 次/, 'EP23 首帧应承接 EP22 结尾 41 次汇总页面')
+    assert.equal(ep23Init.poInFilm, true)
+
+    if (saveShots) {
+      await setSelectValue(client, '播放倍速', '4')
+      await pressKey(client, 'h', 'KeyH', 72)
+      await pressKey(client, 'r', 'KeyR', 82)
+
+      // Act 1: 03:11 loop closed & hospital fax notice
+      await waitUntil(client, `Boolean(document.querySelector('#po-fax-notice')) && (document.querySelector('#po-btn-loop')?.getAttribute('aria-pressed') === 'false')`, 10000, 'EP23 S1 fax notice')
+      await sleep(320)
+      await pressKey(client, ' ', 'Space', 32)
+      const faxDom = await client.eval(`({
+        clock: document.querySelector('#clock')?.textContent || '',
+        count: document.querySelector('#po-loop-count')?.textContent || '',
+        fax: document.querySelector('#po-fax-notice')?.textContent || '',
+        scale: document.querySelector('.world')?.style.transform || ''
+      })`)
+      assert.equal(faxDom.clock, '03:11')
+      assert.match(faxDom.count, /41/)
+      assert.match(faxDom.fax, /0714-314017.*1999-03-13 06:47.*沈砚/)
+      assert.match(faxDom.scale, /scale\(1\)/, 'EP23 传真通知单应保持 1.00x 原景')
+      await client.screenshot('qa-s6-ep23-01-fax-notice.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Act 2: 03:12 unsent "妈走了" in 宁宁（女儿） chat draft
+      await waitUntil(client, `Boolean(document.querySelector('#chat:not([hidden])')) && (document.querySelector('#draft')?.value || '') === '妈走了'`, 12000, 'EP23 S2 unsent draft')
+      await sleep(180)
+      await pressKey(client, ' ', 'Space', 32)
+      const draftDom = await client.eval(`({
+        head: document.querySelector('#chat .chat-head')?.textContent || '',
+        draft: document.querySelector('#draft')?.value || ''
+      })`)
+      assert.match(draftDom.head, /宁宁（女儿）/)
+      assert.equal(draftDom.draft, '妈走了')
+      await client.screenshot('qa-s6-ep23-02-unsent-draft.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Act 3: 03:13 full 5-row trial table persisted + Chen toast
+      await waitUntil(client, `document.querySelectorAll('#po-trial-table tr.persisted-row').length === 5`, 14000, 'EP23 S3 full table persisted')
+      await sleep(140)
+      await pressKey(client, ' ', 'Space', 32)
+      const trialDom = await client.eval(`({
+        rows: document.querySelectorAll('#po-trial-table tr.persisted-row').length,
+        toast: document.querySelector('#oicq-toast')?.textContent || '',
+        tableText: document.querySelector('#po-trial-table')?.textContent || ''
+      })`)
+      assert.equal(trialDom.rows, 5, '保存整张试验表后 5 条分机记录均应被写入断电保留')
+      assert.match(trialDom.toast, /那别人的电话没接，也算接了/)
+      assert.match(trialDom.tableText, /沿用上次有效应答/)
+      await client.screenshot('qa-s6-ep23-03-trial-all.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Act 4: full-load LED lit, room reply "接到了。", BOTH meters flat at 0, mic 未接入
+      await waitUntil(client, `(document.querySelector('#stage-sub')?.textContent || '').includes('沈砚（轻吸一口气）')`, 12000, 'EP23 S4 room answer')
+      await sleep(120)
+      await pressKey(client, ' ', 'Space', 32)
+      const act4Dom = await client.eval(`(() => {
+        const ptr = document.querySelector('.ghost.hand')?.getBoundingClientRect();
+        return {
+          ledLit: Boolean(document.querySelector('#po-load-led.lit')),
+          micStatus: document.querySelector('#po-mic-status')?.textContent || '',
+          micLevel: Number(document.querySelector('#po-meter-mic .po-vu-track')?.dataset.level || 0),
+          lineLevel: Number(document.querySelector('#po-meter-line .po-vu-track')?.dataset.level || 0),
+          micLit: document.querySelectorAll('#po-meter-mic .po-vu-seg.on').length,
+          lineLit: document.querySelectorAll('#po-meter-line .po-vu-seg.on').length,
+          ptrX: ptr ? Math.round(ptr.left * 10) / 10 : -1,
+          ptrY: ptr ? Math.round(ptr.top * 10) / 10 : -1
+        };
+      })()`)
+      assert.equal(act4Dom.ledLit, true)
+      assert.match(act4Dom.micStatus, /未接入/)
+      assert.equal(act4Dom.micLevel, 0, '第一次回答时话筒输入电平应为 0')
+      assert.equal(act4Dom.lineLevel, 0, '第一次回答时线路回放电平应为 0')
+      assert.equal(act4Dom.micLit, 0)
+      assert.equal(act4Dom.lineLit, 0)
+      await client.screenshot('qa-s6-ep23-04-meters-room.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Act 5: 03:14 phone replay, ONLY line meter jumps while mic stays 0 & 未接入
+      await waitUntil(client, `Number(document.querySelector('#po-meter-line .po-vu-track')?.dataset.level || 0) >= 20`, 12000, 'EP23 S5 line meter active')
+      await pressKey(client, ' ', 'Space', 32)
+      const act5Dom = await client.eval(`(() => {
+        const ptr = document.querySelector('.ghost.hand')?.getBoundingClientRect();
+        return {
+          clock: document.querySelector('#clock')?.textContent || '',
+          sub: document.querySelector('#stage-sub')?.textContent || '',
+          micStatus: document.querySelector('#po-mic-status')?.textContent || '',
+          micLevel: Number(document.querySelector('#po-meter-mic .po-vu-track')?.dataset.level || 0),
+          lineLevel: Number(document.querySelector('#po-meter-line .po-vu-track')?.dataset.level || 0),
+          micLit: document.querySelectorAll('#po-meter-mic .po-vu-seg.on').length,
+          lineLit: document.querySelectorAll('#po-meter-line .po-vu-seg.on').length,
+          hostLog: document.querySelector('#po-host-log')?.textContent || '',
+          ptrX: ptr ? Math.round(ptr.left * 10) / 10 : -1,
+          ptrY: ptr ? Math.round(ptr.top * 10) / 10 : -1
+        };
+      })()`)
+      assert.equal(act5Dom.clock, '03:14')
+      assert.equal(act5Dom.sub.includes('沈砚'), false, '第二次听筒回答不应标明说话人是谁')
+      assert.match(act5Dom.micStatus, /未接入/)
+      assert.equal(act5Dom.micLevel, 0, '第二次回答时话筒输入电平依旧应为 0')
+      assert.equal(act5Dom.micLit, 0)
+      assert.ok(act5Dom.lineLevel >= 20 && act5Dom.lineLit >= 3, '第二次回答时线路回放电平表应明显跳动')
+      assert.match(act5Dom.hostLog, /试验表临时数据：已复原.*断电保留/)
+      assert.equal(act5Dom.ptrX, act4Dom.ptrX, '第 5 幕白鼠标 X 坐标应完全静止')
+      assert.equal(act5Dom.ptrY, act4Dom.ptrY, '第 5 幕白鼠标 Y 坐标应完全静止')
+      await client.screenshot('qa-s6-ep23-05-meters-phone.png')
+      await pressKey(client, ' ', 'Space', 32)
+
+      // Act 6: handover chat with motionless mouse & signature simultaneously visible
+      await waitUntil(client, `(document.querySelector('#chat')?.textContent || '').includes('这边我值')`, 12000, 'EP23 S6 handover message')
+      await sleep(200)
+      await pressKey(client, ' ', 'Space', 32)
+      const act6Dom = await client.eval(`(() => {
+        const ptr = document.querySelector('.ghost.hand')?.getBoundingClientRect();
+        const chat = document.querySelector('#chat')?.getBoundingClientRect();
+        return {
+          ptrX: ptr ? Math.round(ptr.left * 10) / 10 : -1,
+          ptrY: ptr ? Math.round(ptr.top * 10) / 10 : -1,
+          ptrClearOfChat: Boolean(ptr && chat && (ptr.left >= chat.right || ptr.bottom <= chat.top)),
+          chatText: document.querySelector('#chat')?.textContent || ''
+        };
+      })()`)
+      assert.equal(act6Dom.ptrX, act4Dom.ptrX, '第 6 幕片尾白鼠标 X 坐标应保持完全静止')
+      assert.equal(act6Dom.ptrY, act4Dom.ptrY, '第 6 幕片尾白鼠标 Y 坐标应保持完全静止')
+      assert.equal(act6Dom.ptrClearOfChat, true, '第 6 幕静止鼠标不应被聊天窗口遮挡')
+      assert.match(act6Dom.chatText, /陈老师（陈建国）.*老沈，我来换你。/)
+      assert.match(act6Dom.chatText, /沈砚（渡口值班员）.*这边我值。你把门关好。/)
+      await client.screenshot('qa-s6-ep23-06-handover-4x3.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
+
+    // Verify EP23 full playthrough and non-overlapping geometry across 4:3, 16:9, and 9:16
+    for (const asp of ['4:3', '16:9', '9:16']) {
+      const ep23End = await runFullEpisode(client, 'ep23', asp)
+      assert.equal(ep23End.hasBsod, false)
+      assert.equal(ep23End.hasTitleCard, false)
+      assert.match(ep23End.chatLog, /老沈，我来换你。/)
+      assert.match(ep23End.chatLog, /沈砚（渡口值班员）/)
+      assert.match(ep23End.chatLog, /这边我值。你把门关好。/)
+      const endGeom = await client.eval(`(() => {
+        const film = document.querySelector('#film').getBoundingClientRect();
+        const chat = document.querySelector('#chat')?.getBoundingClientRect();
+        const po = document.querySelector('#postoffice')?.getBoundingClientRect();
+        const ptr = document.querySelector('.ghost.hand')?.getBoundingClientRect();
+        const clock = document.querySelector('#clock')?.getBoundingClientRect();
+        const mic = document.querySelector('#po-meter-mic .po-vu-track')?.getBoundingClientRect();
+        const line = document.querySelector('#po-meter-line .po-vu-track')?.getBoundingClientRect();
+        const log = document.querySelector('#po-host-log')?.getBoundingClientRect();
+        const scale = document.querySelector('.world')?.style.transform || '';
+        return {
+          scale,
+          chatInFilm: Boolean(chat && chat.left >= film.left && chat.right <= film.right + 1 && chat.bottom <= film.bottom + 1),
+          poInFilm: Boolean(po && po.left >= film.left && po.right <= film.right + 1 && po.bottom <= film.bottom + 1),
+          ptrInFilm: Boolean(ptr && ptr.left >= film.left && ptr.right <= film.right + 1 && ptr.bottom <= film.bottom + 1),
+          ptrClearOfChat: Boolean(ptr && chat && (ptr.left >= chat.right || ptr.bottom <= chat.top)),
+          metersSideBySide: Boolean(mic && line && Math.abs(mic.top - line.top) <= 2 && mic.right <= line.left + 2),
+          metersClearOfLog: Boolean(mic && line && log && mic.bottom <= log.top + 1 && line.bottom <= log.top + 1),
+          clockInFilm: Boolean(clock && clock.right <= film.right + 1 && clock.bottom <= film.bottom + 1)
+        };
+      })()`)
+      assert.match(endGeom.scale, /scale\(1\)/, `EP23 ${asp} 全片应保持 1.00x 原景`)
+      assert.equal(endGeom.chatInFilm, true, `EP23 ${asp} 结尾聊天窗不应溢出画幅`)
+      assert.equal(endGeom.poInFilm, true, `EP23 ${asp} 终端窗不应溢出画幅`)
+      assert.equal(endGeom.ptrInFilm, true, `EP23 ${asp} 静止鼠标应落在画幅内`)
+      assert.equal(endGeom.ptrClearOfChat, true, `EP23 ${asp} 静止鼠标不应被聊天窗遮挡`)
+      assert.equal(endGeom.metersSideBySide, true, `EP23 ${asp} 两根电平表应并排显示`)
+      assert.equal(endGeom.metersClearOfLog, true, `EP23 ${asp} 电平表不应与下方链路日志重叠`)
+      assert.equal(endGeom.clockInFilm, true, `EP23 ${asp} 任务栏时钟应完整可见`)
+      if (saveShots && asp !== '4:3') {
+        const slug = asp === '16:9' ? '16x9' : '9x16'
+        await pressKey(client, 'h', 'KeyH', 72)
+        await sleep(100)
+        await client.screenshot(`qa-s6-ep23-handover-${slug}.png`)
+        await pressKey(client, 'h', 'KeyH', 72)
+      }
+    }
+
     // 7. Standalone file:// HTML smoke check in 4:3 default + 16:9/9:16 switching across all 6 seasons
     const previewFile = resolve(root, 'outputs/0314-Preview.html')
     assert.ok(existsSync(previewFile), 'outputs/0314-Preview.html 不存在，请先运行 npm run build:all')
@@ -1221,7 +1416,7 @@ async function run() {
     assert.equal(standaloneEp01.aspect, 'classic', '离线单页默认画幅应为 4:3')
     assert.equal(standaloneEp01.filmW, 1440)
     assert.equal(standaloneEp01.filmH, 1080)
-    assert.equal(standaloneEp01.epCount, 22)
+    assert.equal(standaloneEp01.epCount, 23)
     assert.equal(standaloneEp01.imagesOk, true)
     assert.equal(standaloneEp01.fault, '')
 
@@ -1231,7 +1426,7 @@ async function run() {
       assert.equal(await client.eval(`document.querySelector('.desk')?.classList.contains('${nextAspect}')`), true)
     }
 
-    for (const target of ['ep05', 'ep09', 'ep13', 'ep17', 'ep20', 'ep21', 'ep22']) {
+    for (const target of ['ep05', 'ep09', 'ep13', 'ep17', 'ep20', 'ep21', 'ep22', 'ep23']) {
       await setSelectValue(client, '选择剧集', target)
       await sleep(220)
       const check = await client.eval(`({

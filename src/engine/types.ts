@@ -12,6 +12,8 @@ export type Sound =
   | 'train' | 'cart' | 'ring3' | 'disconnect'
   | 'lock' | 'dialup163' | 'voiceGirl' | 'throatEn' | 'hangup' | 'ringback8s' | 'throatSingle' | 'fan'
   | 'operator1999' | 'voiceGirlFull' | 'busyTone' | 'voiceGirlCut' | 'relay'
+  | 'voiceShortTail' | 'faxFeed' | 'termBeep' | 'glassTap3' | 'chairScrape'
+  | 'girlGlassAsk' | 'shenyanAnswerRoom' | 'shenyanAnswerPhone' | 'hostReboot' | 'dutyRing1'
 export type Page = 'forum' | 'news' | 'missing' | 'broken' | 'qzone' | 'radio' | 'tianya' | 'parcel'
 export type Face = 'boy' | 'girl' | 'cat' | 'flower' | 'sun' | 'dog' | 'moon' | 'duck' | 'star'
 export type Presence = '在线' | '离开' | '离线' | '隐身'
@@ -260,8 +262,24 @@ export interface DialupState extends DialupData {
 }
 export type PostOfficeMode = 'hyperterm' | 'dualear' | 'compare' | 'playback1999'
 export type PostOfficeChannel = 'send' | 'recv' | null
-export type PostOfficeSubMode = 'monitor' | 'trim' | 'receipt' | 'delivery'
+export type PostOfficeSubMode = 'monitor' | 'trim' | 'receipt' | 'delivery' | 'loopback' | 'trial' | 'meters'
 export type PostOfficeReceiptChoice = 'proxy' | 'self'
+export type PostOfficeTrialRule = 'return' | 'reuse'
+export type PostOfficeTrialScope = 'single' | 'all'
+export type PostOfficeHostState = 'online' | 'restarting' | 'restored'
+export interface PostOfficeFaxNotice {
+  hospital: string
+  dept: string
+  ext: string
+  deathTime: string
+  family: string
+  stamp?: string
+}
+export interface PostOfficeTrialRow {
+  ext: string
+  name: string
+  defaultRule: string
+}
 export interface PostOfficeSavedFile {
   name: string
   duration: string
@@ -306,6 +324,25 @@ export interface PostOfficeData {
   receiptSaved?: boolean
   girlQuote?: string
   deliveryStage?: 0 | 1 | 2 | 3
+  /* EP23 night-duty loopback, fax, trial settings, and dual VU meters */
+  loopEnabled?: boolean
+  playCount?: number
+  faxVisible?: boolean
+  faxFeed?: number
+  faxNotice?: PostOfficeFaxNotice
+  trialRule?: PostOfficeTrialRule
+  trialScope?: PostOfficeTrialScope
+  trialHintVisible?: boolean
+  trialSaved?: boolean
+  trialAffectedRows?: number
+  trialRows?: PostOfficeTrialRow[]
+  fullLoadLed?: boolean
+  hostState?: PostOfficeHostState
+  micStatus?: string
+  lineStatus?: string
+  micLevel?: number
+  lineLevel?: number
+  hostLog?: string[]
 }
 export interface PostOfficeState {
   title: string
@@ -343,6 +380,24 @@ export interface PostOfficeState {
   receiptSaved: boolean
   girlQuote: string
   deliveryStage: 0 | 1 | 2 | 3
+  loopEnabled: boolean
+  playCount: number
+  faxVisible: boolean
+  faxFeed: number
+  faxNotice: PostOfficeFaxNotice | null
+  trialRule: PostOfficeTrialRule
+  trialScope: PostOfficeTrialScope
+  trialHintVisible: boolean
+  trialSaved: boolean
+  trialAffectedRows: number
+  trialRows: PostOfficeTrialRow[]
+  fullLoadLed: boolean
+  hostState: PostOfficeHostState
+  micStatus: string
+  lineStatus: string
+  micLevel: number
+  lineLevel: number
+  hostLog: string[]
 }
 export interface VoiceCallState {
   withLabel: string
@@ -403,7 +458,9 @@ export interface State {
   aspect: Aspect; clock: string; friend: string; messages: ChatLine[]
   windows: Record<AppId, Pane>; top: number; dialogs: Dialog[]
   web: { page: Page; progress: number; scroll: number; history: Page[]; index: number }
-  folded: boolean[]; qqTab: QQTab; unread: string; ip: boolean; draft: string; ime: IME | null
+  folded: boolean[]; qqTab: QQTab; unread: string; ip: boolean; draft: string; drafts: Record<string, string>; ime: IME | null
+  oicqToast: ChatLine | null
+  stageSub: string
   playing: boolean; stuck: boolean; shake: boolean; typing: boolean; start: boolean
   photo: Point & { zoom: number }; glitch: Glitch; revision: number
   notepad: { file: string; text: string; typing: boolean }
@@ -435,7 +492,8 @@ export type Action =
   | ['focus', string, number, number, Ease?] | ['reset', number?]
   | ['scroll', number, number] | ['navigate', Page, number]
   | ['open', AppId] | ['close', AppId] | ['chat', string]
-  | ['alert', ChatLine] | ['message', ChatLine] | ['ip', boolean] | ['shake', number]
+  | ['alert', ChatLine] | ['message', ChatLine] | ['silentMessage', ChatLine] | ['oicqToast', ChatLine | null]
+  | ['stageSub', string] | ['pointerFreeze', boolean] | ['ip', boolean] | ['shake', number]
   | ['type', KeyStep[], number?] | ['send'] | ['zoom', number, number, number, number]
   | ['tape', boolean] | ['play', boolean] | ['glitch', Glitch]
   | ['error', string, string]
@@ -467,6 +525,8 @@ export type Action =
   | ['dialupUpdate', Partial<DialupState>]
   | ['postofficeUpdate', Partial<PostOfficeState>]
   | ['postofficePlayhead', number, number]
+  | ['postofficeFax', number, number]
+  | ['postofficeMeter', 'mic' | 'line', number, number]
   | ['blackout', boolean]
   | ['bsod', BSODState | null]
   | ['titlecard', TitleCardState | null]

@@ -220,6 +220,15 @@ export class Director {
       case 'alert':case 'message':
         this.sound('qq')
         return patch({messages:[...s.messages,a[1]],unread:a[0]==='alert'?a[1].from:s.unread})
+      case 'silentMessage':
+        return patch({messages:[...s.messages,a[1]]})
+      case 'oicqToast':
+        return patch({oicqToast:a[1]})
+      case 'stageSub':
+        return patch({stageSub:a[1]})
+      case 'pointerFreeze':
+        this.pointer.setFrozen(a[1])
+        return
       case 'ip':return patch({ip:a[1]})
       case 'shake':
         patch({shake:true});await c.wait(a[1]);if(c.generation===token)patch({shake:false});return
@@ -417,6 +426,23 @@ export class Director {
         return c.tween(a[2],p=>{
           const cur=store.get().postoffice
           patch({postoffice:{...cur,playhead:from+(to-from)*p}})
+        })
+      }
+      case 'postofficeFax':{
+        const from=store.get().postoffice.faxFeed
+        const to=a[1]
+        return c.tween(a[2],p=>{
+          const cur=store.get().postoffice
+          patch({postoffice:{...cur,faxFeed:from+(to-from)*p}})
+        })
+      }
+      case 'postofficeMeter':{
+        const key=a[1]==='mic'?'micLevel':'lineLevel'
+        const from=store.get().postoffice[key]
+        const to=a[2]
+        return c.tween(a[3],p=>{
+          const cur=store.get().postoffice
+          patch({postoffice:{...cur,[key]:Math.round(from+(to-from)*p)}})
         })
       }
       case 'blackout':return patch({blackout:a[1]})

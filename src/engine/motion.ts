@@ -97,7 +97,9 @@ export class Pointer {
   private forced?:HTMLElement
   private split=false
   private tremor=0
+  private frozen=false
   setTremor(level:number) { this.tremor=clamp(level,0,1.5) }
+  setFrozen(value:boolean) { this.frozen=value; this.render(this.clock.now) }
   private clearTarget() {
     this.aimed?.removeAttribute('data-aim')
     this.forced?.removeAttribute('data-aim')
@@ -117,10 +119,12 @@ export class Pointer {
   home() {
     this.at={x:this.surface.width*.57,y:this.surface.height*.46}
     this.tremor=0
+    this.frozen=false
     this.clearTarget()
     this.render(0)
   }
   move(selector:string,duration:number,x?:number,y?:number) {
+    this.frozen=false
     const start=this.at, end=this.surface.target(selector,x,y)
     this.clearTarget()
     this.aimed=this.button(selector)
@@ -157,6 +161,10 @@ export class Pointer {
     })
   }
   render(t:number){
+    if(this.frozen){
+      this.el.style.transform='translate('+this.at.x+'px,'+this.at.y+'px)'
+      return
+    }
     const tr=this.tremor
     const jx=tr>0?(Math.sin(t*.097)*1.45+Math.cos(t*.149)*1.1)*tr:0
     const jy=tr>0?(Math.cos(t*.113)*1.35+Math.sin(t*.171)*.85)*tr:0

@@ -33,7 +33,17 @@ const durations: Record<Sound, number> = {
   voiceGirlFull: 8.8,
   busyTone: 2.55,
   voiceGirlCut: 4.75,
-  relay: 0.42
+  relay: 0.42,
+  voiceShortTail: 0.86,
+  faxFeed: 1.48,
+  termBeep: 0.38,
+  glassTap3: 1.42,
+  chairScrape: 0.58,
+  girlGlassAsk: 2.38,
+  shenyanAnswerRoom: 1.96,
+  shenyanAnswerPhone: 1.96,
+  hostReboot: 1.25,
+  dutyRing1: 0.96
 }
 
 type Route = { node: AudioBufferSourceNode; gain: GainNode }
@@ -69,6 +79,16 @@ function soundGain(name: Sound): number {
     : name === 'busyTone' ? 0.56
     : name === 'voiceGirlCut' ? 0.72
     : name === 'relay' ? 0.86
+    : name === 'voiceShortTail' ? 0.56
+    : name === 'faxFeed' ? 0.54
+    : name === 'termBeep' ? 0.64
+    : name === 'glassTap3' ? 0.78
+    : name === 'chairScrape' ? 0.62
+    : name === 'girlGlassAsk' ? 0.72
+    : name === 'shenyanAnswerRoom' ? 0.82
+    : name === 'shenyanAnswerPhone' ? 0.78
+    : name === 'hostReboot' ? 0.68
+    : name === 'dutyRing1' ? 0.74
     : 0.78
 }
 
@@ -181,6 +201,7 @@ export class AudioBus {
   private async overrides(ctx: BaseAudioContext, target: Map<Sound, AudioBuffer>, syncLive: boolean) {
     const embedded = window.__EMBEDDED_SFX__
     if (embedded && typeof embedded === 'object') {
+      const overridden = new Set<Sound>()
       await Promise.all(
         ([...target.keys()] as Sound[]).map(async key => {
           const uri = embedded[key]
@@ -188,31 +209,42 @@ export class AudioBus {
           try {
             const decoded = await ctx.decodeAudioData(decodeBase64(uri))
             target.set(key, decoded)
+            overridden.add(key)
             if (syncLive && key === 'tape') this.syncReel()
           } catch {
             /* Keep synthesized fallback on decoding failure. */
           }
         })
       )
+      if (overridden.has('shenyanAnswerRoom') && !overridden.has('shenyanAnswerPhone')) {
+        const roomBuf = target.get('shenyanAnswerRoom')
+        if (roomBuf) target.set('shenyanAnswerPhone', deriveTelephoneBuffer(ctx, roomBuf))
+      }
       return
     }
     if (location.protocol === 'file:') return
     try {
       const list: string[] = await (await fetch('./sfx/index.json')).json()
+      const overridden = new Set<Sound>()
       await Promise.all(
         [...target.keys()].map(async key => {
-          const file = list.find(n => n.split('.')[0].toLowerCase() === key)
+          const file = list.find(n => n.split('.')[0].toLowerCase() === key.toLowerCase())
           if (!file) return
           try {
             const res = await fetch('./sfx/' + encodeURIComponent(file))
             if (!res.ok) return
             target.set(key, await ctx.decodeAudioData(await res.arrayBuffer()))
+            overridden.add(key)
             if (syncLive && key === 'tape') this.syncReel()
           } catch {
             /* Keep the synthesized sound on decoding failure. */
           }
         })
       )
+      if (overridden.has('shenyanAnswerRoom') && !overridden.has('shenyanAnswerPhone')) {
+        const roomBuf = target.get('shenyanAnswerRoom')
+        if (roomBuf) target.set('shenyanAnswerPhone', deriveTelephoneBuffer(ctx, roomBuf))
+      }
     } catch {
       /* No external sound bank. */
     }
@@ -430,6 +462,108 @@ export function synthSoundSamples(name: Sound, rate = 22050): Float32Array {
   return out
 }
 
+function applyTelephoneBandpass(input: Float32Array, rate: number): Float32Array {
+  const n = input.length
+  const dt = 1 / rate
+  const rcHp = 1 / (2 * Math.PI * 360)
+  const aHp = rcHp / (rcHp + dt)
+  const rcLp = 1 / (2 * Math.PI * 2850)
+  const aLp = dt / (rcLp + dt)
+  const out = new Float32Array(n)
+  let x1 = 0, hp1 = 0, hp1Prev = 0, hp2 = 0, lp1 = 0, lp2 = 0
+  let seed = 19990314
+  let lineLow = 0
+  for (let i = 0; i < n; i++) {
+    const x = input[i]
+    // 2-pole HPF (~360Hz) strips warm room bass
+    const nextHp1 = aHp * (hp1 + x - x1)
+    const nextHp2 = aHp * (hp2 + nextHp1 - hp1Prev)
+    x1 = x
+    hp1Prev = hp1
+    hp1 = nextHp1
+    hp2 = nextHp2
+    // 2-pole LPF (~2850Hz) rolls off open room air
+    lp1 += aLp * (hp2 - lp1)
+    lp2 += aLp * (lp1 - lp2)
+    // Subtle analog handset carbon-mic saturation + faint PSTN hiss/50Hz hum
+    seed = (seed * 16807) % 2147483647
+    const r = seed / 1073741824 - 1
+    lineLow += 0.22 * (r - lineLow)
+    const t = i / rate
+    const envFade = Math.min(1, t * 40) * Math.min(1, Math.max(0, (n / rate - t) * 20))
+    const hiss = ((r - lineLow) * 0.022 + 0.008 * Math.sin(2 * Math.PI * 50 * t)) * envFade
+    out[i] = Math.max(-1, Math.min(1, Math.tanh(lp2 * 2.35) * 0.88 + hiss))
+  }
+  return out
+}
+
+function deriveTelephoneBuffer(ctx: BaseAudioContext, source: AudioBuffer): AudioBuffer {
+  const rate = source.sampleRate
+  const filtered = applyTelephoneBandpass(source.getChannelData(0), rate)
+  const buf = ctx.createBuffer(1, filtered.length, rate)
+  buf.getChannelData(0).set(filtered)
+  return buf
+}
+
+/**
+ * Shared deterministic source recording for Shen Yan's quiet answer ("接到了。"):
+ * 0.06–0.38s soft pre-speech breath + 3 gentle low male syllables (0.46s, 0.86s, 1.28s).
+ * Reused sample-for-sample between Act 4 (room voice) and Act 5 (telephone narrowband playback).
+ */
+function buildShenyanAnswerCore(length: number, rate: number): Float32Array {
+  const out = new Float32Array(length)
+  const tau = 2 * Math.PI
+  let seed = 31417
+  let low = 0
+  let mid = 0
+  const syllables: readonly (readonly [number, number, number, number])[] = [
+    // [startSec, durSec, f0StartHz, f0EndHz] for "接 — 到 — 了"
+    [0.46, 0.32, 128, 124],
+    [0.86, 0.34, 122, 112],
+    [1.28, 0.38, 114, 102]
+  ]
+  for (let i = 0; i < length; i++) {
+    const t = i / rate
+    seed = (seed * 16807) % 2147483647
+    const noise = seed / 1073741824 - 1
+    low += 0.14 * (noise - low)
+    mid += 0.38 * (noise - mid)
+    let v = 0
+    // Very light breath immediately before speaking (0.06s - 0.38s)
+    if (t >= 0.06 && t < 0.38) {
+      const a = t - 0.06
+      const dur = 0.32
+      const env = Math.sin((Math.PI * a) / dur) ** 0.85
+      const air = (noise - mid) * 0.24 + (mid - low) * 0.34
+      const formant = 0.09 * Math.sin(tau * (980 + 340 * a) * a) + 0.06 * Math.sin(tau * (1740 + 220 * a) * a)
+      v += (air + formant) * env * 0.72
+    }
+    // Three quiet, calm, weary low male syllables ("接到了。")
+    for (const [start, dur, f0a, f0b] of syllables) {
+      const a = t - start
+      if (a >= 0 && a < dur) {
+        const u = a / dur
+        const env = Math.sin(Math.PI * u) ** 0.72
+        const f0 = f0a + (f0b - f0a) * u + 1.1 * Math.sin(tau * 4.8 * a)
+        // Rich glottal harmonic stack (1st..6th harmonics) so both room bass and phone midrange sound distinct & natural
+        const voice =
+          0.34 * Math.sin(tau * f0 * a) +
+          0.22 * Math.sin(tau * f0 * 2 * a) +
+          0.16 * Math.sin(tau * f0 * 3 * a) +
+          0.11 * Math.sin(tau * f0 * 4 * a) +
+          0.07 * Math.sin(tau * f0 * 5 * a) +
+          0.05 * Math.sin(tau * f0 * 6 * a) +
+          0.06 * Math.sin(tau * 760 * a) * Math.exp(-a * 6) +
+          (mid - low) * 0.08
+        v += voice * env
+      }
+    }
+    const fade = Math.min(1, t * 25) * Math.min(1, Math.max(0, (length / rate - t) * 10))
+    out[i] = v * fade
+  }
+  return out
+}
+
 function synth(ctx: BaseAudioContext, name: Sound) {
   const rate = ctx.sampleRate
   const buf = ctx.createBuffer(1, Math.ceil(durations[name] * rate), rate)
@@ -438,6 +572,28 @@ function synth(ctx: BaseAudioContext, name: Sound) {
 }
 
 function fillSoundSamples(out: Float32Array, rate: number, name: Sound) {
+  if (name === 'shenyanAnswerRoom' || name === 'shenyanAnswerPhone') {
+    const core = buildShenyanAnswerCore(out.length, rate)
+    if (name === 'shenyanAnswerPhone') {
+      out.set(applyTelephoneBandpass(core, rate))
+      return
+    }
+    // Natural close server-room reflection (warm full bandwidth, subtle early reflection at ~19ms)
+    const tap1 = Math.max(1, Math.round(0.019 * rate))
+    const tap2 = Math.max(1, Math.round(0.043 * rate))
+    let seed = 9917
+    let roomLow = 0
+    for (let i = 0; i < out.length; i++) {
+      seed = (seed * 16807) % 2147483647
+      const r = seed / 1073741824 - 1
+      roomLow += 0.08 * (r - roomLow)
+      const dry = core[i]
+      const refl = (i >= tap1 ? core[i - tap1] * 0.16 : 0) + (i >= tap2 ? core[i - tap2] * 0.08 : 0)
+      const fade = Math.min(1, (i / rate) * 18) * Math.min(1, Math.max(0, ((out.length - i) / rate) * 12))
+      out[i] = Math.max(-1, Math.min(1, (dry + refl + roomLow * 0.045) * fade))
+    }
+    return
+  }
   let seed = 735
   let low = 0
   let mid = 0
@@ -893,6 +1049,111 @@ function fillSoundSamples(out: Float32Array, rate: number, name: Sound) {
           0.48 * pulse(0.022, 310, 34, 0.35, -90) +
           0.52 * pulse(0.078, 2340, 118, 0.75, -620) +
           0.26 * pulse(0.092, 165, 22, 0.18, -40)
+        break
+      }
+      case 'voiceShortTail': {
+        // Quiet final 0.86s padded tail of "给家里.wav" ending cleanly with soft playback-stop click
+        const fade = Math.min(1, t * 25) * Math.min(1, Math.max(0, (0.72 - t) * 14))
+        const tailNoise = t < 0.72 ? ((mid - low) * 0.06 + 0.018 * Math.sin(tau * 50 * t)) * fade : 0
+        const endClick = 0.24 * pulse(0.73, 1320, 110, 0.65, -360)
+        v = tailNoise + endClick
+        break
+      }
+      case 'faxFeed': {
+        // Authentic 1999 thermal fax paper-feed stepper whir + gentle paper roller rustle (non-horror office texture)
+        const env = Math.min(1, t * 14) * Math.min(1, Math.max(0, (1.48 - t) * 7))
+        const stepMod = 0.72 + 0.28 * Math.sin(tau * 18.5 * t)
+        const motor = 0.16 * Math.sin(tau * 212 * t) + 0.09 * Math.sin(tau * 424 * t) + 0.05 * Math.sin(tau * 636 * t)
+        const roller = (mid - low) * 0.22 * stepMod + (noise - mid) * 0.09
+        const paperClick = 0.24 * pulse(0.02, 1180, 82, 0.8, -280) + 0.18 * pulse(1.34, 920, 74, 0.75, -220)
+        v = (motor * stepMod + roller) * env + paperClick
+        break
+      }
+      case 'termBeep': {
+        // Crisp 1999 Win98 telecom relay terminal double-pip alert
+        v =
+          0.34 * pulse(0.01, 1568, 22, 0.01) +
+          0.11 * pulse(0.01, 3136, 30) +
+          0.32 * pulse(0.145, 1975.5, 20, 0.01) +
+          0.10 * pulse(0.145, 3951, 28)
+        break
+      }
+      case 'glassTap3': {
+        // Three light knuckle taps on server-room glass pane at strictly equal 0.48s intervals (0.10s, 0.58s, 1.06s)
+        for (const start of [0.10, 0.58, 1.06] as const) {
+          v +=
+            0.34 * pulse(start, 1180, 44, 0.12, -80) +
+            0.22 * pulse(start, 2640, 56, 0.18, -140) +
+            0.26 * pulse(start + 0.002, 245, 28, 0.08, -45)
+        }
+        break
+      }
+      case 'chairScrape': {
+        // Subtle chair leg lightly brushing across server-room floor
+        const env = Math.sin((Math.PI * Math.min(t, 0.56)) / 0.56) ** 0.9
+        const sweep = 240 + 135 * Math.sin(tau * 2.4 * t)
+        const grain = 0.55 + 0.45 * Math.sin(tau * 34 * t)
+        v = (
+          (0.16 * Math.sin(tau * sweep * t) + 0.10 * Math.sin(tau * sweep * 1.72 * t)) * grain +
+          (mid - low) * 0.34 + low * 0.18
+        ) * env
+        break
+      }
+      case 'girlGlassAsk': {
+        // Muffled female voice through server-room glass: "爸，那我妈接到了吗？" (8 soft syllables, questioning rise)
+        const syllables: readonly (readonly [number, number, number, number])[] = [
+          [0.08, 0.24, 282, 268], // 爸
+          [0.44, 0.20, 272, 264], // 那
+          [0.68, 0.20, 268, 262], // 我
+          [0.92, 0.24, 286, 280], // 妈
+          [1.20, 0.22, 276, 272], // 接
+          [1.46, 0.22, 264, 256], // 到
+          [1.72, 0.20, 258, 264], // 了
+          [1.96, 0.28, 270, 314]  // 吗？(gentle questioning rise)
+        ]
+        let voice = 0
+        for (const [start, dur, f0a, f0b] of syllables) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const u = a / dur
+            const env = Math.sin(Math.PI * u) ** 0.78
+            const f0 = f0a + (f0b - f0a) * u
+            // Muffled behind glass: stronger fundamental & 2nd harmonic, heavily damped highs
+            voice += (
+              0.30 * Math.sin(tau * f0 * a) +
+              0.15 * Math.sin(tau * f0 * 2 * a) +
+              0.04 * Math.sin(tau * f0 * 3 * a) +
+              low * 0.06
+            ) * env
+          }
+        }
+        v = voice * 0.78 + low * 0.04
+        break
+      }
+      case 'hostReboot': {
+        // Relay host power-off mechanical clunk + brief hum dip + COM1 reconnect chirp
+        const offClunk = 0.56 * pulse(0.02, 165, 24, 0.35, -60) + 0.44 * pulse(0.028, 1480, 92, 0.8, -420)
+        const humDip = t >= 0.05 && t < 0.72
+          ? (0.12 * Math.sin(tau * (100 - 45 * t) * t) + low * 0.14) * Math.exp(-(t - 0.05) * 3.8)
+          : 0
+        const onRelay = 0.42 * pulse(0.84, 1820, 86, 0.6, -380) + 0.28 * pulse(0.86, 280, 28, 0.2)
+        const linkChirp = 0.24 * pulse(0.98, 1320, 20, 0.02) + 0.22 * pulse(1.08, 1760, 18, 0.02)
+        v = offClunk + humDip + onRelay + linkChirp
+        break
+      }
+      case 'dutyRing1': {
+        // Single authentic 1999 office landline desk-phone ring burst (~0.84s), then silence
+        if (t >= 0.04 && t < 0.88) {
+          const a = t - 0.04
+          const env = Math.min(1, a * 85) * Math.min(1, (0.84 - a) * 65)
+          const triller = 0.52 + 0.48 * Math.sin(tau * 23 * a)
+          v = (
+            0.34 * Math.sin(tau * 450 * a) +
+            0.22 * Math.sin(tau * 560 * a) +
+            0.14 * Math.sin(tau * 1350 * a) +
+            0.06 * Math.sin(tau * 2240 * a)
+          ) * triller * env
+        }
         break
       }
       case 'tape': {

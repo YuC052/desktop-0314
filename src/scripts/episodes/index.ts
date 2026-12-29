@@ -21,6 +21,7 @@ import { ep19 } from './ep19'
 import { ep20 } from './ep20'
 import { ep21 } from './ep21'
 import { ep22 } from './ep22'
+import { ep23 } from './ep23'
 
 export const episodes: readonly Episode[] = [
   ep01, ep02, ep03, ep04,
@@ -28,7 +29,7 @@ export const episodes: readonly Episode[] = [
   ep09, ep10, ep11, ep12,
   ep13, ep14, ep15, ep16,
   ep17, ep18, ep19, ep20,
-  ep21, ep22
+  ep21, ep22, ep23
 ]
 
 export interface SeasonMeta {

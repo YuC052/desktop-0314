@@ -76,12 +76,14 @@ export class Store {
   chat(id:string) {
     if(!this.friend(id))throw Error('好友不存在 '+id)
     const s=this.value
-    this.patch({friend:id,unread:s.unread===id?'':s.unread,ip:false,draft:id===s.friend?s.draft:'',ime:null})
+    const same=id===s.friend
+    const drafts=same?s.drafts:{...s.drafts,[s.friend]:s.draft}
+    this.patch({friend:id,unread:s.unread===id?'':s.unread,ip:false,draft:same?s.draft:(drafts[id]??''),drafts,ime:null,typing:false})
     this.open('chat')
   }
   send() {
-    const {friend,draft,messages,clock}=this.value
-    if (draft.trim()) this.patch({draft:'',ime:null,messages:[...messages,{from:'me',text:draft,time:clock,to:friend}]})
+    const {friend,draft,drafts,messages,clock}=this.value
+    if (draft.trim()) this.patch({draft:'',drafts:{...drafts,[friend]:''},ime:null,messages:[...messages,{from:'me',text:draft,time:clock,to:friend}]})
   }
   error(title:string,text:string) {
     const s=this.value,z=s.top+1

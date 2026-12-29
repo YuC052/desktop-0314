@@ -151,7 +151,7 @@ export function Desktop(){
       <div className="tasks">
         {(['ie','qq','chat','postoffice','dialup','explorer','station','his','lan','mail','notepad','cmd','viewer','player'] as AppId[]).filter(id=>s.windows[id].open).map(id=>{
           const w=s.windows[id],active=!w.mini&&w.z===store.front()
-          return <button key={id} className={active?'pressed':''} onClick={()=>active?store.pane(id,{mini:true}):store.open(id)}>
+          return <button id={'task-'+id} key={id} className={active?'pressed':''} onClick={()=>active?store.pane(id,{mini:true}):store.open(id)}>
             <Icon name={id==='chat'?'qq':id}/><span>{labels[id]}</span></button>
         })}
       </div>
@@ -163,10 +163,27 @@ export function Desktop(){
       <div className="tray">
         <i>‹</i><Icon name="network" size={17}/><Icon name="volume" size={16}/>
         {(!isWin98||alt?.showOicqTray)&&<button id="tray-qq" title={s.unread?'您有新的消息':isWin98?'OICQ 99b':'腾讯QQ'} className={(s.unread?'notify':'')+(isWin98&&s.unread?' oicq-alert':'')}
-          onClick={()=>s.unread?store.chat(s.unread):store.open('qq')}><Icon name="qq" size={18}/></button>}
+          onClick={()=>s.unread?store.chat(s.unread):store.open('qq')}><Icon name={isWin98&&s.unread?'volume':'qq'} size={18}/></button>}
         <time id="clock" title={d.show.initial.date}>{s.clock}</time>
       </div>
     </footer>
+    <div id="po-park-zone" className="po-park-zone" aria-hidden="true"/>
+    {s.oicqToast&&(()=>{
+      const sender=store.friend(s.oicqToast.from)
+      const label=sender?.remark ?? sender?.nick ?? s.oicqToast.from
+      return <div id="oicq-toast" className="oicq-toast" role="status">
+        <header>
+          <Icon name="volume" size={14}/>
+          <b>OICQ 99b - 收到新消息</b>
+          <span>{s.oicqToast.time}</span>
+        </header>
+        <div className="oicq-toast-body">
+          <strong>{label}：</strong>
+          <p>{s.oicqToast.text}</p>
+        </div>
+      </div>
+    })()}
+    {s.stageSub&&<div id="stage-sub" className="stage-sub" role="status">{s.stageSub}</div>}
     {s.blackout&&<div id="blackout" className="blackout-layer" aria-hidden="true"/>}
     {s.bsod&&<div id="bsod" className="bsod-screen" role="status">
       <p>A problem has been detected and Windows has been shut down to prevent damage to your computer.</p>

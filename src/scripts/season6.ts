@@ -244,3 +244,145 @@ export function buildEp22Assets(): Props {
   }
   return applyDesktopProfile(base, replayProfile)
 }
+
+export function buildEp23Assets(): Props {
+  const me = asSelfProfile('shenyan', {
+    displayName: '沈砚（渡口值班员）',
+    status: '在线',
+    signature: '东河旧邮电局三楼 · 第 17 路转报席'
+  })
+  const chen = asProfile('chen', {
+    status: '在线',
+    remark: '陈老师（陈建国）',
+    signature: '东河二中微机室 · 163 拨号在线'
+  })
+  const shenning = asProfile('shenning', {
+    status: '离线',
+    remark: '宁宁（女儿）',
+    signature: '省城 · 离线留言'
+  })
+  const nightProfile: DesktopProfile = {
+    id: 'postoffice-1999-nightwatch',
+    ownerId: 'shenyan',
+    ownerLabel: '沈砚（渡口值班员）',
+    kind: 'public',
+    year: '1999',
+    machineLabel: '东河旧邮电局三楼 · 第 17 路转报席（1999-03-14 值夜）',
+    machineBadge: '第 17 路转报席 · 1999 值夜',
+    startUser: '东河旧邮电局三楼 (Windows 98)',
+    wallpaper: archive.wallpaper,
+    wallpaperTint: '#5b666d',
+    qqTitle: 'OICQ 99b',
+    me,
+    groups: [
+      { name: '家人与值班联系', friends: [chen, shenning] }
+    ],
+    shortcuts: postoffice1999ReplayDesktop.shortcuts,
+    filesystem: {
+      rootFolderId: 'rec_1999',
+      folders: {
+        rec_1999: {
+          id: 'rec_1999',
+          name: '1999_转报录音',
+          path: 'D:\\1999_转报录音',
+          viewMode: 'details',
+          files: [
+            {
+              id: 'rec-cut',
+              name: '给家里.wav',
+              icon: 'wav',
+              typeLabel: '波形声音',
+              sizeKb: 128,
+              modified: '1999-03-13 07:45',
+              note: '截断补齐短版（00:08.0）'
+            },
+            {
+              id: 'rec-full',
+              name: '宁宁原话.wav',
+              icon: 'wav',
+              typeLabel: '波形声音',
+              sizeKb: 168,
+              modified: '1999-03-13 07:43',
+              note: '完整长版原话（00:10.5）'
+            }
+          ]
+        }
+      }
+    },
+    typingHabit: { speedMultiplier: 0.72, imeName: '智能 ABC', baseTremor: 0 },
+    windowHints: {
+      classic: {
+        postoffice: { x: 98, y: 16, w: 806, h: 604 },
+        qq: { x: 758, y: 36, w: 248, h: 468 },
+        chat: { x: 248, y: 146, w: 626, h: 468 }
+      },
+      wide: {
+        postoffice: { x: 96, y: 12, w: 760, h: 552 },
+        qq: { x: 882, y: 26, w: 252, h: 456 },
+        chat: { x: 242, y: 112, w: 604, h: 446 }
+      },
+      tall: {
+        postoffice: { x: 12, y: 112, w: 624, h: 546 },
+        qq: { x: 376, y: 668, w: 252, h: 432 },
+        chat: { x: 18, y: 716, w: 612, h: 396 }
+      }
+    }
+  }
+  const base: Props = {
+    ...archive,
+    qqTitle: 'OICQ 99b',
+    altDesktop: postoffice1999ReplayDesktop,
+    postoffice: {
+      title: '第 17 路转报席 - 东河旧邮电局三楼（当班记录回放）',
+      portLabel: 'COM1 · 1999-03-14 · NODE-01',
+      mode: 'playback1999',
+      subMode: 'delivery',
+      recordingId: 'REC-19990313-0314-17',
+      replayDate: '1999年3月14日',
+      replayTime: '03:14',
+      dutyOfficer: '沈砚（渡口值班员）',
+      lineNote: '市医院 内科病房分机（0714-314017）',
+      lineBusy: false,
+      maxSec: 8,
+      playhead: 8,
+      deliveryStage: 3,
+      callStatus: '完整播放 41 次',
+      loopEnabled: true,
+      playCount: 41,
+      faxVisible: false,
+      faxFeed: 0,
+      faxNotice: {
+        hospital: '东河市人民医院',
+        dept: '内科病区通知单',
+        ext: '0714-314017',
+        deathTime: '1999-03-13 06:47',
+        family: '沈砚',
+        stamp: '市医院内科值班室 · 传真件'
+      },
+      trialRule: 'return',
+      trialScope: 'single',
+      trialHintVisible: false,
+      trialSaved: false,
+      trialAffectedRows: 1,
+      trialRows: [
+        { ext: '0714-314017', name: '市医院内科病房分机', defaultRule: '退给来话人' },
+        { ext: '0714-204017', name: '东河二中实验楼分机', defaultRule: '退给来话人' },
+        { ext: '0714-306017', name: '东河老火车站值班室', defaultRule: '退给来话人' },
+        { ext: '0714-308017', name: '东河广电台夜间热线', defaultRule: '退给来话人' },
+        { ext: '0714-309017', name: '东街公用电话亭 17', defaultRule: '退给来话人' }
+      ],
+      fullLoadLed: false,
+      hostState: 'online',
+      micStatus: '未接入',
+      lineStatus: '待机',
+      micLevel: 0,
+      lineLevel: 0,
+      hostLog: []
+    },
+    notepad: {
+      file: '值班交接簿.txt',
+      initial: '东河旧邮电局三楼 · 第 17 路转报席\n1999-03-14 值夜：沈砚（渡口值班员）\n录音编号：REC-19990313-0314-17\n'
+    }
+  }
+  return applyDesktopProfile(base, nightProfile)
+}
