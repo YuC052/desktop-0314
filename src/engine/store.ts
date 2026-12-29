@@ -41,6 +41,33 @@ export class Store {
     if(id==='notepad') this.patch({notepad:{...this.value.notepad,typing:false}})
     if(id==='cmd') this.patch({cmd:{...this.value.cmd,typing:false}})
     if(id==='his') this.patch({his:{...this.value.his,typing:false}})
+    if(id==='station') this.patch({station:{...this.value.station,typing:false}})
+  }
+  openFolder(folderId:string) {
+    const cur=this.value.explorer
+    const fs=cur.filesystem
+    const folder=fs?.folders[folderId]
+    if(!folder) return
+    const nextCount=(cur.reopenCounts[folderId] ?? 0) + 1
+    // Subtle narrative growth: files with `growsKb` quietly grow each time the folder is reopened.
+    const nextFolders = { ...fs.folders }
+    if (nextCount > 1) {
+      nextFolders[folderId] = {
+        ...folder,
+        files: folder.files.map(f => f.growsKb ? { ...f, sizeKb: f.sizeKb + f.growsKb } : f)
+      }
+    }
+    this.patch({
+      explorer: {
+        ...cur,
+        folderId,
+        selectedId: nextFolders[folderId].files[0]?.id ?? '',
+        viewMode: folder.viewMode,
+        reopenCounts: { ...cur.reopenCounts, [folderId]: nextCount },
+        filesystem: { ...fs, folders: nextFolders }
+      }
+    })
+    this.open('explorer')
   }
   friend(id:string){
     return people(this.show).find(p=>p.id===id)

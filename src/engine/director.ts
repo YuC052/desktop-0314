@@ -133,6 +133,7 @@ export class Director {
     this.audioTime=this.lastFrame=0;this.lastPaint=-1
     flushSync(()=>this.store.reset(aspect))
     this.pointer.home()
+    this.pointer.setTremor(this.show.assets.desktopProfile?.typingHabit.baseTremor ?? 0)
     this.camera=new Camera(this.surface,this.clock)
     this.camera.render(0)
     this.update({scene:index,running:run,time:this.starts[index],done:false,fault:''})
@@ -353,6 +354,42 @@ export class Director {
       case 'hisSelect':{
         const cur=store.get().his
         return patch({his:{...cur,selectedId:a[1]}})
+      }
+      case 'tremor':
+        this.pointer.setTremor(a[1])
+        return patch({tremor:a[1]})
+      case 'explorerFolder':
+        return flushSync(()=>store.openFolder(a[1]))
+      case 'explorerSelect':{
+        const cur=store.get().explorer
+        return patch({explorer:{...cur,selectedId:a[1]}})
+      }
+      case 'explorerView':{
+        const cur=store.get().explorer
+        return patch({explorer:{...cur,viewMode:a[1]}})
+      }
+      case 'viewerMedia':
+        return patch({viewer:a[1],photo:{x:.5,y:.5,zoom:1}})
+      case 'stationQuery':{
+        const chars=Array.from(a[1])
+        const stepMs=Math.max(20,a[2]??66)
+        patch({station:{...store.get().station,query:'',typing:true}})
+        for(const ch of chars){
+          if(token!==c.generation)throw new Cut()
+          if(ch.trim())this.sound('key')
+          const cur=store.get().station
+          patch({station:{...cur,query:cur.query+ch,typing:true}})
+          await c.wait(stepMs)
+        }
+        if(token===c.generation){
+          this.sound('printer')
+          patch({station:{...store.get().station,typing:false}})
+        }
+        return
+      }
+      case 'stationUpdate':{
+        const cur=store.get().station
+        return patch({station:{...cur,...a[1]}})
       }
       case 'blackout':return patch({blackout:a[1]})
       case 'bsod':

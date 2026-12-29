@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const saveShots = process.env.QA_SHOTS === '1'
+const scope = (process.env.E2E_SCOPE || 'all').toLowerCase()
 const port = Number(process.env.E2E_PORT) || 5191
 const baseUrl = `http://127.0.0.1:${port}/`
 
@@ -51,6 +52,10 @@ class CDPClient {
     this.ready = new Promise((resolveReady, rejectReady) => {
       this.ws.addEventListener('open', resolveReady)
       this.ws.addEventListener('error', rejectReady)
+    })
+    this.ws.addEventListener('close', () => {
+      for (const [, entry] of this.pending) entry.reject(new Error('CDP WebSocket closed unexpectedly'))
+      this.pending.clear()
     })
     this.ws.addEventListener('message', ev => {
       const msg = JSON.parse(String(ev.data))
@@ -212,6 +217,10 @@ async function runFullEpisode(client, epId, aspect = '16:9') {
     chatLog: document.querySelector('#chat')?.textContent || '',
     hasRadioMic: Boolean(document.querySelector('#radio-mic')),
     radioPost1: document.querySelector('#radio-post-1')?.textContent || '',
+    stationText: document.querySelector('#station')?.textContent || '',
+    explorerDetails: document.querySelector('#explorer-details')?.textContent || '',
+    viewerText: document.querySelector('#photo-image')?.textContent || '',
+    machineBadge: document.querySelector('#machine-badge')?.textContent || '',
     imagesOk: [...document.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0)
   })`)
   assert.equal(end.fault, '', `${epId} ${aspect} 演出报错: ${end.fault}`)
@@ -266,9 +275,11 @@ async function run() {
     assert.equal(initial.counter, '00:00 / 01:00')
     assert.equal(initial.fault, '')
     assert.equal(initial.preflight, '')
-    assert.equal(initial.epCount, 16, 'HUD 应提供完整四季 16 集切换列表')
-    assert.equal(initial.seasonGroups, 4, 'HUD 剧集下拉框应按四季分组')
+    assert.equal(initial.epCount, 20, 'HUD 应提供完整五季 20 集切换列表')
+    assert.equal(initial.seasonGroups, 5, 'HUD 剧集下拉框应按五季分组')
     assert.equal(initial.imagesLoaded, true)
+
+    if (scope !== 's5') {
 
     // Regression: switch QQ tab + open IE menu, replay resets both
     await client.eval(`
@@ -640,8 +651,89 @@ async function run() {
 
     const ep16Tall = await runFullEpisode(client, 'ep16', '9:16')
     assert.equal(ep16Tall.hasTitleCard, true)
+    }
 
-    // 5. Standalone file:// HTML smoke check across all 4 seasons (EP01 -> EP05 -> EP09 -> EP13 -> EP16)
+    // 5. Season 5 full verification (EP17-EP20: Personal & Public Desktop Profiles + Character Remarks + Explorer + StationDesk)
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=s5e01`)
+    const ep17Init = await client.eval(`({
+      url: location.search,
+      meLabel: document.querySelector('.qq-user b')?.textContent || '',
+      buddyLabel: document.querySelector('#friend-zhouyu')?.textContent || '',
+      badge: document.querySelector('#machine-badge')?.textContent || '',
+      hasStationShortcut: Boolean(document.querySelector('#shortcut-station')),
+      hasMinesweeper: [...document.querySelectorAll('.shortcuts span')].some(s => s.textContent === '扫雷')
+    })`)
+    assert.match(ep17Init.url, /ep=ep17/, '别名 ?ep=s5e01 应自动解析为 ep17')
+    assert.equal(ep17Init.meLabel, '许言（零点自习室）', 'EP17 QQ 顶栏应显示清晰人物备注 许言（零点自习室）')
+    assert.equal(ep17Init.buddyLabel, '周宇（听雨）', 'EP17 QQ 好友备注应显示 周宇（听雨）')
+    assert.match(ep17Init.badge, /东河老站公共机/, 'EP17 任务栏应自然标示东河老站公共机')
+    assert.equal(ep17Init.hasStationShortcut, true)
+    assert.equal(ep17Init.hasMinesweeper, true, '公共车站电脑应有扫雷等工作台痕迹')
+    if (saveShots) await client.screenshot('qa-s5-ep17-wide-desktop.png')
+
+    const ep17Wide = await runFullEpisode(client, 'ep17', '16:9')
+    assert.equal(ep17Wide.hasBsod, false)
+    assert.equal(ep17Wide.hasTitleCard, false)
+    assert.match(ep17Wide.stationText, /周宇/)
+    assert.match(ep17Wide.chatLog, /你来送谁/)
+    if (saveShots) await client.screenshot('qa-s5-ep17-wide-end.png')
+    await runFullEpisode(client, 'ep17', '9:16')
+
+    const ep18Wide = await runFullEpisode(client, 'ep18', '16:9')
+    assert.equal(ep18Wide.hasBsod, false)
+    assert.equal(ep18Wide.hasTitleCard, false)
+    assert.match(ep18Wide.stationText, /定长 00:08/)
+    if (saveShots) await client.screenshot('qa-s5-ep18-wide-audio.png')
+
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=ep19`)
+    const ep19Init = await client.eval(`({
+      badge: document.querySelector('#machine-badge')?.textContent || '',
+      meLabel: document.querySelector('.qq-user b')?.textContent || '',
+      hasSuheFolder: Boolean(document.querySelector('#shortcut-suhe-folder')),
+      has01Folder: Boolean(document.querySelector('#shortcut-xy-01'))
+    })`)
+    assert.match(ep19Init.badge, /许言的笔记本/, 'EP19 应为许言个人笔记本')
+    assert.equal(ep19Init.meLabel, '许言（零点自习室）')
+    assert.equal(ep19Init.has01Folder, true)
+    assert.equal(ep19Init.hasSuheFolder, true, '许言桌面应保留唯一未编号的 苏禾的东西')
+    if (saveShots) await client.screenshot('qa-s5-ep19-wide-xuyan.png')
+
+    const ep19Wide = await runFullEpisode(client, 'ep19', '16:9')
+    assert.equal(ep19Wide.hasBsod, false)
+    assert.equal(ep19Wide.hasTitleCard, false)
+    assert.match(ep19Wide.viewerText, /2010-1111-0314/)
+    if (saveShots) await client.screenshot('qa-s5-ep19-wide-end.png')
+
+    await setViewport(client, 1440, 810)
+    await navigate(client, `${baseUrl}?ep=s5e04`)
+    const ep20Init = await client.eval(`({
+      url: location.search,
+      badge: document.querySelector('#machine-badge')?.textContent || '',
+      meLabel: document.querySelector('.qq-user b')?.textContent || '',
+      hasLinmoFolder: Boolean(document.querySelector('#shortcut-linmo-folder')),
+      firstGroupText: document.querySelector('.buddy-list .group')?.textContent || ''
+    })`)
+    assert.match(ep20Init.url, /ep=ep20/, '别名 ?ep=s5e04 应自动解析为 ep20')
+    assert.match(ep20Init.badge, /周宇的电脑/, 'EP20 应为周宇个人电脑')
+    assert.equal(ep20Init.meLabel, '周宇（听雨）')
+    assert.equal(ep20Init.hasLinmoFolder, true, '周宇桌面应显示 林默发来的 文件夹')
+    assert.match(ep20Init.firstGroupText, /\/4\]/, '周宇高中同学分组应显示幽灵计数 [1/4]（可见3人+已删1人）')
+    if (saveShots) await client.screenshot('qa-s5-ep20-wide-zhouyu.png')
+
+    const ep20Wide = await runFullEpisode(client, 'ep20', '16:9')
+    assert.equal(ep20Wide.hasBsod, false)
+    assert.equal(ep20Wide.hasTitleCard, false)
+    assert.match(ep20Wide.stationText, /异地保管/)
+    assert.match(ep20Wide.chatLog, /不听我给我妈打电话/)
+    if (saveShots) await client.screenshot('qa-s5-ep20-wide-end.png')
+
+    const ep20Tall = await runFullEpisode(client, 'ep20', '9:16')
+    assert.equal(ep20Tall.hasBsod, false)
+    assert.match(ep20Tall.chatLog, /不听我给我妈打电话/)
+
+    // 6. Standalone file:// HTML smoke check across all 5 seasons (EP01 -> EP05 -> EP09 -> EP13 -> EP17 -> EP19 -> EP20)
     const previewFile = resolve(root, 'outputs/0314-Preview.html')
     assert.ok(existsSync(previewFile), 'outputs/0314-Preview.html 不存在，请先运行 npm run build:all')
     await setViewport(client, 1440, 810)
@@ -653,11 +745,11 @@ async function run() {
       fault: document.querySelector('[role="alert"]')?.textContent || ''
     })`)
     assert.equal(standaloneEp01.counter, '00:00 / 01:00')
-    assert.equal(standaloneEp01.epCount, 16)
+    assert.equal(standaloneEp01.epCount, 20)
     assert.equal(standaloneEp01.imagesOk, true)
     assert.equal(standaloneEp01.fault, '')
 
-    for (const target of ['ep05', 'ep09', 'ep13', 'ep16']) {
+    for (const target of ['ep05', 'ep09', 'ep13', 'ep17', 'ep19', 'ep20']) {
       await setSelectValue(client, '选择剧集', target)
       await sleep(220)
       const check = await client.eval(`({
@@ -670,7 +762,7 @@ async function run() {
 
     assert.deepEqual(errors, [], `检测到页面控制台或运行时错误:\n${errors.join('\n')}`)
     console.log(
-      `E2E PASS: All 4 Seasons (EP01-EP16 × 16:9/9:16 + IPMSG 2004 + Outlook/Foxmail 6.5 + FM 93.14 Radio + Tianya BBS + HIS Archive + standalone file:// OK), 0 console/page errors.`
+      `E2E PASS: All 5 Seasons (scope=${scope}, EP01-EP20 × 16:9/9:16 + Personal/Public Desktop Profiles + Explorer + StationDesk + standalone file:// OK), 0 console/page errors.`
     )
   } finally {
     client?.close()

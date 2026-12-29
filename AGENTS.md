@@ -1,7 +1,7 @@
 # desktop-0314 — 千禧年中文互联网桌面怪谈自动演出引擎（长期连载多季版）
 
 ## 项目定位
-基于 Vite + React 19 + TypeScript 搭建的多季千禧年中文互联网复古桌面怪谈自动演出引擎（《03:14 · 东河环网档案》），目前已实装 **第一季～第四季共 16 集**（2004 / 2006 / 2008 / 2009 四时代，每集 6 幕精准 60 秒），并在 `docs/STORY_BIBLE.md` 中完整规划了 S1–S7 七节点长篇连载架构。
+基于 Vite + React 19 + TypeScript 搭建的多季千禧年中文互联网复古桌面怪谈自动演出引擎（《03:14 · 东河环网档案》），目前已实装 **第一季～第五季共 20 集**（2004 / 2006 / 2008 / 2009 / 2010 五时代，每集 6 幕精准 60 秒），并自第五季起引入独立的人物身份档案与个人/公共桌面配置系统（`src/profiles/` 与 `src/desktop/`）。
 
 ## 视觉铁律（修改 UI 时必须严格遵守）
 - 严禁现代扁平化、毛玻璃、大圆角卡片风。
@@ -15,7 +15,10 @@
 - `src/components/xp/`：`Desktop.tsx`（含 8 图标安全槽 `desktopSlot`、BSOD / 黑屏闪断 / 字幕卡 / 夺权光标层）、`Window.tsx`、`Icon.tsx`。
 - `src/components/apps/`：`QQ.tsx`（支持 2004/2006/2008/2009 时代标题与离线灰化）、`Browser.tsx`（IE 6.0，含贴吧 / 动态主人 QQ 空间 / FM 93.14 午夜电台直播页 / **2009 天涯社区·莲蓬鬼话** / 新闻 / 404 / 自定义乱码页）、`HisArchive.tsx`（**医院 HIS 病案检索终端 v2.4**）、`LanMessenger.tsx`（飞鸽传书 IPMSG 2004）、`MailClient.tsx`（Outlook Express 6 / **Foxmail 6.5**）、`Notepad.tsx`、`CommandPrompt.tsx`、`Media.tsx`、`Face.tsx`。
 - `src/audio/AudioBus.ts`：Web Audio 16 种合成音效（含 `lan` / `radio` / `dialup` / `beeper` / `printer` 及 8 秒午夜磁带旋律）+ `public/sfx/` 自动覆盖 + 单页 HTML 内嵌音效。
-- `src/scripts/`：`episodes/index.ts`（四季 16 集注册表，支持 `ep01`–`ep16` 与 `s1e01`–`s4e04` 别名）、`episodes/ep01.ts`～`ep16.ts`、`archive.ts`（S1）、`season2.ts`（S2）、`season3.ts`（S3）、`season4.ts`（S4）。
+- `src/profiles/`：`characters.ts`（全剧统一人物身份与 QQ 备注表）、`zhouyu.ts`、`xuyan.ts`、`suhe.ts`、`luchen.ts`、`publicPcs.ts`（车站/医院公共电脑配置）。
+- `src/desktop/`：`profiles.ts`、`filesystem.ts`（XP 资源管理器虚拟文件系统、修改时间、缺缩略图与重开体积增长）、`shortcuts.ts`。
+- `src/components/apps/`：新增 `Explorer.tsx`（XP 资源管理器缩略图/详情视图）与 `StationDesk.tsx`（票务/双轨音频/托运清退三模式工作台），以及升级后的动态档案扫描看图器（`Media.tsx`）和 QQ 备注/幽灵计数（`QQ.tsx`）。
+- `src/scripts/`：`episodes/index.ts`（五季 20 集注册表，支持 `ep01`–`ep20` 与 `s1e01`–`s5e04` 别名）、`episodes/ep01.ts`～`ep20.ts`、`archive.ts`、`season2.ts`、`season3.ts`、`season4.ts`、`season5.ts`。
 - `public/images/`：`cafe.png` / `wall.png`（S1）、`lab.jpg` / `wall-s2.jpg`（S2）、`radio.jpg` / `wall-s3.jpg`（S3）、`hospital.jpg` / `wall-s4.jpg`（S4）。
 - `tools/`：`dev.mjs`、`build-offline.mjs`（同步生成 `offline/`、`outputs/0314-Preview.html` 与 `offline/0314-Preview.html`）、`render.mjs`（基于 `__RENDER_STAGE__.catalog` 的多季动态 MP4 批量渲染器，支持 `--ep=all / s1..s4 / ep05-ep08 / s4e01`）。
 - `tests/`：`engine.test.mjs`（四季 16 集引擎、渲染器参数解析与预检单测）、`e2e.mjs`（无头 Chrome 四季全 16 集 × 16:9/9:16 与单页预览 E2E 回归）、`render.test.mjs`（跨季 MP4 渲染与 BT.709 / AAC 音轨校验）。

@@ -122,7 +122,69 @@ const icons={
     <path d="M10 35q7-5 14-1t14-1" fill="none" stroke="#fff" strokeWidth="2.2" opacity=".82"/>
     <path d="M24 8l2.4 5.5 6 .6-4.5 3.9 1.4 5.8-5.3-3.1-5.3 3.1 1.4-5.8-4.5-3.9 6-.6z" fill={u('gold')} stroke="#9d5807" strokeWidth="1"/>
   </g>,
-  disc:<><circle cx="24" cy="24" r="20" fill={u('steel')} stroke="#454c65"/><path d="M24 24L6 16Q7 9 18 5L24 24l16 8-8 9" fill="#f8f1c4"/><circle cx="24" cy="24" r="5" fill="#e2ebff" stroke="#384b74"/></>
+  disc:<><circle cx="24" cy="24" r="20" fill={u('steel')} stroke="#454c65"/><path d="M24 24L6 16Q7 9 18 5L24 24l16 8-8 9" fill="#f8f1c4"/><circle cx="24" cy="24" r="5" fill="#e2ebff" stroke="#384b74"/></>,
+  trashFull:<g strokeLinejoin="round">
+    <path d="M7 9l5 31q11 9 24 0l5-31" fill={u('paper')} stroke="#51657c"/>
+    <path d="M9 11l7-8 7 6 8-6 8 7-9 5-14-1z" fill="#fffdf2" stroke="#7c8ea4" strokeWidth="1.2"/>
+    <path d="M13 8l6-5 6 5" fill="#f5e9bd" stroke="#8b7c54" strokeWidth="1.1"/>
+    <ellipse cx="24" cy="11" rx="17" ry="5" fill="#798da7" stroke="#fff" strokeWidth="1.6"/>
+    <path d="M17 27l5-7 6 5m2 0 2 7h-7m-1 1h-7l-1-6" stroke="#46ad39" fill="none" strokeWidth="3.6"/>
+  </g>,
+  doc:<g strokeLinejoin="round">
+    {doc}
+    <rect x="7" y="13" width="22" height="19" rx="1.5" fill={u('blue')} stroke="#09387a" strokeWidth="1.4"/>
+    <text x="11" y="27" fill="#fff" fontSize="14" fontWeight="bold" fontFamily="Georgia,serif">W</text>
+    <path d="M16 36h18M16 40h14" stroke="#5b7aa1" strokeWidth="2"/>
+  </g>,
+  xls:<g strokeLinejoin="round">
+    {doc}
+    <rect x="7" y="13" width="22" height="19" rx="1.5" fill={u('green')} stroke="#1c640d" strokeWidth="1.4"/>
+    <text x="12" y="27" fill="#fff" fontSize="14" fontWeight="bold" fontFamily="Arial,sans-serif">X</text>
+    <path d="M16 36h18M16 40h18" stroke="#468b46" strokeWidth="2"/>
+  </g>,
+  wav:<g strokeLinejoin="round">
+    {doc}
+    <path d="M14 27h4l3-9 4 16 3-11 3 4h5" fill="none" stroke="#1670c9" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
+  </g>,
+  rar:<g strokeLinejoin="round">
+    <rect x="8" y="6" width="32" height="11" rx="2" fill={u('red')} stroke="#7c120d" strokeWidth="1.4"/>
+    <rect x="8" y="18" width="32" height="11" rx="2" fill={u('blue')} stroke="#0d3b80" strokeWidth="1.4"/>
+    <rect x="8" y="30" width="32" height="11" rx="2" fill={u('green')} stroke="#1d6810" strokeWidth="1.4"/>
+    <rect x="20" y="5" width="8" height="37" fill={u('gold')} stroke="#8f5b0d" strokeWidth="1.2"/>
+  </g>,
+  editor:<g strokeLinejoin="round">
+    <rect x="6" y="6" width="36" height="36" rx="3" fill={u('ink')} stroke="#495f85" strokeWidth="1.6"/>
+    <path d="M11 14h26M11 21h18M11 28h22M11 35h14" stroke="#8fd6ff" strokeWidth="2.4"/>
+    <path d="M31 20l9 9-6 6-9-9z" fill={u('gold')} stroke="#9d5d0a" strokeWidth="1.2"/>
+  </g>,
+  minesweeper:<g strokeLinejoin="round">
+    <rect x="5" y="5" width="38" height="38" fill={u('steel')} stroke="#525c73" strokeWidth="1.6"/>
+    <circle cx="24" cy="24" r="10" fill={u('ink')} stroke="#050715"/>
+    <path d="M24 8v32M8 24h32M13 13l22 22M35 13L13 35" stroke="#171b2c" strokeWidth="3.2" strokeLinecap="round"/>
+    <circle cx="20" cy="20" r="2.6" fill="#fff"/>
+  </g>,
+  game:<g strokeLinejoin="round">
+    <circle cx="24" cy="24" r="19" fill={u('gold')} stroke="#8c4e08" strokeWidth="1.8"/>
+    <circle cx="24" cy="24" r="12" fill="none" stroke="#181c28" strokeWidth="2.4"/>
+    <path d="M24 6v10M24 32v10M6 24h10M32 24h10" stroke="#181c28" strokeWidth="2.6"/>
+    <circle cx="24" cy="24" r="2.5" fill={u('red')}/>
+  </g>,
+  station:<g strokeLinejoin="round">
+    <rect x="5" y="7" width="38" height="30" rx="4" fill={u('green')} stroke="#1c5e14" strokeWidth="1.8"/>
+    <rect x="10" y="12" width="28" height="12" rx="1.5" fill={u('aqua')} stroke="#184775" strokeWidth="1.2"/>
+    <circle cx="14" cy="31" r="3" fill={u('gold')}/><circle cx="34" cy="31" r="3" fill={u('gold')}/>
+    <path d="M8 42h32M12 37l-4 5M36 37l4 5" stroke="#364466" strokeWidth="2.6" strokeLinecap="round"/>
+  </g>,
+  audio:<g strokeLinejoin="round">
+    <rect x="5" y="7" width="38" height="34" rx="3" fill={u('ink')} stroke="#2a5778" strokeWidth="1.8"/>
+    <path d="M8 24h5l3-10 4 20 4-16 4 12 3-6h9" fill="none" stroke="#5eff9d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+  </g>,
+  explorer:<g strokeLinejoin="round">
+    <path d="M3 10l16-5 6 5 17-3 1 29L4 43z" fill={u('gold')} stroke="#997029"/>
+    <path d="M3 20l15-2 4-4 23-3-3 26L4 43z" fill={u('gold')} stroke="#a75c07"/>
+    <circle cx="32" cy="31" r="9" fill={u('aqua')} stroke="#154d8f" strokeWidth="2"/>
+    <path d="M38 37l6 6" stroke="#154d8f" strokeWidth="3.5" strokeLinecap="round"/>
+  </g>
 } satisfies Record<string,ReactNode>
 
 export type IconKey=keyof typeof icons

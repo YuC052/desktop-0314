@@ -9,11 +9,12 @@ export interface ValidationIssue {
   message: string
 }
 
-const VALID_APPS = new Set<AppId>(['ie', 'qq', 'chat', 'player', 'viewer', 'notepad', 'cmd', 'lan', 'mail', 'his'])
+const VALID_APPS = new Set<AppId>(['ie', 'qq', 'chat', 'player', 'viewer', 'notepad', 'cmd', 'lan', 'mail', 'his', 'explorer', 'station'])
 const VALID_PAGES = new Set<Page>(['forum', 'news', 'missing', 'broken', 'qzone', 'radio', 'tianya'])
 const VALID_SOUNDS = new Set<Sound>([
   'qq', 'knock', 'key', 'click', 'double', 'error', 'noise', 'tape',
-  'alarm', 'bsod', 'heartbeat', 'lan', 'radio', 'dialup', 'beeper', 'printer'
+  'alarm', 'bsod', 'heartbeat', 'lan', 'radio', 'dialup', 'beeper', 'printer',
+  'train', 'cart', 'ring3', 'disconnect'
 ])
 
 export function estimateActionMs(action: Action): number {
@@ -43,6 +44,8 @@ export function estimateActionMs(action: Action): number {
       return Array.from(action[1]).length * Math.max(20, action[2] ?? 68)
     case 'hisQuery':
       return Array.from(action[1]).length * Math.max(20, action[2] ?? 66)
+    case 'stationQuery':
+      return Array.from(action[1]).length * Math.max(20, action[2] ?? 66)
     case 'zoom':
       return Math.max(0, action[4])
     default:
@@ -71,6 +74,7 @@ export function validateShow(show: Show): ValidationIssue[] {
   const friendIds = new Set(people(show).map(p => p.id))
   const mailIds = new Set((show.assets.mail?.items ?? []).map(m => m.id))
   const hisIds = new Set((show.assets.his?.records ?? []).map(r => r.id))
+  const folderIds = new Set(Object.keys(show.assets.desktopProfile?.filesystem.folders ?? {}))
 
   if (!show.scenes.length) {
     issues.push({ level: 'error', message: '剧本至少需要包含一个幕（Scene）' })
@@ -143,6 +147,11 @@ export function validateShow(show: Show): ValidationIssue[] {
         case 'hisSelect':
           if (!hisIds.has(a[1])) {
             issues.push({ level: 'error', scene: si, action: ai, message: `病案标识不存在: ${a[1]}` })
+          }
+          break
+        case 'explorerFolder':
+          if (folderIds.size > 0 && !folderIds.has(a[1])) {
+            issues.push({ level: 'error', scene: si, action: ai, message: `资源管理器目录不存在: ${a[1]}` })
           }
           break
         case 'type':

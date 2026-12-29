@@ -7,6 +7,182 @@
 .shortcuts .selected span{outline:1px dotted #fff;background:#144da8}
 .selected .icon{filter:brightness(.67) sepia(.3) hue-rotate(130deg)}
 .tall .shortcuts{top:42px;left:8px;flex-direction:row;gap:1px}
+.tall .profile-shortcuts{top:34px;left:6px;right:6px;flex-wrap:wrap;gap:2px 0;align-items:flex-start}
+.profile-shortcuts button{width:82px;height:72px}
+.profile-shortcuts span{max-width:80px;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.machine-badge{flex:none;font:11px/18px SimSun,Tahoma,sans-serif;color:#e6f2ff;background:#164ea8;border:1px solid #4c86df;border-radius:2px;padding:0 6px;margin-right:6px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tall .machine-badge{max-width:136px;padding:0 4px}
+/* XP Explorer */
+.exp-menu{height:22px}.exp-menu button{padding:2px 6px}
+.exp-tools{height:28px;gap:3px}.exp-tools button{height:23px;padding:1px 6px}
+.exp-btn-on{border-color:#9f8b65!important;background:#e4d3b2!important}
+.exp-main{flex:1;min-height:0;display:flex;background:#fff}
+.exp-side{width:178px;flex:none;padding:8px 7px;background:linear-gradient(#7aa1e6,#6375d6);display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.tall .exp-side{width:154px;padding:6px 5px}
+.exp-card{border-radius:4px 4px 0 0;overflow:hidden;border:1px solid #fff;box-shadow:0 1px 2px #19306655}
+.exp-card header{background:linear-gradient(90deg,#fff,#c6d3f7);padding:3px 7px;font:bold 11px/16px SimSun;color:#215dc6}
+.exp-card-body{background:#d6dff7;padding:6px 7px;font:11px/17px SimSun,Tahoma,sans-serif;color:#1d3e7a;display:flex;flex-direction:column;gap:3px}
+.exp-card-body>div{display:flex;align-items:center;gap:4px}
+.exp-meta strong{display:block;color:#0e2554;font-size:12px;word-break:break-all}
+.exp-meta .exp-capture{font-weight:bold;color:#143b7a}
+.exp-meta .exp-eerie{color:#a80d16!important}
+.exp-meta .exp-note{margin-top:2px;padding-top:3px;border-top:1px dashed #99b0e0;color:#223e6d;line-height:15px}
+.exp-folder-sub{margin-top:4px;font-size:11px;color:#3d5685;border-top:1px solid #b5c6eb;padding-top:3px}
+.exp-pane{flex:1;min-width:0;background:#fff;overflow-y:auto;padding:8px}
+.exp-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.exp-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border:1px solid transparent;cursor:pointer}
+.exp-tile:hover{background:#eef5ff;border-color:#b8d1f5}
+.exp-tile.selected{background:#d7e7ff;border-color:#316ac5}
+.exp-tile.eerie.selected{background:#ffe9ec;border-color:#c2333f}
+.exp-thumb-box{width:96px;height:72px;border:1px solid #b8c2d1;background:#f7f8fa;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.exp-thumb-box img{width:100%;height:100%;object-fit:cover;display:block}
+.exp-thumb-missing{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f1f2f5;color:#8c939e;border:1px dashed #b5bcc7}
+.exp-thumb-missing span{font:bold 20px/20px Arial}
+.exp-thumb-missing small{font:10px SimSun;margin-top:2px}
+.exp-thumb-ticket{width:88px;height:56px;background:linear-gradient(135deg,#f8d8d4,#ecc2bc);border:1px solid #b86c63;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#7a1f19;font:10px/13px SimSun,monospace}
+.exp-thumb-ticket b{font-size:13px;letter-spacing:1px}
+.exp-tile-name{font:11px/14px SimSun,Tahoma,sans-serif;color:#111;text-align:center;word-break:break-all}
+.exp-tile.selected .exp-tile-name{background:#316ac5;color:#fff;padding:0 3px}
+.exp-table{width:100%;border-collapse:collapse;table-layout:fixed;font:12px/20px SimSun,Tahoma,sans-serif}
+.exp-table th{position:sticky;top:0;background:linear-gradient(#fff,#ece9d8);border-right:1px solid #cbc7b8;border-bottom:1px solid #aba698;padding:2px 6px;text-align:left;font-weight:normal;color:#222}
+.exp-table td{padding:2px 6px;border-bottom:1px solid #f0f2f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-table td:first-child{display:flex;align-items:center;gap:5px}
+.exp-table tbody tr{cursor:pointer}
+.exp-table tbody tr.selected{background:#316ac5;color:#fff}
+.exp-table tbody tr.eerie{color:#a80d16;font-weight:bold}
+.exp-table tbody tr.eerie.selected{background:#a80d16;color:#fff}
+.exp-status{display:flex;justify-content:space-between;align-items:center;height:20px;flex:none;background:#ece9d8;border-top:1px solid #c7c4b8;padding:0 8px;font:11px Tahoma,SimSun;color:#333}
+/* Station Desk (Ticket / Audio / Consign) */
+.st-menu{height:22px}.st-menu button{padding:2px 6px}
+.st-term{margin-left:auto;font:11px Tahoma,SimSun;color:#1c477a;padding-right:6px}
+.st-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:6px 8px;background:#ece9d8;overflow-y:auto}
+.st-search{height:28px;gap:5px;padding:2px 6px;font:12px SimSun}
+.st-query-box{flex:1;height:22px;background:#fff;display:flex;align-items:center;padding:0 5px}
+.st-query-box input{flex:1;min-width:0;border:0;background:transparent;font:bold 12px/18px 'Courier New',SimSun,monospace;color:#0e2c59}
+.st-banner{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#f7f9fc}
+.st-banner strong{font:bold 15px/20px SimSun;color:#112e58;margin-right:8px}
+.st-stopped{display:inline-block;padding:1px 7px;background:#ffe5e7;border:1px solid #c92b37;color:#a80d16;font:bold 12px SimSun}
+.st-count{text-align:right}
+.st-count small{display:block;font:11px SimSun;color:#556b82}
+.st-count code{font:bold 17px/20px 'Courier New',monospace;color:#b0151f}
+.st-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:6px}
+.st-panel{background:#fff;padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+.st-panel header{font:bold 12px/18px SimSun;color:#143a70;border-bottom:1px solid #cbd9ec;padding-bottom:3px}
+.st-stat-row{display:flex;justify-content:space-between;font:12px/18px SimSun;color:#222}
+.st-stat-row .st-eerie{color:#b00d15;font-size:13px}
+.st-note-box{background:#f5f8fc;border:1px solid #c5d4e8;padding:4px 6px;font:12px/17px SimSun}
+.st-note-box small{color:#526b87}
+.st-dragged{color:#a80d16;font-weight:bold}
+.st-seat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:2px}
+.st-seat{border:1px solid #9db4d0;background:#e8f1fc;padding:6px 4px;text-align:center;font:12px/16px SimSun}
+.st-seat b{display:block;color:#13386b}
+.st-seat span{font-size:11px;color:#476282}
+.st-seat.empty{background:#fffdf6;border:1px dashed #8a8679;color:#555}
+.st-seat.empty b{color:#222}
+.st-seat.empty span{color:#8c2a22;font-weight:bold}
+.st-hint{font:11px/15px SimSun;color:#5a6978;margin-top:auto}
+.st-queue{background:#fff;padding:5px 7px;flex:1;min-height:82px;overflow-y:auto}
+.st-queue header{display:flex;align-items:center;gap:4px;font:bold 12px/18px SimSun;color:#173d70;margin-bottom:4px}
+.st-queue table{width:100%;border-collapse:collapse;font:12px/18px SimSun,Tahoma,sans-serif}
+.st-queue th{background:#f0eee6;border-bottom:1px solid #bcb8a8;padding:2px 6px;text-align:left;font-weight:normal}
+.st-queue td{padding:3px 6px;border-bottom:1px solid #eef0f4}
+.st-queue tr.eerie{background:#fff0f2;color:#a80d16}
+.st-empty{color:#777;font:12px SimSun;padding:8px 4px}
+.st-audio-bg{background:#111b24;color:#d6ebe0}
+.st-audio-bar{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:#0a1118;border:1px solid #2b4559;font:12px SimSun}
+.st-audio-time{font:11px 'Courier New',monospace;color:#89e6b2}
+.st-tracks{display:flex;flex-direction:column;gap:8px;flex:1}
+.st-track{background:#09131a;border:1px solid #29465a;padding:6px 8px;flex:1;display:flex;flex-direction:column;gap:4px}
+.st-track-label{font:12px/16px Tahoma,SimSun;color:#9cd4f0}
+.st-wave{position:relative;flex:1;min-height:66px;display:flex;align-items:center;gap:3px;padding:4px 6px;background:repeating-linear-gradient(90deg,#122430 0 1px,transparent 1px 28px)}
+.st-wave i{flex:1;background:#3ad685;border-radius:1px;min-height:4px}
+.st-wave.right i{background:#4cb8f5}
+.st-wave i.cart-mark{background:#ffd257}
+.st-sel{position:absolute;top:0;bottom:0;background:#ffe06626;border-left:2px solid #ffd257;border-right:2px solid #ff5c66;display:flex;justify-content:flex-end}
+.st-hatched{width:50%;height:100%;background:repeating-linear-gradient(-45deg,#ff5c6638 0 6px,transparent 6px 12px);border-left:1px dashed #ff7d85;display:flex;align-items:center;justify-content:center;font:bold 11px SimSun;color:#ffd0d4;text-align:center;padding:2px}
+.st-audio-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b151e;border:1px solid #2b4559;padding:6px 8px}
+.st-audio-cap{font:13px/19px SimSun;color:#f5fbff}
+.st-audio-actions{display:flex;gap:6px;flex:none;color:#111}
+.st-saved-banner{background:#2d1118;border:1px solid #c93b47;padding:6px 10px;font:bold 12px/18px SimSun,'Courier New',monospace;color:#ffd8dc}
+.st-consign-head{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:6px;background:#fff;padding:7px 10px;font:12px/18px SimSun}
+.st-consign-head small{display:block;color:#556b82;font-size:11px}
+.st-consign-head code{font:bold 13px 'Courier New',monospace;color:#123c7a}
+.st-pad-on{color:#1a7a2b;font-weight:bold}
+.st-pad-off{color:#b00d15;font-weight:bold}
+.st-consign-box{background:#fff;padding:9px 11px;display:flex;flex-direction:column;gap:8px;flex:1}
+.st-consign-title{font:bold 13px/18px SimSun;color:#11366b;border-bottom:1px solid #c6d6ea;padding-bottom:4px}
+.st-checks{display:flex;flex-direction:column;gap:7px}
+.st-checks label{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #cbd6e6;background:#f7faff;font:13px/18px SimSun;color:#1a2d47}
+.st-checks label.on{border-color:#2669bd;background:#e6f0ff;font-weight:bold}
+.st-consign-note{font:12px/19px SimSun;color:#3d4d63;background:#fbf9f2;border-left:3px solid #c49b3d;padding:5px 8px}
+.st-consign-actions{margin-top:auto;display:flex;justify-content:flex-end;gap:8px}
+.st-nodes{background:#0c1726;color:#d6e7fa;padding:7px 10px}
+.st-nodes-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.st-node{display:inline-flex;align-items:center;gap:4px;font:11px/16px SimSun;color:#6c829e}
+.st-node i{width:8px;height:8px;border-radius:50%;background:#324257;border:1px solid #526780}
+.st-node.lit{color:#aef7c0;font-weight:bold}
+.st-node.lit i{background:#48e370;border-color:#c9ffd6;box-shadow:0 0 6px #48e370}
+.st-dest-note{margin-top:6px;padding-top:5px;border-top:1px dashed #2e486b;font:bold 12px/18px SimSun;color:#ffd782}
+/* Archival Document Scans inside Viewer */
+.scan-doc{width:540px;max-width:94%;background:#f5efe0;color:#241c14;border:1px solid #a8987d;box-shadow:0 3px 14px #0006;padding:16px 20px;font:13px/20px SimSun,serif;position:relative;user-select:text}
+.tall .scan-doc{width:520px;padding:13px 15px}
+.scan-ticket{display:flex;padding:0;overflow:hidden;background:linear-gradient(160deg,#f7ded9,#ecd0c9);border:2px solid #b66c63}
+.tk-left-stub{width:0;overflow:hidden;background:#e6bab4;border-right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:width .35s ease;color:#7a1812;text-align:center}
+.scan-ticket.reveal-edge .tk-left-stub{width:118px;padding:10px 8px;border-right:2px dashed #9d4e46}
+.tk-stub-stamp{border:2px solid #a81c14;padding:2px 8px;font:bold 16px/20px SimSun;letter-spacing:2px}
+.tk-price{font:bold 14px 'Courier New',monospace;margin-top:4px}
+.tk-main{flex:1;padding:14px 26px 14px 18px;position:relative}
+.tk-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #b6766e;padding-bottom:4px;color:#78241d}
+.tk-head b{font:bold 22px 'Courier New',monospace;color:#8c150e}
+.tk-route{font:bold 20px/34px SimSun;text-align:center;letter-spacing:3px;color:#2e1613;margin:6px 0}
+.tk-meta{display:flex;justify-content:space-between;font:13px/20px SimSun,'Courier New',monospace;color:#3d2420}
+.tk-back-note{margin-top:10px;padding:6px 10px;background:#f7f2e7;border:1px dashed #9e8a6f;color:#3d3a35}
+.tk-back-note em{font-style:normal;font:bold 15px/22px SimSun;color:#23211e}
+.tk-code{margin-top:8px;font:11px 'Courier New',monospace;color:#7d534d;text-align:right}
+.tk-holes,.tt-holes,.tt-slip-holes{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px}
+.tk-holes i,.tt-holes i,.tt-slip-holes i{width:10px;height:10px;border-radius:50%;background:#1f2329;box-shadow:inset 1px 1px 2px #000}
+.scan-timetable{padding-right:34px}
+.tt-sheet-head{font:bold 15px/22px SimSun;text-align:center;color:#201b14;border-bottom:2px solid #594e3f;padding-bottom:5px;margin-bottom:8px}
+.scan-timetable table{width:100%;border-collapse:collapse;font:12px/20px SimSun,'Courier New',monospace}
+.scan-timetable th,.scan-timetable td{border:1px solid #8a7f6d;padding:3px 6px;text-align:center}
+.scan-timetable tr.tt-focus{background:#fff3d6;color:#7d1610}
+.tt-loan-slip{margin-top:10px;padding:10px 30px 10px 12px;background:#f9f1d2;border:1px solid #968152;position:relative;box-shadow:2px 2px 6px #0003}
+.tt-slip-title{font:bold 13px/18px SimSun;color:#632c10;border-bottom:1px dashed #a88f5d;padding-bottom:3px;margin-bottom:5px}
+.scan-receipt{width:340px;background:transparent;border:0;box-shadow:none;padding:0;display:flex;justify-content:center}
+.rc-paper{width:300px;background:#faf9f4;border:1px solid #bbb5a5;padding:16px 18px;box-shadow:0 4px 16px #0007;font:13px/22px 'Courier New',SimSun,monospace;color:#1b1b1b}
+.rc-shop{text-align:center;font:bold 17px/24px SimSun;letter-spacing:1px}
+.rc-sub{text-align:center;font-size:11px;color:#555;margin-bottom:6px}
+.rc-rule{border-top:1px dashed #777;margin:6px 0}
+.rc-row,.rc-key-row{display:flex;justify-content:space-between;align-items:center}
+.rc-key-row{padding:4px 6px;margin:4px -6px;background:#f0ece0}
+.rc-key-row.merged b{color:#a8151d}
+.rc-key-row.split b{color:#145c34}
+.scan-luggage{background:#f4eedc;border:2px solid #8f7e5c}
+.lg-head{font:bold 15px/22px SimSun;border-bottom:2px solid #6b5d42;padding-bottom:5px;margin-bottom:10px;text-align:center}
+.lg-rows{display:flex;align-items:center;gap:8px;padding:8px;background:#fcf9ef;border:1px solid #b8ab8f}
+.lg-list{flex:1;display:flex;flex-direction:column;gap:8px}
+.lg-item{display:flex;align-items:center;gap:10px;border-bottom:1px dashed #c4b89d;padding-bottom:5px}
+.lg-item:last-child{border-bottom:0;padding-bottom:0}
+.lg-item span{font:bold 12px 'Courier New',monospace;color:#6b5c42}
+.lg-item b{font-size:15px}
+.lg-item small{margin-left:auto;color:#5c5343}
+.lg-item small.lg-cross{color:#a8121a;font-weight:bold;text-decoration:underline}
+.lg-brace{font:48px/48px Georgia,serif;color:#1d3b75;padding:0 2px}
+.lg-merged-tag{writing-mode:vertical-rl;font:bold 12px SimSun;color:#1d3b75;border:1px solid #1d3b75;padding:3px 2px}
+.lg-rule-note{margin-top:10px;padding:6px 8px;background:#efe6cf;border-left:3px solid #7d5b22;font-size:12px}
+.lg-stamp{margin-top:8px;padding:6px 10px;border:2px solid #b31b22;background:#fff1f2;color:#a10e16;font-weight:bold;text-align:center}
+.scan-boxkey{background:#ece6d8}
+.bk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bk-item{background:#f8f5ec;border:1px solid #b5a98f;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.bk-key-art{display:flex;align-items:center;gap:4px;margin:10px 0}
+.bk-tag{display:inline-block;padding:5px 10px;background:linear-gradient(#e6c467,#b88c28);border:2px solid #7a5812;border-radius:4px;color:#3d2805;font:bold 14px SimSun}
+.bk-blade{display:inline-block;width:54px;height:10px;background:linear-gradient(#d4b054,#9c7420);border:1px solid #6e4e10;border-radius:0 3px 3px 0}
+.bk-tape-art{width:146px;height:82px;background:#262930;border:2px solid #111;border-radius:4px;color:#e8e3d3;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.bk-scratch{position:absolute;width:120px;height:2px;background:#d9d0b8;transform:rotate(-24deg);opacity:.85}
+.bk-slip{margin-top:12px;padding:10px 14px;background:#fff9e6;border:1px solid #8c7b53;box-shadow:1px 2px 5px #0002}
+.bk-slip-head{font:bold 12px/18px SimSun;color:#5e3e12;border-bottom:1px dashed #b39d6b;padding-bottom:3px;margin-bottom:6px}
+.bk-slip p{font:bold 15px/23px SimSun;color:#1f1912}
+.bk-slip-sign{text-align:right;margin-top:4px;font:13px SimSun;color:#4a3f2d}
 .raised,.classic{background:#ece9d8;border:1px solid;border-color:white #41413e #41413e white;box-shadow:inset 1px 1px #f7f6ed,inset -1px -1px #ada899}
 .inset{border:1px solid;border-color:#88887f white white #88887f;box-shadow:inset 1px 1px #434340,inset -1px -1px #dddacc}
 .classic:active{border-color:#494942 white white #494942;box-shadow:inset 1px 1px #aaa}

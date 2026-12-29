@@ -1,4 +1,5 @@
-import type { AppId, Aspect, Box, Pane, Show, State } from './types'
+import { cloneFileSystem } from '../desktop/filesystem'
+import type { AppId, Aspect, Box, Pane, Show, State, StationState } from './types'
 export const sizes = {
   wide: {width:1152, height:648, frameWidth:1920, frameHeight:1080},
   tall: {width:648, height:1152, frameWidth:1080, frameHeight:1920}
@@ -12,27 +13,70 @@ export function layout(aspect:Aspect): Record<AppId,Box> {
     viewer:{x:167,y:55,w:704,h:528}, notepad:{x:148,y:68,w:540,h:380},
     cmd:{x:126,y:74,w:586,h:374},
     lan:{x:176,y:66,w:564,h:404}, mail:{x:112,y:44,w:726,h:492},
-    his:{x:108,y:40,w:738,h:512}
+    his:{x:108,y:40,w:738,h:512},
+    explorer:{x:142,y:52,w:692,h:468},
+    station:{x:106,y:38,w:748,h:516}
   } : {
     ie:{x:12,y:123,w:624,h:523}, qq:{x:382,y:660,w:250,h:449},
     player:{x:44,y:772,w:286,h:131}, chat:{x:30,y:357,w:588,h:455},
     viewer:{x:11,y:301,w:626,h:510}, notepad:{x:24,y:210,w:600,h:420},
     cmd:{x:22,y:218,w:604,h:428},
     lan:{x:24,y:198,w:600,h:446}, mail:{x:14,y:152,w:620,h:508},
-    his:{x:12,y:144,w:624,h:524}
+    his:{x:12,y:144,w:624,h:524},
+    explorer:{x:16,y:168,w:616,h:486},
+    station:{x:12,y:140,w:624,h:526}
   }
 }
 export const people = (show:Show) => show.assets.groups.flatMap(g => g.friends)
 export function initialState(show:Show,aspect:Aspect):State {
   const init = show.initial
   const boxes = layout(aspect)
+  const hints = show.assets.desktopProfile?.windowHints?.[aspect]
   const windows = {} as Record<AppId,Pane>
   for (const id of Object.keys(boxes) as AppId[]) {
     const i = init.windows.indexOf(id)
-    windows[id] = {...boxes[id], open:i>=0, mini:false, max:false, z:i+1}
+    windows[id] = {...boxes[id], ...(hints?.[id] ?? {}), open:i>=0, mini:false, max:false, z:i+1}
   }
   const mailItems = (show.assets.mail?.items ?? []).map(item => ({...item, body:[...item.body]}))
   const hisRecords = (show.assets.his?.records ?? []).map(rec => ({...rec, notes:[...rec.notes]}))
+  const fs = show.assets.desktopProfile?.filesystem ? cloneFileSystem(show.assets.desktopProfile.filesystem) : undefined
+  const initFolderId = fs?.rootFolderId ?? ''
+  const initFolder = initFolderId && fs ? fs.folders[initFolderId] : undefined
+  const stCfg = show.assets.station
+  const station: StationState = {
+    mode: stCfg?.mode ?? 'ticket',
+    title: stCfg?.title ?? '东河老站票证检索系统 v1.9',
+    terminal: stCfg?.terminal ?? 'STATION-06 (10.14.6.17)',
+    operator: stCfg?.operator ?? '许言',
+    initialQuery: stCfg?.initialQuery ?? '',
+    query: stCfg?.initialQuery ?? '',
+    typing: false,
+    trainCode: stCfg?.trainCode ?? 'K314',
+    trainStatus: stCfg?.trainStatus ?? '已停开',
+    countdown: stCfg?.countdown ?? '00:05:14',
+    checkedIn: stCfg?.checkedIn ?? 142,
+    escortCount: stCfg?.escortCount ?? 1,
+    seatNote: stCfg?.seatNote ?? '',
+    seatDragged: stCfg?.seatDragged ?? false,
+    printQueue: (stCfg?.printQueue ?? []).map(j => ({...j})),
+    leftTrack: stCfg?.leftTrack ?? '苏禾_2004试音带.wav',
+    rightTrack: stCfg?.rightTrack ?? 'K314_1999站台底带.wav',
+    audioPlayhead: stCfg?.audioPlayhead ?? 0,
+    audioSlow: stCfg?.audioSlow ?? false,
+    audioSelectionStart: stCfg?.audioSelectionStart ?? 0,
+    audioSelectionEnd: stCfg?.audioSelectionEnd ?? 8,
+    audioHatchedSilence: stCfg?.audioHatchedSilence ?? false,
+    audioCaption: stCfg?.audioCaption ?? '',
+    audioSavedLabel: stCfg?.audioSavedLabel ?? '',
+    pickupNo: stCfg?.pickupNo ?? '',
+    recipient: stCfg?.recipient ?? '',
+    padDisconnected: stCfg?.padDisconnected ?? false,
+    personArrived: stCfg?.personArrived ?? false,
+    luggageArrived: stCfg?.luggageArrived ?? false,
+    consignNote: stCfg?.consignNote ?? '',
+    nodesLit: stCfg?.nodesLit ?? 5,
+    destNote: stCfg?.destNote ?? ''
+  }
   return {
     aspect, windows, top:init.windows.length, dialogs:[], clock:init.clock,
     messages:[...init.messages], friend:init.friend, ip:false, unread:'', draft:'', ime:null,
@@ -68,6 +112,16 @@ export function initialState(show:Show,aspect:Aspect):State {
       records:hisRecords,
       selectedId:show.assets.his?.selectedId ?? hisRecords[0]?.id ?? ''
     },
+    explorer:{
+      folderId:initFolderId,
+      selectedId:initFolder?.files[0]?.id ?? '',
+      viewMode:initFolder?.viewMode ?? 'details',
+      reopenCounts:{},
+      filesystem:fs
+    },
+    station,
+    viewer:null,
+    tremor:show.assets.desktopProfile?.typingHabit.baseTremor ?? 0,
     blackout:false, bsod:null, titlecard:null, hijacked:false
   }
 }

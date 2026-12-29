@@ -1,9 +1,13 @@
-export type AppId = 'ie' | 'qq' | 'chat' | 'player' | 'viewer' | 'notepad' | 'cmd' | 'lan' | 'mail' | 'his'
+import type { DesktopProfile } from '../desktop/profiles'
+import type { VirtualFileSystem } from '../desktop/filesystem'
+
+export type AppId = 'ie' | 'qq' | 'chat' | 'player' | 'viewer' | 'notepad' | 'cmd' | 'lan' | 'mail' | 'his' | 'explorer' | 'station'
 export type Aspect = 'wide' | 'tall'
 export type Glitch = 0 | 1 | 2 | 3
 export type Sound =
   | 'qq' | 'knock' | 'key' | 'click' | 'double' | 'error' | 'noise' | 'tape'
   | 'alarm' | 'bsod' | 'heartbeat' | 'lan' | 'radio' | 'dialup' | 'beeper' | 'printer'
+  | 'train' | 'cart' | 'ring3' | 'disconnect'
 export type Page = 'forum' | 'news' | 'missing' | 'broken' | 'qzone' | 'radio' | 'tianya'
 export type Face = 'boy' | 'girl' | 'cat' | 'flower' | 'sun' | 'dog' | 'moon' | 'duck' | 'star'
 export type Presence = '在线' | '离开' | '离线' | '隐身'
@@ -11,8 +15,15 @@ export interface Point { x: number; y: number }
 export interface Box extends Point { w: number; h: number }
 export interface Pane extends Box { z: number; open: boolean; mini: boolean; max: boolean }
 export interface Profile {
-  id: string; nick: string; number: string; face: Face; signature: string
+  id: string; nick: string; remark?: string; number: string; face: Face; signature: string
   status: Presence; ip: string; location: string
+}
+export interface QQGroup {
+  name: string
+  folded?: boolean
+  /** Subtle eerie cue: display total buddy count higher than visible list */
+  ghostCountOffset?: number
+  friends: Profile[]
 }
 export interface ChatLine { from: string; to?: string; time: string; text: string; photo?: boolean }
 export interface Post { author: string; date: string; text: string; photo?: boolean; page?: Page; link?: string }
@@ -139,10 +150,85 @@ export interface DesktopSlot {
   label: string
   domId: string
 }
+export interface ViewerDoc {
+  kind: 'ticket-k314' | 'timetable-1999' | 'receipt-noodle' | 'luggage-1999' | 'box-key'
+  title: string
+  date?: string
+  /** ticket-k314: reveal left "站台票" stub; showBackNote: show pencil note on back */
+  revealEdge?: boolean
+  showBackNote?: boolean
+  /** timetable-1999: overlay 2004 recording loan slip aligned on the 3 punch holes */
+  showLoanSlip?: boolean
+  /** receipt-noodle: 1 = 代结 同行 2 人 (0148), 2 = 本桌 1 人 (0149) */
+  variant?: 1 | 2
+  /** luggage-1999: reveal carbon-copy zoom showing signature crossing both lines & today's pickup no */
+  carbonZoom?: boolean
+  /** box-key: reveal Seat-17 telegraph slip ("老陈，帮我留个座…沈砚") */
+  showTelegraphSlip?: boolean
+}
+export interface ViewerMedia {
+  name: string
+  src?: string
+  date?: string
+  doc?: ViewerDoc
+}
+export interface StationPrintJob {
+  id: string
+  title: string
+  owner: string
+  status: string
+  eerie?: boolean
+}
+export interface StationData {
+  mode: 'ticket' | 'audio' | 'consign'
+  title: string
+  terminal: string
+  operator: string
+  initialQuery?: string
+  /* ticket mode (EP17) */
+  trainCode?: string
+  trainStatus?: string
+  countdown?: string
+  checkedIn?: number
+  escortCount?: number
+  seatNote?: string
+  seatDragged?: boolean
+  printQueue?: StationPrintJob[]
+  /* audio mode (EP18) */
+  leftTrack?: string
+  rightTrack?: string
+  audioPlayhead?: number
+  audioSlow?: boolean
+  audioSelectionStart?: number
+  audioSelectionEnd?: number
+  audioHatchedSilence?: boolean
+  audioCaption?: string
+  audioSavedLabel?: string
+  /* consign mode (EP20) */
+  pickupNo?: string
+  recipient?: string
+  padDisconnected?: boolean
+  personArrived?: boolean
+  luggageArrived?: boolean
+  consignNote?: string
+  nodesLit?: number
+  destNote?: string
+}
+export interface StationState extends StationData {
+  query: string
+  typing: boolean
+}
+export interface ExplorerState {
+  folderId: string
+  selectedId: string
+  viewMode: 'thumbnails' | 'details'
+  reopenCounts: Record<string, number>
+  filesystem?: VirtualFileSystem
+}
 export interface Props {
   me: Profile
   qqTitle?: string
-  groups: { name: string; folded?: boolean; friends: Profile[] }[]
+  groups: QQGroup[]
   web: Partial<Record<Page, { title: string; url: string }>> & Record<'forum' | 'news' | 'missing' | 'broken' | 'qzone', { title: string; url: string }>
   forum: { bar: string; title: string; year?: string; posts: Post[] }
   news: { site: string; title: string; date: string; article: string[] }
@@ -151,6 +237,8 @@ export interface Props {
   radio?: RadioData
   tianya?: TianyaData
   his?: HisData
+  station?: StationData
+  desktopProfile?: DesktopProfile
   notepad?: { file: string; initial: string }
   cmd?: { initial: string }
   lan?: LanData
@@ -187,6 +275,10 @@ export interface State {
   mail: { items: MailItem[]; selectedId: string }
   radio: { listeners: number; live: boolean; micMuted: boolean; posts: RadioPost[] }
   his: { query: string; typing: boolean; records: HisRecord[]; selectedId: string }
+  explorer: ExplorerState
+  station: StationState
+  viewer: ViewerMedia | null
+  tremor: number
   blackout: boolean; bsod: BSODState | null; titlecard: TitleCardState | null; hijacked: boolean
 }
 export type Ease = 'linear' | 'inOut' | 'out' | 'slow'
@@ -221,6 +313,13 @@ export type Action =
   | ['hisQuery', string, number?]
   | ['hisAdd', HisRecord]
   | ['hisSelect', string]
+  | ['tremor', number]
+  | ['explorerFolder', string]
+  | ['explorerSelect', string]
+  | ['explorerView', 'thumbnails' | 'details']
+  | ['viewerMedia', ViewerMedia | null]
+  | ['stationQuery', string, number?]
+  | ['stationUpdate', Partial<StationState>]
   | ['blackout', boolean]
   | ['bsod', BSODState | null]
   | ['titlecard', TitleCardState | null]

@@ -13,7 +13,7 @@ if (vite) {
   server.printUrls()
 } else {
   const root = new URL('../', import.meta.url)
-  const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png',
+  const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp',
     '.wav':'audio/wav','.mp3':'audio/mpeg','.ogg':'audio/ogg','.m4a':'audio/mp4'}
   const server = http((req,res) => {
     const path = req.url.split('?')[0]
@@ -25,7 +25,7 @@ if (vite) {
     let file
     if (path === '/' || path === '/index.html') file = 'offline/index.html'
     if (/^\/stage\.(js|css)$/.test(path)) file = 'offline' + path
-    if (/^\/(images|sfx)\/[a-z0-9_-]+\.(png|mp3|m4a|wav|ogg)$/i.test(path)) file = 'public' + path
+    if (/^\/(images|sfx)\/[a-z0-9_-]+\.(png|jpg|jpeg|webp|mp3|m4a|wav|ogg)$/i.test(path)) file = 'public' + path
     try {
       if (!file) throw Error('missing')
       const value = readFileSync(fileURLToPath(new URL(file, root)))

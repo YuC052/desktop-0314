@@ -30,12 +30,12 @@ async function run() {
   const ffmpegPath = findFfmpeg()
   rmSync(tmpOut, { recursive: true, force: true })
   try {
-    // 1. Verify multi-season batch export + season alias resolution (S1 ep03, S2 s2e01->ep05, S3 s3e01->ep09, S4 s4e01->ep13)
+    // 1. Verify multi-season batch export + season alias resolution (S1 ep03, S2 s2e01->ep05, S3 s3e01->ep09, S4 s4e01->ep13, S5 s5e01->ep17)
     const res = await execFilePromise(
       process.execPath,
       [
         resolve(root, 'tools/render.mjs'),
-        '--ep=ep03,s2e01,s3e01,s4e01',
+        '--ep=ep03,s2e01,s3e01,s4e01,s5e01',
         '--aspect=9:16',
         '--fps=15',
         '--scale=0.5',
@@ -46,7 +46,7 @@ async function run() {
     )
     assert.equal(res.code, 0, `render.mjs 执行失败:\n${res.stdout}\n${res.stderr}`)
 
-    const expectedIds = ['ep03', 'ep05', 'ep09', 'ep13']
+    const expectedIds = ['ep03', 'ep05', 'ep09', 'ep13', 'ep17']
     const summaries = []
     for (const id of expectedIds) {
       const mp4 = resolve(tmpOut, `${id}-9x16-15fps-540x960.mp4`)

@@ -67,19 +67,23 @@ if (existsSync(sfxDir)) {
 }
 
 let js = readFileSync(resolve(offlineDir, 'stage.js'), 'utf8')
-for (const [file, dataUri] of Object.entries(embeddedImages)) {
-  js = js.replaceAll(`./images/${file}`, dataUri)
+for (const file of Object.keys(embeddedImages)) {
+  const ref = `window.__IMG__[${JSON.stringify(file)}]`
+  js = js.replaceAll(`"./images/${file}"`, ref).replaceAll(`'./images/${file}'`, ref)
 }
 js = js.replaceAll('</script', '<\\/script')
 
 const css = readFileSync(resolve(offlineDir, 'stage.css'), 'utf8').replaceAll('</style', '<\\/style')
+const imgInjection = Object.keys(embeddedImages).length
+  ? `<script>window.__IMG__=${JSON.stringify(embeddedImages)};</script>`
+  : ''
 const sfxInjection = Object.keys(embeddedSfx).length
   ? `<script>window.__EMBEDDED_SFX__=${JSON.stringify(embeddedSfx)};</script>`
   : ''
 
 const standaloneHtml = indexHtml.replace(
   '<link rel="stylesheet" href="./stage.css"><script src="./stage.js"></script>',
-  () => `<style>${css}</style>${sfxInjection}<script>${js}</script>`
+  () => `<style>${css}</style>${imgInjection}${sfxInjection}<script>${js}</script>`
 )
 
 const previewPath = resolve(outputsDir, '0314-Preview.html')

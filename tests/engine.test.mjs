@@ -16,6 +16,12 @@ async function loadTsModules() {
     export { validateShow, estimateActionMs, estimateSceneMs, collectScriptSelectors } from './src/engine/validate.ts'
     export { demo } from './src/scripts/demo.ts'
     export { episodes, seasons, findEpisode } from './src/scripts/episodes/index.ts'
+    export { CHARACTERS } from './src/profiles/characters.ts'
+    export { createZhouyuProfile } from './src/profiles/zhouyu.ts'
+    export { createXuyanProfile } from './src/profiles/xuyan.ts'
+    export { createSuheProfile } from './src/profiles/suhe.ts'
+    export { createLuchenProfile } from './src/profiles/luchen.ts'
+    export { createStationPublicProfile, createHospitalPublicProfile } from './src/profiles/publicPcs.ts'
   `
   const result = await build({
     stdin: { contents: entry, resolveDir: root, loader: 'ts' },
@@ -32,10 +38,10 @@ async function loadTsModules() {
 
 const mod = await loadTsModules()
 
-test('all 16 registered episodes across Seasons 1-4 pass static preflight validation with exact 60s budget', () => {
-  assert.equal(mod.episodes.length, 16, '应注册完整四季共 16 集剧本 (EP01-EP16)')
-  assert.equal(mod.seasons.length, 4, '应注册 4 个季分组 (S1-S4)')
-  assert.deepEqual(mod.seasons.map(s => s.episodes.length), [4, 4, 4, 4])
+test('all 20 registered episodes across Seasons 1-5 pass static preflight validation with exact 60s budget', () => {
+  assert.equal(mod.episodes.length, 20, '应注册完整五季共 20 集剧本 (EP01-EP20)')
+  assert.equal(mod.seasons.length, 5, '应注册 5 个季分组 (S1-S5)')
+  assert.deepEqual(mod.seasons.map(s => s.episodes.length), [4, 4, 4, 4, 4])
 
   for (const ep of mod.episodes) {
     const issues = mod.validateShow(ep.show)
@@ -49,7 +55,7 @@ test('all 16 registered episodes across Seasons 1-4 pass static preflight valida
     }
   }
 
-  // Spot-check key selectors across all four seasons
+  // Spot-check key selectors across all five seasons
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep01').show).includes('#friend-rain'))
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep02').show).includes('#visitor-eerie'))
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep03').show).includes('#cmd'))
@@ -68,9 +74,14 @@ test('all 16 registered episodes across Seasons 1-4 pass static preflight valida
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep14').show).includes('#his-detail'))
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep15').show).includes('#cmd'))
   assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep16').show).includes('#his'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep17').show).includes('#station-print-queue'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep18').show).includes('#station-audio'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep19').show).includes('#shortcut-suhe-folder'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep20').show).includes('#shortcut-linmo-folder'))
+  assert.ok(mod.collectScriptSelectors(mod.findEpisode('ep20').show).includes('#station-confirm-all'))
 })
 
-test('findEpisode resolves by id, code, season aliases (s1e01-s4e04), case-insensitively, and falls back safely', () => {
+test('findEpisode resolves by id, code, season aliases (s1e01-s5e04), case-insensitively, and falls back safely', () => {
   assert.equal(mod.findEpisode().id, 'ep01')
   assert.equal(mod.findEpisode('ep02').id, 'ep02')
   assert.equal(mod.findEpisode('EP03').id, 'ep03')
@@ -81,8 +92,53 @@ test('findEpisode resolves by id, code, season aliases (s1e01-s4e04), case-insen
   assert.equal(mod.findEpisode('S3E04').id, 'ep12')
   assert.equal(mod.findEpisode('s4e01').id, 'ep13')
   assert.equal(mod.findEpisode('S4E04').id, 'ep16')
+  assert.equal(mod.findEpisode('s5e01').id, 'ep17')
+  assert.equal(mod.findEpisode('S5E04').id, 'ep20')
   assert.equal(mod.findEpisode('  Ep14 ').id, 'ep14')
   assert.equal(mod.findEpisode('non-existent').id, 'ep01')
+})
+
+test('character identity registry and personal/public desktop profiles encode narrative desktop clues cleanly', () => {
+  assert.equal(mod.CHARACTERS.zhouyu.remark, '周宇（听雨）')
+  assert.equal(mod.CHARACTERS.xuyan.remark, '许言（零点自习室）')
+  assert.equal(mod.CHARACTERS.guming.remark, '顾明（寂寞沙洲冷）')
+
+  const zy = mod.createZhouyuProfile('2010')
+  assert.equal(zy.kind, 'personal')
+  assert.equal(zy.groups[0].ghostCountOffset, 1, '周宇高中同学分组应保留已删联系人幽灵计数')
+  const gradMissing = zy.filesystem.folders.grad_photos.files.filter(f => f.missingThumb)
+  assert.equal(gradMissing.length, 1)
+  assert.match(gradMissing[0].name, /林默/)
+  const linmoTicket = zy.filesystem.folders.linmo_sent.files.find(f => f.id === 'lm-ticket')
+  assert.equal(linmoTicket.captureDate, '1999-03-14 03:14')
+
+  // Verify subtle folder-reopen file size growth in Store.openFolder
+  const ep20Store = new mod.Store(mod.findEpisode('ep20').show, 'wide')
+  ep20Store.openFolder('new_folder_2')
+  const firstSize = ep20Store.get().explorer.filesystem.folders.new_folder_2.files[0].sizeKb
+  ep20Store.openFolder('new_folder_2')
+  const secondSize = ep20Store.get().explorer.filesystem.folders.new_folder_2.files[0].sizeKb
+  assert.equal(secondSize, firstSize + 4, '重新打开 新建文件夹 (2) 时文件大小应悄悄增加 4 KB')
+
+  const xy = mod.createXuyanProfile('2010')
+  const folderLabels = xy.shortcuts.filter(s => s.icon === 'folder').map(s => s.label)
+  assert.ok(folderLabels.includes('01_二中原始资料'))
+  assert.ok(folderLabels.includes('苏禾的东西'))
+
+  const suhe = mod.createSuheProfile()
+  assert.ok(suhe.shortcuts.some(s => s.label === '不要打开！！'))
+  assert.ok(suhe.shortcuts.some(s => s.title?.includes('2006-08-17')))
+
+  const luchen = mod.createLuchenProfile()
+  assert.ok(luchen.shortcuts.some(s => s.label === '给妈打电话.txt'))
+
+  const station = mod.createStationPublicProfile('xuyan', '票证室')
+  assert.equal(station.kind, 'public')
+  assert.ok(station.shortcuts.some(s => s.label === '扫雷'))
+  assert.ok(station.shortcuts.some(s => s.notepadText?.includes('4258天')))
+  const hospital = mod.createHospitalPublicProfile()
+  assert.equal(hospital.kind, 'public')
+  assert.ok(hospital.shortcuts.some(s => s.label === '科室聚餐名单.txt'))
 })
 
 test('validateShow flags duration overflow, unknown friend, invalid IME pick, empty hijack selector, unknown mailSelect/hisSelect, and unknown sound', () => {
@@ -234,18 +290,22 @@ test('AudioBus capture mode records exact oneshot cues (including lan/radio/dial
   bus.play('dialup', false, 3100)
   bus.play('beeper', false, 3900)
   bus.play('printer', false, 4600)
+  bus.play('train', false, 4800)
+  bus.play('cart', false, 5200)
+  bus.play('ring3', false, 5500)
+  bus.play('disconnect', false, 5800)
   bus.tape(true, true, 4.2, 5000)
   bus.play('bsod', false, 6000)
   bus.clear(6500)
 
   const rec = bus.getRecording()
-  assert.equal(rec.oneshots.length, 6)
+  assert.equal(rec.oneshots.length, 10)
   assert.deepEqual(rec.oneshots[0], { timeMs: 1250, name: 'lan' })
-  assert.deepEqual(rec.oneshots[1], { timeMs: 2400, name: 'radio' })
-  assert.deepEqual(rec.oneshots[2], { timeMs: 3100, name: 'dialup' })
-  assert.deepEqual(rec.oneshots[3], { timeMs: 3900, name: 'beeper' })
-  assert.deepEqual(rec.oneshots[4], { timeMs: 4600, name: 'printer' })
-  assert.deepEqual(rec.oneshots[5], { timeMs: 6000, name: 'bsod' })
+  assert.deepEqual(rec.oneshots[5], { timeMs: 4800, name: 'train' })
+  assert.deepEqual(rec.oneshots[6], { timeMs: 5200, name: 'cart' })
+  assert.deepEqual(rec.oneshots[7], { timeMs: 5500, name: 'ring3' })
+  assert.deepEqual(rec.oneshots[8], { timeMs: 5800, name: 'disconnect' })
+  assert.deepEqual(rec.oneshots[9], { timeMs: 6000, name: 'bsod' })
   assert.equal(rec.tapeSegments.length, 2)
 })
 
@@ -258,7 +318,7 @@ test('offline bundle exists and contains zero hardcoded machine paths', () => {
   assert.doesNotMatch(bundle, /codex-runtimes|C:\\\\Users\\\\/i)
 })
 
-test('render.mjs resolveEpisodeSpecs supports all, season shortcuts (s1-s4), ranges, aliases, deduplication, and rejects unknown IDs', async () => {
+test('render.mjs resolveEpisodeSpecs supports all, season shortcuts (s1-s5), ranges, aliases, deduplication, and rejects unknown IDs', async () => {
   const { resolveEpisodeSpecs } = await import('../tools/render.mjs')
   const catalog = mod.episodes.map(ep => ({
     id: ep.id,
@@ -270,7 +330,8 @@ test('render.mjs resolveEpisodeSpecs supports all, season shortcuts (s1-s4), ran
   assert.deepEqual(resolveEpisodeSpecs('s2', catalog), ['ep05', 'ep06', 'ep07', 'ep08'])
   assert.deepEqual(resolveEpisodeSpecs('S3', catalog), ['ep09', 'ep10', 'ep11', 'ep12'])
   assert.deepEqual(resolveEpisodeSpecs('s4', catalog), ['ep13', 'ep14', 'ep15', 'ep16'])
-  assert.deepEqual(resolveEpisodeSpecs('ep05-ep07,s2e01,S4E04', catalog), ['ep05', 'ep06', 'ep07', 'ep16'])
+  assert.deepEqual(resolveEpisodeSpecs('s5', catalog), ['ep17', 'ep18', 'ep19', 'ep20'])
+  assert.deepEqual(resolveEpisodeSpecs('ep05-ep07,s2e01,S5E04', catalog), ['ep05', 'ep06', 'ep07', 'ep20'])
   assert.throws(() => resolveEpisodeSpecs('s9', catalog), /未找到第 9 季/)
   assert.throws(() => resolveEpisodeSpecs('ep99', catalog), /未知剧集标识/)
 })

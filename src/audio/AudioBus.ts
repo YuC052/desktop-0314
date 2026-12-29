@@ -16,7 +16,11 @@ const durations: Record<Sound, number> = {
   radio: 0.76,
   dialup: 0.86,
   beeper: 0.78,
-  printer: 0.66
+  printer: 0.66,
+  train: 1.05,
+  cart: 1.15,
+  ring3: 1.55,
+  disconnect: 0.42
 }
 
 type Route = { node: AudioBufferSourceNode; gain: GainNode }
@@ -35,6 +39,10 @@ function soundGain(name: Sound): number {
     : name === 'dialup' ? 0.52
     : name === 'beeper' ? 0.66
     : name === 'printer' ? 0.62
+    : name === 'train' ? 0.72
+    : name === 'cart' ? 0.68
+    : name === 'ring3' ? 0.56
+    : name === 'disconnect' ? 0.66
     : 0.78
 }
 
@@ -533,6 +541,54 @@ function synth(ctx: BaseAudioContext, name: Sound) {
           v += 0.28 * pulse(start, 920 + (start * 1800) % 420, 78, 1.05, -240)
         }
         v += 0.24 * pulse(0.5, 1980, 26, 0.06) + (mid - low) * 0.16 * Math.exp(-t * 4.5)
+        break
+      }
+      case 'train': {
+        // Two distant green-train rail clacks, followed by a crisp metal ticket-punch snap
+        for (const [start, freq] of [[0.02, 132], [0.24, 126]] as const) {
+          v += 0.58 * pulse(start, freq, 22, 0.35, -48) + 0.24 * pulse(start + 0.045, freq * 1.45, 28, 0.25)
+        }
+        // Third beat replaced by sharp metal ticket punch click
+        v += 0.46 * pulse(0.62, 2380, 96, 0.8, -680) + 0.34 * pulse(0.635, 960, 62, 0.4)
+        break
+      }
+      case 'cart': {
+        // Broken railway platform luggage cart wheel squeak: three short + one long
+        const bursts: readonly (readonly [number, number, number])[] = [
+          [0.04, 0.12, 1680],
+          [0.24, 0.12, 1740],
+          [0.44, 0.12, 1660],
+          [0.68, 0.36, 1590]
+        ]
+        for (const [start, dur, baseFreq] of bursts) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const env = Math.sin((Math.PI * a) / dur)
+            const wobble = baseFreq + 95 * Math.sin(tau * 18 * a)
+            v += (0.28 * Math.sin(tau * wobble * a) + 0.14 * Math.sin(tau * wobble * 1.98 * a) + (mid - low) * 0.18) * env
+          }
+        }
+        break
+      }
+      case 'ring3': {
+        // Three distant payphone rings; the third cuts abruptly halfway
+        for (const [start, dur] of [[0.03, 0.36], [0.56, 0.38], [1.14, 0.2]] as const) {
+          const a = t - start
+          if (a >= 0 && a < dur) {
+            const env = Math.min(1, a * 90) * Math.min(1, (dur - a) * 70)
+            const mod = 0.55 + 0.45 * Math.sin(tau * 22 * a)
+            v += (0.32 * Math.sin(tau * 450 * a) + 0.18 * Math.sin(tau * 900 * a)) * mod * env
+          }
+        }
+        break
+      }
+      case 'disconnect': {
+        // Classic Windows XP hardware/USB unplug downward two-note chime
+        v =
+          0.38 * pulse(0, 880, 18, 0.01) +
+          0.14 * pulse(0, 1760, 26) +
+          0.42 * pulse(0.115, 587.3, 14, 0.01) +
+          0.14 * pulse(0.115, 1174.6, 22)
         break
       }
       case 'tape': {
