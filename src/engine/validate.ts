@@ -46,6 +46,8 @@ export function estimateActionMs(action: Action): number {
       return Array.from(action[1]).length * Math.max(20, action[2] ?? 66)
     case 'stationQuery':
       return Array.from(action[1]).length * Math.max(20, action[2] ?? 66)
+    case 'stationPlayhead':
+      return Math.max(0, action[2])
     case 'zoom':
       return Math.max(0, action[4])
     default:

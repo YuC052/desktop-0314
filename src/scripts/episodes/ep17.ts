@@ -40,15 +40,15 @@ export const ep17Show: Show = {
       title: '找一趟车',
       duration: 8500,
       actions: [
-        ['wait', 900],
+        ['wait', 1300],
         ['move', '#shortcut-station', 620],
         ['click', 'double'],
         ['open', 'station'],
-        ['focus', '#station', 1.32, 620, 'out'],
+        ['focus', '#station', 1.22, 620, 'out'],
         ['stationQuery', 'K314', 85],
         ['sound', 'train'],
         ['stationUpdate', { countdown: '00:04:58' }],
-        ['wait', 1750],
+        ['wait', 1550],
         ['reset', 520]
       ]
     },
@@ -124,12 +124,12 @@ export const ep17Show: Show = {
           date: '1999-03-13 03:14',
           doc: { kind: 'ticket-k314', title: 'K314 站台票', revealEdge: true, showBackNote: true }
         }],
-        ['focus', '#photo-image', 1.52, 740, 'slow'],
+        ['focus', '#photo-image', 1.36, 740, 'slow'],
         ['sound', 'train'],
         ['wait', 2600],
         ['reset', 520],
         ['open', 'qq'],
-        ['focus', '#friend-zhouyu', 1.88, 680, 'slow'],
+        ['focus', '#friend-zhouyu', 1.62, 680, 'slow'],
         ['wait', 2100],
         ['reset', 520]
       ]
@@ -150,15 +150,14 @@ export const ep17Show: Show = {
             { id: 'PT-2010-02', title: '站台票（东河站）', owner: '周宇', status: '正在排印…', eerie: true }
           ]
         }],
-        ['focus', '#station-print-queue', 1.52, 740, 'slow'],
+        ['focus', '#station-print-queue', 1.38, 680, 'slow'],
         ['wait', 2100],
         ['alert', { from: 'chen', time: '03:14', text: '周宇，你来送谁？' }],
-        ['wait', 620],
-        ['move', '#tray-qq', 520],
+        ['reset', 520],
+        ['move', '#tray-qq', 480],
         ['click'],
         ['chat', 'chen'],
-        ['focus', '#chat', 1.22, 680, 'slow'],
-        ['wait', 2600]
+        ['wait', 3200]
       ]
     }
   ]

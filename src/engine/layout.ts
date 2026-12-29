@@ -1,12 +1,25 @@
 import { cloneFileSystem } from '../desktop/filesystem'
 import type { AppId, Aspect, Box, Pane, Show, State, StationState } from './types'
 export const sizes = {
+  classic: {width:1024, height:768, frameWidth:1440, frameHeight:1080},
   wide: {width:1152, height:648, frameWidth:1920, frameHeight:1080},
   tall: {width:648, height:1152, frameWidth:1080, frameHeight:1920}
 }
 export const barHeight = 31
 export const clamp = (v:number, a:number, b:number) => Math.max(a, Math.min(v,b))
 export function layout(aspect:Aspect): Record<AppId,Box> {
+  if (aspect === 'classic') {
+    return {
+      ie:{x:98,y:34,w:658,h:610}, qq:{x:766,y:34,w:246,h:488},
+      player:{x:758,y:540,w:254,h:126}, chat:{x:174,y:112,w:582,h:466},
+      viewer:{x:104,y:46,w:652,h:556}, notepad:{x:138,y:84,w:546,h:420},
+      cmd:{x:120,y:90,w:590,h:410},
+      lan:{x:146,y:80,w:580,h:454}, mail:{x:98,y:40,w:658,h:562},
+      his:{x:98,y:36,w:658,h:588},
+      explorer:{x:102,y:46,w:654,h:540},
+      station:{x:98,y:36,w:656,h:586}
+    }
+  }
   return aspect === 'wide' ? {
     ie:{x:100,y:38,w:774,h:548}, qq:{x:897,y:40,w:232,h:421},
     player:{x:884,y:474,w:255,h:126}, chat:{x:245,y:98,w:581,h:429},
@@ -130,10 +143,10 @@ export function errorOrigin(aspect:Aspect,n:number,kind:'error'|'av'='error'):Bo
   const w=kind==='av'?396:354,h=kind==='av'?192:145
   const step=n%9
   if(kind==='av') {
-    const ox=aspect==='wide'?140+step*34:30+step*18
-    const oy=aspect==='wide'?82+step*26:96+step*26
+    const ox=aspect==='tall'?30+step*18:aspect==='classic'?90+step*30:140+step*34
+    const oy=aspect==='tall'?96+step*26:82+step*26
     return {x:clamp(width/2-w/2+ox,14,width-w-14),y:clamp(height/2-h/2+oy,20,height-barHeight-h-16),w,h}
   }
-  return {x:clamp(width/2-w/2 + (step-3)*(aspect==='wide'?45:22),14,width-w-14),
+  return {x:clamp(width/2-w/2 + (step-3)*(aspect==='tall'?22:aspect==='classic'?38:45),14,width-w-14),
     y:clamp(height/2-h/2+(step-3)*30,20,height-barHeight-h-16),w,h}
 }

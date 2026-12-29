@@ -13,6 +13,7 @@ async function loadTsModules() {
     export { AudioBus } from './src/audio/AudioBus.ts'
     export { strokes } from './src/engine/ime.ts'
     export { Store } from './src/engine/store.ts'
+    export { sizes, layout, barHeight } from './src/engine/layout.ts'
     export { validateShow, estimateActionMs, estimateSceneMs, collectScriptSelectors } from './src/engine/validate.ts'
     export { demo } from './src/scripts/demo.ts'
     export { episodes, seasons, findEpisode } from './src/scripts/episodes/index.ts'
@@ -166,6 +167,44 @@ test('validateShow flags duration overflow, unknown friend, invalid IME pick, em
   assert.equal(mod.estimateActionMs(['notepadType', '03:14', 80]), 400)
   assert.equal(mod.estimateActionMs(['cmdType', 'whoami\n', 70]), 490)
   assert.equal(mod.estimateActionMs(['hisQuery', '1999-03-14', 66]), 660)
+  assert.equal(mod.estimateActionMs(['stationPlayhead', 4, 2800]), 2800)
+})
+
+test('4:3 classic aspect defines 1024x768 desktop / 1440x1080 export without overlapping left icons, right QQ, or taskbar clock', () => {
+  assert.deepEqual(mod.sizes.classic, { width: 1024, height: 768, frameWidth: 1440, frameHeight: 1080 })
+  assert.deepEqual(mod.sizes.wide, { width: 1152, height: 648, frameWidth: 1920, frameHeight: 1080 })
+  assert.deepEqual(mod.sizes.tall, { width: 648, height: 1152, frameWidth: 1080, frameHeight: 1920 })
+
+  const boxes = mod.layout('classic')
+  const { width, height } = mod.sizes.classic
+  const usableHeight = height - mod.barHeight
+
+  // Right QQ and TTPlayer fit completely inside 1024x768 above taskbar
+  assert.ok(boxes.qq.x + boxes.qq.w <= width - 8, '4:3 QQ 窗口不应裁切右边缘')
+  assert.ok(boxes.player.x + boxes.player.w <= width - 8, '4:3 千千静听不应裁切右边缘')
+  assert.ok(boxes.player.y + boxes.player.h <= usableHeight - 16, '4:3 千千静听应给右下角时钟留出空间')
+
+  // Main workspace windows stay clear of col-0 desktop icons (x=6..88) and right QQ panel
+  for (const id of ['ie', 'mail', 'his', 'station', 'explorer', 'viewer', 'chat', 'lan', 'notepad', 'cmd']) {
+    const b = boxes[id]
+    assert.ok(b.x >= 94, `4:3 窗口 ${id} (x=${b.x}) 应避开左侧第一列桌面图标`)
+    assert.ok(b.x + b.w <= boxes.qq.x - 4, `4:3 窗口 ${id} 右边缘 (${b.x + b.w}) 不应遮挡右侧 QQ (x=${boxes.qq.x})`)
+    assert.ok(b.y + b.h <= usableHeight - 12, `4:3 窗口 ${id} 底边缘应位于任务栏上方`)
+  }
+
+  // Verify Store supports switching across classic / wide / tall seamlessly
+  const store = new mod.Store(mod.findEpisode('ep19').show, 'classic')
+  assert.equal(store.get().aspect, 'classic')
+  assert.equal(store.get().windows.mail.x, boxes.mail.x)
+  store.fit('wide')
+  assert.equal(store.get().aspect, 'wide')
+  assert.equal(store.get().windows.qq.x, mod.layout('wide').qq.x)
+  store.fit('tall')
+  assert.equal(store.get().aspect, 'tall')
+  assert.equal(store.get().windows.qq.x, mod.layout('tall').qq.x)
+  store.fit('classic')
+  assert.equal(store.get().aspect, 'classic')
+  assert.equal(store.get().windows.qq.x, boxes.qq.x)
 })
 
 test('strokes generates deterministic pinyin progression, erase, pause, and literal characters', () => {
@@ -318,8 +357,8 @@ test('offline bundle exists and contains zero hardcoded machine paths', () => {
   assert.doesNotMatch(bundle, /codex-runtimes|C:\\\\Users\\\\/i)
 })
 
-test('render.mjs resolveEpisodeSpecs supports all, season shortcuts (s1-s5), ranges, aliases, deduplication, and rejects unknown IDs', async () => {
-  const { resolveEpisodeSpecs } = await import('../tools/render.mjs')
+test('render.mjs resolveEpisodeSpecs and resolveAspectList support 4:3 default, 16:9/9:16 switching, and s1-s5 aliases', async () => {
+  const { resolveEpisodeSpecs, resolveAspectList } = await import('../tools/render.mjs')
   const catalog = mod.episodes.map(ep => ({
     id: ep.id,
     code: ep.code,
@@ -334,4 +373,13 @@ test('render.mjs resolveEpisodeSpecs supports all, season shortcuts (s1-s5), ran
   assert.deepEqual(resolveEpisodeSpecs('ep05-ep07,s2e01,S5E04', catalog), ['ep05', 'ep06', 'ep07', 'ep20'])
   assert.throws(() => resolveEpisodeSpecs('s9', catalog), /未找到第 9 季/)
   assert.throws(() => resolveEpisodeSpecs('ep99', catalog), /未知剧集标识/)
+
+  assert.deepEqual(resolveAspectList(undefined), ['4:3'])
+  assert.deepEqual(resolveAspectList('4:3'), ['4:3'])
+  assert.deepEqual(resolveAspectList('classic'), ['4:3'])
+  assert.deepEqual(resolveAspectList('16:9'), ['16:9'])
+  assert.deepEqual(resolveAspectList('9:16'), ['9:16'])
+  assert.deepEqual(resolveAspectList('both'), ['9:16', '16:9'])
+  assert.deepEqual(resolveAspectList('all'), ['4:3', '16:9', '9:16'])
+  assert.throws(() => resolveAspectList('21:9'), /无效画幅/)
 })

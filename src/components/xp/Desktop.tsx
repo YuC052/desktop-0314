@@ -95,7 +95,7 @@ export function Desktop(){
     {profile ? (
       <div className={'shortcuts profile-shortcuts '+(profile.kind==='personal'?'personal':'public')}>
         {profile.shortcuts.map((sc,i)=>{
-          const style=s.aspect==='wide'&&sc.col!==undefined&&sc.row!==undefined
+          const style=s.aspect!=='tall'&&sc.col!==undefined&&sc.row!==undefined
             ?{position:'absolute' as const,left:6+sc.col*86+(sc.jitterX??0),top:8+sc.row*76+(sc.jitterY??0)}
             :undefined
           return <button key={sc.id} id={sc.domId} title={sc.title} style={style} className={selected===i?'selected':''}

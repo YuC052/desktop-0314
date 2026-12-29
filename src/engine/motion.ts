@@ -1,5 +1,5 @@
 import type { Clock } from './clock'
-import { clamp } from './layout'
+import { barHeight, clamp } from './layout'
 import type { Ease, Point } from './types'
 
 const mix = (a:number,b:number,p:number)=>a+(b-a)*p
@@ -36,8 +36,10 @@ export class Camera {
     const {width:w,height:h}=this.surface
     const box=this.surface.targetBox(selector,x??.5,y??.5)
     const pad=14
-    // Prevent whole-window focus shots from cropping horizontally in narrow 9:16 portrait viewports.
-    const maxWindowScale=box.isWindow ? Math.max(1, (w-pad*2)/Math.max(1, box.width)) : 6
+    // Prevent whole-window focus shots from cropping horizontally or vertically in 4:3, 16:9, or 9:16 viewports.
+    const maxWindowScale=box.isWindow
+      ? Math.max(1, Math.min((w-pad*2)/Math.max(1, box.width), (h-barHeight-pad*2)/Math.max(1, box.height)))
+      : 6
     const s=clamp(Math.min(scale, maxWindowScale),1,6)
     // If a sub-element is wider/taller than the zoomed viewport (e.g. #draft in 9:16),
     // keep its leading edge visible rather than cropping typed text & IME off-screen.

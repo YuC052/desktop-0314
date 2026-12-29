@@ -391,6 +391,14 @@ export class Director {
         const cur=store.get().station
         return patch({station:{...cur,...a[1]}})
       }
+      case 'stationPlayhead':{
+        const from=store.get().station.audioPlayhead ?? 0
+        const to=a[1]
+        return c.tween(a[2],p=>{
+          const cur=store.get().station
+          patch({station:{...cur,audioPlayhead:from+(to-from)*p}})
+        })
+      }
       case 'blackout':return patch({blackout:a[1]})
       case 'bsod':
         if(a[1])this.sound('bsod')

@@ -91,17 +91,30 @@
 .st-audio-bg{background:#111b24;color:#d6ebe0}
 .st-audio-bar{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:#0a1118;border:1px solid #2b4559;font:12px SimSun}
 .st-audio-time{font:11px 'Courier New',monospace;color:#89e6b2}
+.st-ruler{position:relative;height:24px;margin:0 9px;border-bottom:1px solid #35576e;font:11px/13px 'Courier New',monospace;color:#93bfd8;flex:none}
+.st-tick{position:absolute;top:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;white-space:nowrap}
+.st-tick.first{transform:none;align-items:flex-start}
+.st-tick.last{transform:translateX(-100%);align-items:flex-end}
+.st-tick i{display:block;width:1px;height:7px;background:#5986a3}
+.st-tick.splice{color:#ff949c;font-weight:bold}
+.st-tick.splice i{width:2px;height:9px;background:#ff5c66}
+.st-ruler-head{position:absolute;bottom:0;width:0;height:0;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:6px solid #ffe46b;z-index:3}
 .st-tracks{display:flex;flex-direction:column;gap:8px;flex:1}
 .st-track{background:#09131a;border:1px solid #29465a;padding:6px 8px;flex:1;display:flex;flex-direction:column;gap:4px}
 .st-track-label{font:12px/16px Tahoma,SimSun;color:#9cd4f0}
-.st-wave{position:relative;flex:1;min-height:66px;display:flex;align-items:center;gap:3px;padding:4px 6px;background:repeating-linear-gradient(90deg,#122430 0 1px,transparent 1px 28px)}
+.st-wave{position:relative;flex:1;min-height:66px;display:flex;align-items:center;gap:3px;padding:4px 0;background:repeating-linear-gradient(90deg,#122430 0 1px,transparent 1px 28px)}
 .st-wave i{flex:1;background:#3ad685;border-radius:1px;min-height:4px}
 .st-wave.right i{background:#4cb8f5}
 .st-wave i.cart-mark{background:#ffd257}
-.st-sel{position:absolute;top:0;bottom:0;background:#ffe06626;border-left:2px solid #ffd257;border-right:2px solid #ff5c66;display:flex;justify-content:flex-end}
-.st-hatched{width:50%;height:100%;background:repeating-linear-gradient(-45deg,#ff5c6638 0 6px,transparent 6px 12px);border-left:1px dashed #ff7d85;display:flex;align-items:center;justify-content:center;font:bold 11px SimSun;color:#ffd0d4;text-align:center;padding:2px}
+.st-wave i.tail-empty{background:#2d4a5c;opacity:.34}
+.st-wave i.tail-filled{background:#c45c68;opacity:.72}
+.st-sel{position:absolute;top:0;bottom:0;background:#ffe06620;border-left:2px solid #ffd257;border-right:2px solid #ff5c66;display:flex;justify-content:flex-end;pointer-events:none}
+.st-hatched{width:50%;height:100%;background:repeating-linear-gradient(-45deg,#ff5c6648 0 6px,#4a151b40 6px 12px);border-left:2px solid #ff5c66;display:flex;align-items:center;justify-content:center;font:bold 12px/16px SimSun;color:#ffe2e5;text-shadow:1px 1px 2px #1a0608;text-align:center;padding:4px}
+.st-splice-line{position:absolute;top:0;bottom:0;left:50%;width:1px;border-left:1px dashed #ff7d8588;pointer-events:none;z-index:2}
+.st-splice-line.active{border-left:2px solid #ff4d57;box-shadow:0 0 6px #ff4d5799}
+.st-playhead{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffe46b;box-shadow:0 0 6px #ffe46baa;pointer-events:none;z-index:4}
 .st-audio-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b151e;border:1px solid #2b4559;padding:6px 8px}
-.st-audio-cap{font:13px/19px SimSun;color:#f5fbff}
+.st-audio-cap{font:12px/18px SimSun;color:#f5fbff}
 .st-audio-actions{display:flex;gap:6px;flex:none;color:#111}
 .st-saved-banner{background:#2d1118;border:1px solid #c93b47;padding:6px 10px;font:bold 12px/18px SimSun,'Courier New',monospace;color:#ffd8dc}
 .st-consign-head{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:6px;background:#fff;padding:7px 10px;font:12px/18px SimSun}

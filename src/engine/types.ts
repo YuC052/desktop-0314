@@ -2,7 +2,7 @@ import type { DesktopProfile } from '../desktop/profiles'
 import type { VirtualFileSystem } from '../desktop/filesystem'
 
 export type AppId = 'ie' | 'qq' | 'chat' | 'player' | 'viewer' | 'notepad' | 'cmd' | 'lan' | 'mail' | 'his' | 'explorer' | 'station'
-export type Aspect = 'wide' | 'tall'
+export type Aspect = 'classic' | 'wide' | 'tall'
 export type Glitch = 0 | 1 | 2 | 3
 export type Sound =
   | 'qq' | 'knock' | 'key' | 'click' | 'double' | 'error' | 'noise' | 'tape'
@@ -320,6 +320,7 @@ export type Action =
   | ['viewerMedia', ViewerMedia | null]
   | ['stationQuery', string, number?]
   | ['stationUpdate', Partial<StationState>]
+  | ['stationPlayhead', number, number]
   | ['blackout', boolean]
   | ['bsod', BSODState | null]
   | ['titlecard', TitleCardState | null]

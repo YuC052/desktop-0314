@@ -24,12 +24,12 @@
 - `tests/`：`engine.test.mjs`（四季 16 集引擎、渲染器参数解析与预检单测）、`e2e.mjs`（无头 Chrome 四季全 16 集 × 16:9/9:16 与单页预览 E2E 回归）、`render.test.mjs`（跨季 MP4 渲染与 BT.709 / AAC 音轨校验）。
 
 ## 常用命令
-- `npm run dev` — 启动开发预览（支持 `?ep=s4e01&aspect=9:16&clean`）
+- `npm run dev` — 启动开发预览（默认 4:3，支持 `?ep=s5e04&aspect=4:3&clean` 及 `16:9` / `9:16`）
 - `npm run typecheck` — TypeScript 严格类型检查
-- `npm test` — 运行四季 16 集引擎与剧本预检单测
-- `npm run test:e2e` — 运行无头 Chrome 四季全流程 E2E 回归验收（`QA_SHOTS=1` 输出实机截图）
-- `npm run test:render` — 运行跨季离线 MP4 渲染与音画同步校验
-- `npm run render -- --ep=s4 --aspect=9:16` — 批量导出第四季（或 `--ep=all` 全 16 集）1080p MP4 成片至 `outputs/videos/`
+- `npm test` — 运行五季 20 集引擎、4:3 布局与剧本预检单测
+- `npm run test:e2e` — 运行无头 Chrome 五季全流程（4:3 / 16:9 / 9:16）E2E 回归验收（`QA_SHOTS=1` 输出实机截图）
+- `npm run test:render` — 运行跨季离线 MP4（默认 4:3 + 16:9/9:16）渲染与音画同步校验
+- `npm run render -- --ep=ep20 --aspect=4:3` — 导出高清 MP4 成片至 `outputs/videos/`（默认 4:3 1440×1080）
 - `npm run build:all` — 执行类型检查 + Vite 构建 + 同步生成 `offline/`、`offline/0314-Preview.html` 与 `outputs/0314-Preview.html`
 
 ## 下一步高价值连载方向

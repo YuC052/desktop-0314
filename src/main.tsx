@@ -13,7 +13,12 @@ import './styles/qq.css'
 import './styles/media.css'
 
 const qs = new URLSearchParams(location.search)
-const initialAspect: Aspect = qs.get('aspect') === '9:16' ? 'tall' : 'wide'
+function parseAspect(raw: string | null): Aspect {
+  if (raw === '16:9' || raw === 'wide') return 'wide'
+  if (raw === '9:16' || raw === 'tall') return 'tall'
+  return 'classic'
+}
+const initialAspect: Aspect = parseAspect(qs.get('aspect'))
 const initialEpisode = findEpisode(qs.get('ep'))
 const initialCapture = qs.has('capture')
 const initialClean = qs.has('clean') || initialCapture

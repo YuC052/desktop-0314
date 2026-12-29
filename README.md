@@ -45,21 +45,21 @@
 npm install
 npm run dev          # 启动 Vite 开发预览（默认 http://127.0.0.1:5173/）
 npm run typecheck    # TypeScript 严格类型检查
-npm test             # 四季 16 集引擎、渲染器参数与剧本预检单元测试
-npm run test:e2e     # 无头浏览器四季全 16 集 × 16:9/9:16 与单页预览 E2E 验收
-npm run test:render  # 跨季离线 MP4 渲染与 BT.709 / AAC 音画同步验收
+npm test             # 五季 20 集引擎、4:3 布局与渲染器参数、剧本预检单元测试
+npm run test:e2e     # 无头浏览器五季全 20 集 × 4:3/16:9/9:16 与单页预览 E2E 验收
+npm run test:render  # 跨季离线 MP4（默认 4:3 + 16:9/9:16）渲染与 BT.709 / AAC 音画同步验收
 npm run build:all    # 类型检查 + Vite 构建 + 同步更新 offline/、offline/0314-Preview.html 与 outputs/0314-Preview.html
 ```
 
-- 运行 `npm run build:all` 会同步生成独立可双击预览的单文件 `outputs/0314-Preview.html` 与 `offline/0314-Preview.html`（内置四季 16 集分组下拉切换，自动内嵌全部实拍照片、复古壁纸与 `public/sfx/` 自定义音效）。
-- 导出高清 MP4 成片：`npm run render -- --ep=s4 --aspect=9:16`（支持 `--ep=all`、`--ep=s1..s4`、`--ep=ep13-ep16` 或任意 `ep01`～`ep16` / `s1e01`～`s4e04`）。
+- 运行 `npm run build:all` 会同步生成独立可双击预览的单文件 `outputs/0314-Preview.html` 与 `offline/0314-Preview.html`（默认 4:3 复古桌面 1024×768，内置五季 20 集分组下拉切换与 4:3 / 16:9 / 9:16 画幅切换，自动内嵌全部实拍照片、复古壁纸与 `public/sfx/` 自定义音效）。
+- 导出高清 MP4 成片：`npm run render -- --ep=ep20 --aspect=4:3`（默认 4:3 导出 `1440×1080`，支持 `--aspect=4:3|16:9|9:16|both|all` 与 `--ep=all` / `s1..s5` / `ep17-ep20` / `s5e01`～`s5e04`）。
 
 ## 录屏控制与参数
 
 - 初始画面停在第一帧，点击 **播放** 或按 `Space` 开始（首次交互解锁浏览器音效）。
 - `H` 隐藏/显示导演控制条，`F` 全屏，`R` 重播，`Shift + R` 隐藏控制条并重播，`←` / `→` 按幕跳转；输入框内先按 `Esc` 退出编辑。
-- 顶部下拉菜单按「第一季 / 第二季 / 第三季 / 第四季」自动分组，支持 **16:9 横屏（1920×1080）** 与 **9:16 竖屏（1080×1920）** 一键切换。
-- 网址参数：`?ep=ep13` 或 `?ep=s4e01` / `?ep=s4e04` 指定集数；`?aspect=9:16&clean` 进入竖版净屏；`?autoplay` 自动播放。
+- 顶部下拉菜单按「第一季～第五季」自动分组，支持 **4:3 复古桌面（默认，1024×768 排布 / 1440×1080 导出）**、**16:9 横屏（1920×1080）** 与 **9:16 竖屏（1080×1920）** 一键切换。
+- 网址参数：`?ep=ep20` 或 `?ep=s5e04` 指定集数；`?aspect=4:3`（默认）、`?aspect=16:9` 或 `?aspect=9:16` 指定画幅；`?clean` 进入净屏；`?autoplay` 自动播放。
 
 ## 引擎扩展能力与自定义音效
 

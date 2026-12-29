@@ -62,34 +62,35 @@ export const ep20Show: Show = {
   scenes: [
     {
       title: '林默发来的',
-      duration: 12000,
+      duration: 11000,
       actions: [
-        // Establishing Zhou Yu's personal rainy-bus-stop desktop + Xu Yan asking for the white-headphone photo
+        // Establishing Zhou Yu's personal rainy-bus-stop desktop + "林默发来的" before opening QQ chat
+        ['wait', 850],
         ['alert', { from: 'xuyan', time: '03:09', text: '老周，你还留着林默以前发你的照片吗？白耳机那张。' }],
-        ['wait', 520],
+        ['wait', 480],
         ['move', '#tray-qq', 440],
         ['click'],
         ['chat', 'xuyan'],
         ['message', { from: 'me', to: 'xuyan', time: '03:09', text: '等下，我找找。' }],
-        ['wait', 520],
-        ['move', '#shortcut-linmo-folder', 560],
+        ['wait', 480],
+        ['move', '#shortcut-linmo-folder', 540],
         ['click', 'double'],
         ['explorerFolder', 'linmo_sent'],
-        ['focus', '#explorer', 1.32, 540, 'out'],
-        ['move', '#file-lm-earphone', 480],
+        ['focus', '#explorer', 1.24, 520, 'out'],
+        ['move', '#file-lm-earphone', 460],
         ['explorerSelect', 'lm-earphone'],
-        ['wait', 420],
+        ['wait', 380],
         // Passes by an ordinary train ticket photo -> stops -> pulls back -> selects again -> 1999-03-14!
-        ['move', '#file-lm-ticket', 520],
+        ['move', '#file-lm-ticket', 480],
         ['explorerSelect', 'lm-ticket'],
-        ['wait', 560],
-        ['move', '#file-lm-sunset', 340],
-        ['wait', 280],
-        ['move', '#file-lm-ticket', 420],
+        ['wait', 520],
+        ['move', '#file-lm-sunset', 320],
+        ['wait', 260],
+        ['move', '#file-lm-ticket', 400],
         ['explorerSelect', 'lm-ticket'],
-        ['focus', '#explorer-details', 1.72, 620, 'slow'],
+        ['focus', '#explorer-details', 1.64, 600, 'slow'],
         ['tremor', 0.65],
-        ['wait', 2200],
+        ['wait', 2100],
         ['reset', 480]
       ]
     },
@@ -100,14 +101,14 @@ export const ep20Show: Show = {
         ['tremor', 0],
         ['open', 'station'],
         ['clock', '03:10'],
-        ['focus', '#station-consign', 1.36, 620, 'out'],
+        ['focus', '#station-consign', 1.24, 620, 'out'],
         ['wait', 1500],
         ['chat', 'chen'],
         ['message', { from: 'me', to: 'chen', time: '03:10', text: '陈老师，清退台那个新取件号写着您名字。您当年坐哪一节？' }],
         ['wait', 1350],
         ['message', { from: 'chen', time: '03:11', text: '我没上车。有人不让我跟着。' }],
         ['clock', '03:11'],
-        ['focus', '#chat', 1.44, 640, 'slow'],
+        ['focus', '#chat', 1.24, 640, 'slow'],
         ['wait', 2200],
         ['reset', 500]
       ]
@@ -122,12 +123,13 @@ export const ep20Show: Show = {
           doc: { kind: 'box-key', title: '箱底物品', showTelegraphSlip: false }
         }],
         ['open', 'viewer'],
-        ['focus', '#photo-image', 1.48, 680, 'slow'],
+        ['wait', 900],
+        ['move', '#box-key-item', 560, 0.86, 0.28],
+        ['focus', '#box-key-item', 1.98, 860, 'slow'],
         ['sound', 'heartbeat'],
-        ['wait', 3600],
-        ['move', '#photo-image', 640, 0.28, 0.48],
-        ['wait', 1600],
-        ['reset', 520]
+        ['wait', 2350],
+        ['reset', 840],
+        ['wait', 1750]
       ]
     },
     {
@@ -144,7 +146,7 @@ export const ep20Show: Show = {
         ['wait', 1400],
         // True control struggle: white hand pulls back to Unplug Pad while black arrow forces Confirm All.
         ['open', 'station'],
-        ['focus', '#station-consign', 1.48, 520, 'out'],
+        ['focus', '#station-consign', 1.28, 520, 'out'],
         ['move', '#station-unplug-pad', 420],
         ['wait', 260],
         ['hijack', '#station-confirm-all', 2400],
@@ -164,7 +166,7 @@ export const ep20Show: Show = {
           luggageArrived: true,
           consignNote: '老站原始核销已拆分：陈建国仅勾选「行李到」，已寄出邮电三楼钥匙。'
         }],
-        ['focus', '#chk-luggage', 1.72, 620, 'out'],
+        ['focus', '#chk-luggage', 1.56, 620, 'out'],
         ['wait', 1800],
         ['viewerMedia', {
           name: '第17路转报席_座席便条.jpg',
@@ -172,7 +174,7 @@ export const ep20Show: Show = {
           doc: { kind: 'box-key', title: '第17路转报席便条', showTelegraphSlip: true }
         }],
         ['open', 'viewer'],
-        ['focus', '#telegraph-slip', 1.66, 680, 'slow'],
+        ['focus', '#telegraph-slip', 1.52, 680, 'slow'],
         // 3s complete silence on "我自己接" per script notes
         ['wait', 3600],
         ['reset', 520]
@@ -180,7 +182,7 @@ export const ep20Show: Show = {
     },
     {
       title: '未接',
-      duration: 9500,
+      duration: 10500,
       actions: [
         ['open', 'station'],
         ['clock', '03:14'],
@@ -188,16 +190,15 @@ export const ep20Show: Show = {
           nodesLit: 6,
           destNote: '原班车终点：省城　｜　状态：异地保管（17号柜）'
         }],
-        ['focus', '#station-nodes', 1.56, 680, 'slow'],
+        ['focus', '#station-nodes', 1.44, 620, 'slow'],
         ['sound', 'ring3'],
-        ['wait', 2100],
+        ['wait', 1850],
         ['alert', { from: 'shenning', time: '03:14', text: '他答应过，不听我给我妈打电话的。' }],
-        ['wait', 540],
-        ['move', '#tray-qq', 480],
+        ['reset', 520],
+        ['move', '#tray-qq', 440],
         ['click'],
         ['chat', 'shenning'],
-        ['focus', '#chat', 1.22, 640, 'slow'],
-        ['wait', 2800]
+        ['wait', 5600]
       ]
     }
   ]

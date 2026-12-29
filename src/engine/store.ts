@@ -17,7 +17,8 @@ export class Store {
   fit(aspect:Aspect){
     const windows={...this.value.windows}
     const boxes=layout(aspect)
-    for(const id of Object.keys(boxes) as AppId[]) windows[id]={...windows[id],...boxes[id]}
+    const hints=this.show.assets.desktopProfile?.windowHints?.[aspect]
+    for(const id of Object.keys(boxes) as AppId[]) windows[id]={...windows[id],...boxes[id],...(hints?.[id] ?? {})}
     const dialogs=this.value.dialogs.map((d,i)=>({...d,...errorOrigin(aspect,i,d.kind)}))
     this.patch({aspect,windows,dialogs})
   }

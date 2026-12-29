@@ -66,15 +66,17 @@ export const ep19Show: Show = {
       title: '退件',
       duration: 8500,
       actions: [
-        // Let the viewer recognize Xu Yan's tidy numbered desktop + unnumbered "苏禾的东西" in the first seconds.
-        ['wait', 950],
-        ['move', '#shortcut-suhe-folder', 580],
-        ['wait', 520],
+        // Keep Xu Yan's numbered folders + unnumbered "苏禾的东西", open Foxmail, and QQ ("周宇（听雨）") simultaneously readable.
+        ['wait', 900],
+        ['move', '#shortcut-xy-01', 460],
+        ['wait', 320],
+        ['move', '#shortcut-suhe-folder', 560],
+        ['wait', 640],
         ['open', 'mail'],
+        ['move', '#mail-m_noodle', 520],
+        ['click'],
         ['mailSelect', 'm_noodle'],
-        ['focus', '#mail', 1.34, 680, 'out'],
-        ['wait', 3200],
-        ['reset', 520]
+        ['wait', 3600]
       ]
     },
     {
@@ -87,7 +89,7 @@ export const ep19Show: Show = {
         ['move', '#tray-qq', 520],
         ['click'],
         ['chat', 'shenning'],
-        ['focus', '#chat', 1.44, 660, 'slow'],
+        ['focus', '#chat', 1.24, 640, 'slow'],
         ['wait', 1500],
         // Xu Yan moves to the smiley button, pauses, does NOT click.
         ['move', '#chat-emoji', 640],
@@ -105,7 +107,7 @@ export const ep19Show: Show = {
           doc: { kind: 'receipt-noodle', title: '小票 1', variant: 1 }
         }],
         ['open', 'viewer'],
-        ['focus', '#photo-image', 1.56, 680, 'out'],
+        ['focus', '#photo-image', 1.44, 680, 'out'],
         ['wait', 2400],
         // Flip in exact same pixel position: ￥4.50 same, mode changes from 代结 同行 2 人 -> 本桌 1 人
         ['sound', 'click'],
@@ -121,7 +123,7 @@ export const ep19Show: Show = {
           date: '2010-11-10 12:18',
           doc: { kind: 'receipt-noodle', title: '小票 1', variant: 1 }
         }],
-        ['focus', '#receipt-mode', 2.0, 660, 'slow'],
+        ['focus', '#receipt-mode', 1.82, 660, 'slow'],
         ['wait', 2200],
         ['reset', 540]
       ]
@@ -134,7 +136,7 @@ export const ep19Show: Show = {
         ['clock', '03:11'],
         ['move', '#draft', 460, 0.15, 0.31],
         ['click'],
-        ['focus', '#draft', 1.78, 560],
+        ['focus', '#draft', 1.62, 560],
         ['type', [
           { literal: '我给你报' },
           { spell: 'xiao', words: ['销', '失', '消'], pick: 1, hold: 340 },
@@ -145,7 +147,7 @@ export const ep19Show: Show = {
         ['reset', 500],
         ['message', { from: 'shenning', time: '03:12', text: '我找的不是面钱。能不能替我查那天，谁把两件行李并到我一张票底下了？' }],
         ['clock', '03:12'],
-        ['focus', '#chat', 1.42, 640, 'slow'],
+        ['focus', '#chat', 1.24, 640, 'slow'],
         ['wait', 2400],
         ['reset', 500]
       ]
@@ -160,7 +162,7 @@ export const ep19Show: Show = {
           doc: { kind: 'luggage-1999', title: '1999 寄存卡', carbonZoom: false }
         }],
         ['open', 'viewer'],
-        ['focus', '#photo-image', 1.46, 680, 'out'],
+        ['focus', '#photo-image', 1.36, 680, 'out'],
         ['sound', 'heartbeat'],
         ['wait', 4200],
         ['move', '#photo-image', 620, 0.84, 0.45],
@@ -178,11 +180,11 @@ export const ep19Show: Show = {
           date: '2010-11-11 03:14',
           doc: { kind: 'luggage-1999', title: '寄存卡复写联', carbonZoom: true }
         }],
-        ['focus', '#photo-image', 1.28, 760, 'slow'],
+        ['focus', '#photo-image', 1.22, 760, 'slow'],
         ['sound', 'printer'],
         ['wait', 2400],
         ['tremor', 0.45],
-        ['move', '#luggage-new-code', 880],
+        ['move', '#luggage-new-code', 880, 0.94, 0.85],
         ['wait', 3600]
       ]
     }

@@ -114,7 +114,7 @@ function ArchivalDoc({ doc }: { doc: ViewerDoc }) {
   return (
     <div id="photo-image" className="scan-doc scan-boxkey">
       <div className="bk-grid">
-        <div className="bk-item">
+        <div className="bk-item" id="box-key-item">
           <div className="bk-key-art">
             <span className="bk-tag">邮电三楼</span>
             <span className="bk-blade" />

@@ -15,22 +15,22 @@ desktop-0314 一键导出高清 MP4 成片渲染器 (Headless Chrome + OfflineAu
   npm run render -- [选项]
 
 选项:
-  --ep=<spec>          导出集数，支持单集(ep01 / s2e01)、多集逗号分隔、范围(ep05-ep08)、按季(s1 / s2 / s3 / s4)或 all（默认: ep01）
-  --aspect=<ratio>     画幅: 9:16（抖音竖屏）| 16:9（B站横屏）| both（默认: 9:16）
+  --ep=<spec>          导出集数，支持单集(ep01 / s5e04)、多集逗号分隔、范围(ep17-ep20)、按季(s1..s5)或 all（默认: ep01）
+  --aspect=<ratio>     画幅: 4:3（复古 1440×1080，默认）| 16:9（横屏 1920×1080）| 9:16（竖屏 1080×1920）| both | all
   --fps=<30|60>        帧率（默认: 30；60 为超流畅 60fps 母带）
   --crf=<0..30>        H.264 质量因子，越小越清晰（默认: 16；--lossless 时默认 12）
-  --scale=<0.25..1>    分辨率缩放（默认: 1，即原生 1080×1920 / 1920×1080；0.5 为快速草稿）
+  --scale=<0.25..1>    分辨率缩放（默认: 1，即原生 1440×1080 / 1920×1080 / 1080×1920；0.5 为快速草稿）
   --lossless           使用无损 PNG 逐帧管道（更锐利但耗时约 3x，默认高速 JPEG q96 管道）
   --duration=<sec>     仅渲染前 N 秒（用于快速试看/自动化测试，默认渲染完整 60 秒）
   --out=<dir>          输出目录（默认: outputs/videos）
   --help               显示此帮助信息
 
 示例:
-  npm run render -- --ep=ep01 --aspect=9:16
-  npm run render -- --ep=s2 --aspect=9:16 --fps=30
+  npm run render -- --ep=ep20 --aspect=4:3
+  npm run render -- --ep=s5 --aspect=4:3 --fps=30
   npm run render -- --ep=all --aspect=9:16 --fps=30
   npm run render -- --ep=s3e04 --aspect=16:9 --fps=60 --lossless
-  npm run render -- --ep=ep05,ep09 --aspect=9:16 --scale=0.5 --duration=10
+  npm run render -- --ep=ep05,ep09 --aspect=all --scale=0.5 --duration=10
 `.trim())
 }
 
@@ -94,10 +94,27 @@ export function resolveEpisodeSpecs(rawEp, catalog) {
   return resolved
 }
 
+export function resolveAspectList(rawAspect) {
+  const val = String(rawAspect || '4:3').trim().toLowerCase()
+  if (val === 'all') return ['4:3', '16:9', '9:16']
+  if (val === 'both') return ['9:16', '16:9']
+  const list = val.split(',').map(s => s.trim()).filter(Boolean)
+  if (!list.length) return ['4:3']
+  const normalized = []
+  for (const item of list) {
+    const mapped = item === 'classic' ? '4:3' : item === 'wide' ? '16:9' : item === 'tall' ? '9:16' : item
+    if (mapped !== '4:3' && mapped !== '16:9' && mapped !== '9:16') {
+      throw new Error(`无效画幅 --aspect=${item}，支持 4:3 / 16:9 / 9:16 / both / all`)
+    }
+    if (!normalized.includes(mapped)) normalized.push(mapped)
+  }
+  return normalized
+}
+
 function parseArgs(argv) {
   const opts = {
     ep: 'ep01',
-    aspect: '9:16',
+    aspect: '4:3',
     fps: 30,
     crf: null,
     scale: 1,
@@ -141,10 +158,7 @@ function parseArgs(argv) {
   }
   const epTokens = opts.ep.split(',').map(s => s.trim()).filter(Boolean)
   if (!epTokens.length) throw new Error('至少需要指定一个集数 (--ep=ep01)')
-  const aspectList = opts.aspect === 'both' ? ['9:16', '16:9'] : [opts.aspect]
-  for (const a of aspectList) {
-    if (a !== '9:16' && a !== '16:9') throw new Error(`无效画幅 --aspect=${a}，支持 9:16 / 16:9 / both`)
-  }
+  const aspectList = resolveAspectList(opts.aspect)
   return { ...opts, aspectList }
 }
 

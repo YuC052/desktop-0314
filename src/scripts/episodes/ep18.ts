@@ -40,7 +40,7 @@ export const ep18Show: Show = {
       duration: 8000,
       actions: [
         ['wait', 700],
-        ['focus', '#player', 1.86, 720, 'slow'],
+        ['focus', '#player', 1.64, 720, 'slow'],
         ['wait', 2800],
         ['sound', 'noise'],
         ['wait', 1700],
@@ -77,14 +77,16 @@ export const ep18Show: Show = {
       actions: [
         ['open', 'station'],
         ['clock', '03:10'],
-        ['focus', '#station-audio', 1.36, 640, 'out'],
+        ['stationUpdate', { audioPlayhead: 0 }],
+        ['focus', '#station-audio', 1.24, 620, 'out'],
         ['sound', 'cart'],
         ['stationUpdate', {
           audioCaption: '女声尚未开口，左右声道先后响起同一辆坏轱辘小车：三短、一长。'
         }],
-        ['wait', 2600],
+        ['stationPlayhead', 2.8, 2400],
         ['sound', 'cart'],
-        ['wait', 2800],
+        ['stationPlayhead', 3.8, 1800],
+        ['wait', 1400],
         ['reset', 540]
       ]
     },
@@ -111,20 +113,28 @@ export const ep18Show: Show = {
       actions: [
         ['stationUpdate', {
           audioSlow: true,
+          audioPlayhead: 0,
           audioSelectionStart: 0,
           audioSelectionEnd: 4,
+          audioHatchedSilence: false,
           audioCaption: '[0.5x 降速] 女孩借广播间电话：“劳驾，替我给家里捎句话……妈，到站了。”'
         }],
-        ['focus', '#station-audio', 1.44, 680, 'out'],
-        ['wait', 2600],
+        ['play', true],
+        ['focus', '#station-audio', 1.24, 620, 'out'],
+        ['stationPlayhead', 4, 2800],
+        ['play', false],
+        ['sound', 'noise'],
+        ['sound', 'heartbeat'],
         ['stationUpdate', {
+          audioPlayhead: 4,
           audioSelectionStart: 0,
           audioSelectionEnd: 8,
           audioHatchedSilence: true,
           audioCaption: '前半段仅留“妈，到站了”；后半幅 00:04—00:08 被标为环境声空段补齐。'
         }],
-        ['sound', 'heartbeat'],
-        ['wait', 3600],
+        ['wait', 520],
+        ['stationPlayhead', 8, 2800],
+        ['wait', 1500],
         ['reset', 540]
       ]
     },
@@ -135,10 +145,11 @@ export const ep18Show: Show = {
         ['clock', '03:14'],
         ['play', false],
         ['stationUpdate', {
+          audioPlayhead: 8,
           audioHatchedSilence: true,
           audioSavedLabel: '自动归档：D:\\2006_未接转存\\给家里.wav　｜　定长 00:08　｜　已播放 1 次'
         }],
-        ['focus', '#station-audio-saved', 1.56, 720, 'slow'],
+        ['focus', '#station-audio-saved', 1.44, 680, 'slow'],
         ['wait', 2100],
         ['reset', 580],
         // Psychological horror detail: Zhou Yu sees the impossible archive, pretends nothing happened,

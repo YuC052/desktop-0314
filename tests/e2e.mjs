@@ -191,10 +191,12 @@ async function setSelectValue(client, ariaLabel, value) {
   })()`)
 }
 
-async function runFullEpisode(client, epId, aspect = '16:9') {
+async function runFullEpisode(client, epId, aspect = '4:3') {
   const isTall = aspect === '9:16'
-  await setViewport(client, isTall ? 648 : 1440, isTall ? 1152 : 810)
-  await navigate(client, `${baseUrl}?ep=${epId}${isTall ? '&aspect=9:16' : ''}`)
+  const isWide = aspect === '16:9'
+  await setViewport(client, isTall ? 648 : 1440, isTall ? 1152 : isWide ? 810 : 1080)
+  const aspectQuery = aspect === '4:3' ? '' : `&aspect=${encodeURIComponent(aspect)}`
+  await navigate(client, `${baseUrl}?ep=${epId}${aspectQuery}`)
   await setSelectValue(client, '播放倍速', '4')
   await pressKey(client, 'r', 'KeyR', 82)
   await waitUntil(
@@ -208,6 +210,7 @@ async function runFullEpisode(client, epId, aspect = '16:9') {
     fault: document.querySelector('[role="alert"]')?.textContent || '',
     preflight: document.querySelector('.preflight')?.textContent || '',
     clock: document.querySelector('#clock')?.textContent || '',
+    aspect: document.querySelector('[aria-label="选择画幅"]')?.value || '',
     hasBsod: Boolean(document.querySelector('#bsod')),
     hasTitleCard: Boolean(document.querySelector('#titlecard')),
     titleText: document.querySelector('#titlecard h1')?.textContent || '',
@@ -261,13 +264,18 @@ async function run() {
       }
     })
 
-    // 1. Multi-season HUD check + Season 1 regression (EP01, EP02, EP04)
-    await setViewport(client, 1440, 810)
+    // 1. Multi-season HUD check + 4:3 default + 16:9/9:16 switcher check + Season 1 regression
+    await setViewport(client, 1440, 1080)
     await navigate(client, baseUrl)
     const initial = await client.eval(`({
       counter: document.querySelector('.counter')?.textContent,
       fault: document.querySelector('[role="alert"]')?.textContent || '',
       preflight: document.querySelector('.preflight')?.textContent || '',
+      aspect: document.querySelector('[aria-label="选择画幅"]')?.value || '',
+      filmW: document.querySelector('#film')?.offsetWidth || 0,
+      filmH: document.querySelector('#film')?.offsetHeight || 0,
+      rasterW: document.querySelector('.raster')?.offsetWidth || 0,
+      rasterH: document.querySelector('.raster')?.offsetHeight || 0,
       epCount: document.querySelectorAll('[aria-label="选择剧集"] option').length,
       seasonGroups: document.querySelectorAll('[aria-label="选择剧集"] optgroup').length,
       imagesLoaded: [...document.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0)
@@ -275,9 +283,36 @@ async function run() {
     assert.equal(initial.counter, '00:00 / 01:00')
     assert.equal(initial.fault, '')
     assert.equal(initial.preflight, '')
+    assert.equal(initial.aspect, 'classic', '默认画幅应为 4:3 (classic)')
+    assert.equal(initial.filmW, 1440, '默认 4:3 输出舞台宽应为 1440')
+    assert.equal(initial.filmH, 1080, '默认 4:3 输出舞台高应为 1080')
+    assert.equal(initial.rasterW, 1024, '默认 4:3 桌面逻辑宽应为 1024')
+    assert.equal(initial.rasterH, 768, '默认 4:3 桌面逻辑高应为 768')
     assert.equal(initial.epCount, 20, 'HUD 应提供完整五季 20 集切换列表')
     assert.equal(initial.seasonGroups, 5, 'HUD 剧集下拉框应按五季分组')
     assert.equal(initial.imagesLoaded, true)
+
+    // Verify switching 4:3 -> 16:9 -> 9:16 -> 4:3 via HUD selector
+    for (const [val, fw, fh, rw, rh] of [
+      ['wide', 1920, 1080, 1152, 648],
+      ['tall', 1080, 1920, 648, 1152],
+      ['classic', 1440, 1080, 1024, 768]
+    ]) {
+      await setSelectValue(client, '选择画幅', val)
+      await sleep(140)
+      const switched = await client.eval(`({
+        filmW: document.querySelector('#film')?.offsetWidth || 0,
+        filmH: document.querySelector('#film')?.offsetHeight || 0,
+        rasterW: document.querySelector('.raster')?.offsetWidth || 0,
+        rasterH: document.querySelector('.raster')?.offsetHeight || 0,
+        deskClass: document.querySelector('.desk')?.className || ''
+      })`)
+      assert.equal(switched.filmW, fw, `切换 ${val} 后舞台宽应为 ${fw}`)
+      assert.equal(switched.filmH, fh, `切换 ${val} 后舞台高应为 ${fh}`)
+      assert.equal(switched.rasterW, rw, `切换 ${val} 后逻辑宽应为 ${rw}`)
+      assert.equal(switched.rasterH, rh, `切换 ${val} 后逻辑高应为 ${rh}`)
+      assert.ok(switched.deskClass.includes(val), `切换 ${val} 后 .desk 应带 ${val} 类`)
+    }
 
     if (scope !== 's5') {
 
@@ -653,103 +688,278 @@ async function run() {
     assert.equal(ep16Tall.hasTitleCard, true)
     }
 
-    // 5. Season 5 full verification (EP17-EP20: Personal & Public Desktop Profiles + Character Remarks + Explorer + StationDesk)
-    await setViewport(client, 1440, 810)
+    // 5. Season 5 full verification in 4:3 default (EP17-EP20) + 16:9/9:16 switching
+    await setViewport(client, 1440, 1080)
     await navigate(client, `${baseUrl}?ep=s5e01`)
-    const ep17Init = await client.eval(`({
-      url: location.search,
-      meLabel: document.querySelector('.qq-user b')?.textContent || '',
-      buddyLabel: document.querySelector('#friend-zhouyu')?.textContent || '',
-      badge: document.querySelector('#machine-badge')?.textContent || '',
-      hasStationShortcut: Boolean(document.querySelector('#shortcut-station')),
-      hasMinesweeper: [...document.querySelectorAll('.shortcuts span')].some(s => s.textContent === '扫雷')
-    })`)
+    const ep17Init = await client.eval(`(() => {
+      const film = document.querySelector('#film').getBoundingClientRect();
+      const qq = document.querySelector('#qq').getBoundingClientRect();
+      const clock = document.querySelector('#clock').getBoundingClientRect();
+      return {
+        url: location.search,
+        aspect: document.querySelector('[aria-label="选择画幅"]')?.value || '',
+        qqTitle: document.querySelector('#qq .caption b')?.textContent || '',
+        meLabel: document.querySelector('.qq-user b')?.textContent || '',
+        buddyLabel: document.querySelector('#friend-zhouyu')?.textContent || '',
+        badge: document.querySelector('#machine-badge')?.textContent || '',
+        hasStationShortcut: Boolean(document.querySelector('#shortcut-station')),
+        hasMinesweeper: [...document.querySelectorAll('.shortcuts span')].some(s => s.textContent === '扫雷'),
+        qqUnclipped: qq.left >= film.left && qq.right <= film.right + 1 && qq.bottom <= film.bottom + 1,
+        clockUnclipped: clock.left >= film.left && clock.right <= film.right + 1 && clock.bottom <= film.bottom + 1
+      };
+    })()`)
     assert.match(ep17Init.url, /ep=ep17/, '别名 ?ep=s5e01 应自动解析为 ep17')
+    assert.equal(ep17Init.aspect, 'classic', 'EP17 默认应以 4:3 复古画幅打开')
+    assert.match(ep17Init.qqTitle, /临时登录/, 'EP17 QQ 标题栏应完整标示临时登录')
     assert.equal(ep17Init.meLabel, '许言（零点自习室）', 'EP17 QQ 顶栏应显示清晰人物备注 许言（零点自习室）')
     assert.equal(ep17Init.buddyLabel, '周宇（听雨）', 'EP17 QQ 好友备注应显示 周宇（听雨）')
     assert.match(ep17Init.badge, /东河老站公共机/, 'EP17 任务栏应自然标示东河老站公共机')
     assert.equal(ep17Init.hasStationShortcut, true)
     assert.equal(ep17Init.hasMinesweeper, true, '公共车站电脑应有扫雷等工作台痕迹')
-    if (saveShots) await client.screenshot('qa-s5-ep17-wide-desktop.png')
+    assert.equal(ep17Init.qqUnclipped, true, 'EP17 4:3 右侧 QQ 面板不应被裁切')
+    assert.equal(ep17Init.clockUnclipped, true, 'EP17 4:3 右下角时钟不应被裁切')
+    if (saveShots) {
+      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(120)
+      await client.screenshot('qa-s5-ep17-4x3-desktop.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
 
-    const ep17Wide = await runFullEpisode(client, 'ep17', '16:9')
-    assert.equal(ep17Wide.hasBsod, false)
-    assert.equal(ep17Wide.hasTitleCard, false)
-    assert.match(ep17Wide.stationText, /周宇/)
-    assert.match(ep17Wide.chatLog, /你来送谁/)
-    if (saveShots) await client.screenshot('qa-s5-ep17-wide-end.png')
+    const ep17Classic = await runFullEpisode(client, 'ep17', '4:3')
+    assert.equal(ep17Classic.hasBsod, false)
+    assert.equal(ep17Classic.hasTitleCard, false)
+    assert.match(ep17Classic.stationText, /周宇/)
+    assert.match(ep17Classic.chatLog, /你来送谁/)
+    const ep17EndBounds = await client.eval(`(() => {
+      const film = document.querySelector('#film').getBoundingClientRect();
+      const chat = document.querySelector('#chat').getBoundingClientRect();
+      const qq = document.querySelector('#qq').getBoundingClientRect();
+      const clock = document.querySelector('#clock').getBoundingClientRect();
+      return {
+        chatOk: chat.left >= film.left && chat.right <= film.right + 1,
+        qqOk: qq.right <= film.right + 1,
+        clockOk: clock.right <= film.right + 1 && clock.bottom <= film.bottom + 1
+      };
+    })()`)
+    assert.equal(ep17EndBounds.chatOk, true, 'EP17 4:3 结尾聊天框不应被裁切')
+    assert.equal(ep17EndBounds.qqOk, true, 'EP17 4:3 结尾右侧 QQ 不应被裁切')
+    assert.equal(ep17EndBounds.clockOk, true, 'EP17 4:3 结尾时钟不应被裁切')
+    if (saveShots) {
+      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(120)
+      await client.screenshot('qa-s5-ep17-4x3-end.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
+    await runFullEpisode(client, 'ep17', '16:9')
     await runFullEpisode(client, 'ep17', '9:16')
 
-    const ep18Wide = await runFullEpisode(client, 'ep18', '16:9')
-    assert.equal(ep18Wide.hasBsod, false)
-    assert.equal(ep18Wide.hasTitleCard, false)
-    assert.match(ep18Wide.stationText, /定长 00:08/)
-    if (saveShots) await client.screenshot('qa-s5-ep18-wide-audio.png')
-
-    await setViewport(client, 1440, 810)
-    await navigate(client, `${baseUrl}?ep=ep19`)
-    const ep19Init = await client.eval(`({
-      badge: document.querySelector('#machine-badge')?.textContent || '',
-      meLabel: document.querySelector('.qq-user b')?.textContent || '',
-      hasSuheFolder: Boolean(document.querySelector('#shortcut-suhe-folder')),
-      has01Folder: Boolean(document.querySelector('#shortcut-xy-01'))
+    // EP18 4:3: verify 00:04 splice synchronization (ruler + playhead + hatched second half + caption)
+    await setViewport(client, 1440, 1080)
+    await navigate(client, `${baseUrl}?ep=ep18`)
+    await setSelectValue(client, '播放倍速', '4')
+    await setSelectValue(client, '选择幕', '4')
+    await sleep(140)
+    await pressKey(client, ' ', 'Space', 32)
+    await waitUntil(
+      client,
+      `Boolean(document.querySelector('#station-wave-select .st-hatched')) && (document.querySelector('#station-audio-caption')?.textContent || '').includes('00:04—00:08')`,
+      8000,
+      'EP18 4s splice sync'
+    )
+    await sleep(180)
+    await pressKey(client, ' ', 'Space', 32)
+    const ep18Splice = await client.eval(`({
+      rulerText: document.querySelector('#station-audio-ruler')?.textContent || '',
+      timeText: document.querySelector('#station-audio-time')?.textContent || '',
+      caption: document.querySelector('#station-audio-caption')?.textContent || '',
+      hasPlayhead: Boolean(document.querySelector('#station-playhead')),
+      hasHatched: Boolean(document.querySelector('#station-wave-select .st-hatched'))
     })`)
+    assert.match(ep18Splice.rulerText, /00:00.*00:04.*00:08/, 'EP18 音频标尺应标明 00:00 / 00:04 / 00:08')
+    assert.match(ep18Splice.timeText, /当前：00:0[4-8]/, 'EP18 进度读数应同步走到 00:04 以后')
+    assert.match(ep18Splice.caption, /00:04—00:08/, 'EP18 字幕应同步标注后半幅补齐')
+    assert.equal(ep18Splice.hasPlayhead, true)
+    assert.equal(ep18Splice.hasHatched, true)
+    if (saveShots) {
+      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(120)
+      await client.screenshot('qa-s5-ep18-4x3-splice4s.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
+
+    const ep18Classic = await runFullEpisode(client, 'ep18', '4:3')
+    assert.equal(ep18Classic.hasBsod, false)
+    assert.equal(ep18Classic.hasTitleCard, false)
+    assert.match(ep18Classic.stationText, /定长 00:08/)
+    if (saveShots) {
+      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(120)
+      await client.screenshot('qa-s5-ep18-4x3-end.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
+    await runFullEpisode(client, 'ep18', '16:9')
+
+    // EP19 4:3: numbered folders + "苏禾的东西" + open Foxmail + QQ "周宇（听雨）" simultaneously readable
+    await setViewport(client, 1440, 1080)
+    await navigate(client, `${baseUrl}?ep=ep19`)
+    const ep19Init = await client.eval(`(() => {
+      const film = document.querySelector('#film').getBoundingClientRect();
+      const f01 = document.querySelector('#shortcut-xy-01')?.getBoundingClientRect();
+      const fSuhe = document.querySelector('#shortcut-suhe-folder')?.getBoundingClientRect();
+      const mail = document.querySelector('#mail')?.getBoundingClientRect();
+      const zhouyu = document.querySelector('#friend-zhouyu')?.getBoundingClientRect();
+      const clock = document.querySelector('#clock')?.getBoundingClientRect();
+      return {
+        badge: document.querySelector('#machine-badge')?.textContent || '',
+        meLabel: document.querySelector('.qq-user b')?.textContent || '',
+        zhouyuText: document.querySelector('#friend-zhouyu')?.textContent || '',
+        foldersClearOfMail: Boolean(f01 && fSuhe && mail && f01.right <= mail.left && fSuhe.right <= mail.left),
+        mailClearOfQQ: Boolean(mail && zhouyu && mail.right <= zhouyu.left),
+        allInFilm: Boolean(f01 && fSuhe && mail && zhouyu && clock &&
+          f01.left >= film.left && zhouyu.right <= film.right + 1 && clock.right <= film.right + 1 && clock.bottom <= film.bottom + 1)
+      };
+    })()`)
     assert.match(ep19Init.badge, /许言的笔记本/, 'EP19 应为许言个人笔记本')
     assert.equal(ep19Init.meLabel, '许言（零点自习室）')
-    assert.equal(ep19Init.has01Folder, true)
-    assert.equal(ep19Init.hasSuheFolder, true, '许言桌面应保留唯一未编号的 苏禾的东西')
-    if (saveShots) await client.screenshot('qa-s5-ep19-wide-xuyan.png')
+    assert.equal(ep19Init.zhouyuText, '周宇（听雨）')
+    assert.equal(ep19Init.foldersClearOfMail, true, 'EP19 4:3 许言编号文件夹与「苏禾的东西」不应被邮件窗口遮挡')
+    assert.equal(ep19Init.mailClearOfQQ, true, 'EP19 4:3 打开邮件后右侧 QQ「周宇（听雨）」不应被遮挡')
+    assert.equal(ep19Init.allInFilm, true, 'EP19 4:3 文件夹、邮件、QQ 与时钟应全部落在画幅内')
+    if (saveShots) {
+      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(120)
+      await client.screenshot('qa-s5-ep19-4x3-mail-qq.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
 
-    const ep19Wide = await runFullEpisode(client, 'ep19', '16:9')
-    assert.equal(ep19Wide.hasBsod, false)
-    assert.equal(ep19Wide.hasTitleCard, false)
-    assert.match(ep19Wide.viewerText, /2010-1111-0314/)
-    if (saveShots) await client.screenshot('qa-s5-ep19-wide-end.png')
+    const ep19Classic = await runFullEpisode(client, 'ep19', '4:3')
+    assert.equal(ep19Classic.hasBsod, false)
+    assert.equal(ep19Classic.hasTitleCard, false)
+    assert.match(ep19Classic.viewerText, /2010-1111-0314/)
+    if (saveShots) {
+      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(120)
+      await client.screenshot('qa-s5-ep19-4x3-end.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
 
-    await setViewport(client, 1440, 810)
+    // EP20 4:3: Zhou Yu rainy desktop + "林默发来的" + Scene 3 key push-in/pullback + generous final QQ reading time
+    await setViewport(client, 1440, 1080)
     await navigate(client, `${baseUrl}?ep=s5e04`)
-    const ep20Init = await client.eval(`({
-      url: location.search,
-      badge: document.querySelector('#machine-badge')?.textContent || '',
-      meLabel: document.querySelector('.qq-user b')?.textContent || '',
-      hasLinmoFolder: Boolean(document.querySelector('#shortcut-linmo-folder')),
-      firstGroupText: document.querySelector('.buddy-list .group')?.textContent || ''
-    })`)
+    const ep20Init = await client.eval(`(() => {
+      const film = document.querySelector('#film').getBoundingClientRect();
+      const lm = document.querySelector('#shortcut-linmo-folder')?.getBoundingClientRect();
+      const qq = document.querySelector('#qq')?.getBoundingClientRect();
+      const clock = document.querySelector('#clock')?.getBoundingClientRect();
+      return {
+        url: location.search,
+        badge: document.querySelector('#machine-badge')?.textContent || '',
+        meLabel: document.querySelector('.qq-user b')?.textContent || '',
+        hasLinmoFolder: Boolean(lm),
+        firstGroupText: document.querySelector('.buddy-list .group')?.textContent || '',
+        allVisible: Boolean(lm && qq && clock && lm.left >= film.left && qq.right <= film.right + 1 && clock.right <= film.right + 1)
+      };
+    })()`)
     assert.match(ep20Init.url, /ep=ep20/, '别名 ?ep=s5e04 应自动解析为 ep20')
     assert.match(ep20Init.badge, /周宇的电脑/, 'EP20 应为周宇个人电脑')
     assert.equal(ep20Init.meLabel, '周宇（听雨）')
     assert.equal(ep20Init.hasLinmoFolder, true, '周宇桌面应显示 林默发来的 文件夹')
     assert.match(ep20Init.firstGroupText, /\/4\]/, '周宇高中同学分组应显示幽灵计数 [1/4]（可见3人+已删1人）')
-    if (saveShots) await client.screenshot('qa-s5-ep20-wide-zhouyu.png')
+    assert.equal(ep20Init.allVisible, true, 'EP20 4:3 林默发来的、右侧 QQ 与时钟均应完整可见')
+    if (saveShots) {
+      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(120)
+      await client.screenshot('qa-s5-ep20-4x3-desktop.png')
+      await pressKey(client, 'h', 'KeyH', 72)
 
-    const ep20Wide = await runFullEpisode(client, 'ep20', '16:9')
-    assert.equal(ep20Wide.hasBsod, false)
-    assert.equal(ep20Wide.hasTitleCard, false)
-    assert.match(ep20Wide.stationText, /异地保管/)
-    assert.match(ep20Wide.chatLog, /不听我给我妈打电话/)
-    if (saveShots) await client.screenshot('qa-s5-ep20-wide-end.png')
+      // Capture Scene 3 key push-in ("邮电三楼") and pullback
+      await setSelectValue(client, '播放倍速', '4')
+      await setSelectValue(client, '选择幕', '2')
+      await sleep(140)
+      await pressKey(client, 'h', 'KeyH', 72)
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(
+        client,
+        `Boolean(document.querySelector('#box-key-item')) && (document.querySelector('.world')?.style.transform || '').includes('scale(1.9')`,
+        8000,
+        'EP20 key zoom'
+      )
+      await sleep(220)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s5-ep20-4x3-key-zoom.png')
+      await pressKey(client, ' ', 'Space', 32)
+      await waitUntil(
+        client,
+        `(document.querySelector('.world')?.style.transform || '').includes('scale(1)')`,
+        8000,
+        'EP20 key pullback'
+      )
+      await sleep(140)
+      await pressKey(client, ' ', 'Space', 32)
+      await client.screenshot('qa-s5-ep20-4x3-key-pullback.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
 
+    const ep20Classic = await runFullEpisode(client, 'ep20', '4:3')
+    assert.equal(ep20Classic.hasBsod, false)
+    assert.equal(ep20Classic.hasTitleCard, false)
+    assert.match(ep20Classic.stationText, /异地保管/)
+    assert.match(ep20Classic.chatLog, /不听我给我妈打电话/)
+    const ep20EndBounds = await client.eval(`(() => {
+      const film = document.querySelector('#film').getBoundingClientRect();
+      const chat = document.querySelector('#chat').getBoundingClientRect();
+      const qq = document.querySelector('#qq').getBoundingClientRect();
+      const clock = document.querySelector('#clock').getBoundingClientRect();
+      return {
+        chatOk: chat.left >= film.left && chat.right <= film.right + 1,
+        qqOk: qq.right <= film.right + 1,
+        clockOk: clock.right <= film.right + 1 && clock.bottom <= film.bottom + 1
+      };
+    })()`)
+    assert.equal(ep20EndBounds.chatOk, true, 'EP20 4:3 结尾聊天框不应被裁切')
+    assert.equal(ep20EndBounds.qqOk, true, 'EP20 4:3 结尾右侧 QQ 不应被裁切')
+    assert.equal(ep20EndBounds.clockOk, true, 'EP20 4:3 结尾时钟不应被裁切')
+    if (saveShots) {
+      await pressKey(client, 'h', 'KeyH', 72)
+      await sleep(120)
+      await client.screenshot('qa-s5-ep20-4x3-end.png')
+      await pressKey(client, 'h', 'KeyH', 72)
+    }
+
+    await runFullEpisode(client, 'ep20', '16:9')
     const ep20Tall = await runFullEpisode(client, 'ep20', '9:16')
     assert.equal(ep20Tall.hasBsod, false)
     assert.match(ep20Tall.chatLog, /不听我给我妈打电话/)
 
-    // 6. Standalone file:// HTML smoke check across all 5 seasons (EP01 -> EP05 -> EP09 -> EP13 -> EP17 -> EP19 -> EP20)
+    // 6. Standalone file:// HTML smoke check in 4:3 default + 16:9/9:16 switching across all 5 seasons
     const previewFile = resolve(root, 'outputs/0314-Preview.html')
     assert.ok(existsSync(previewFile), 'outputs/0314-Preview.html 不存在，请先运行 npm run build:all')
-    await setViewport(client, 1440, 810)
+    await setViewport(client, 1440, 1080)
     await navigate(client, pathToFileURL(previewFile).href)
     const standaloneEp01 = await client.eval(`({
       counter: document.querySelector('.counter')?.textContent,
+      aspect: document.querySelector('[aria-label="选择画幅"]')?.value || '',
+      filmW: document.querySelector('#film')?.offsetWidth || 0,
+      filmH: document.querySelector('#film')?.offsetHeight || 0,
       epCount: document.querySelectorAll('[aria-label="选择剧集"] option').length,
       imagesOk: [...document.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0),
       fault: document.querySelector('[role="alert"]')?.textContent || ''
     })`)
     assert.equal(standaloneEp01.counter, '00:00 / 01:00')
+    assert.equal(standaloneEp01.aspect, 'classic', '离线单页默认画幅应为 4:3')
+    assert.equal(standaloneEp01.filmW, 1440)
+    assert.equal(standaloneEp01.filmH, 1080)
     assert.equal(standaloneEp01.epCount, 20)
     assert.equal(standaloneEp01.imagesOk, true)
     assert.equal(standaloneEp01.fault, '')
 
-    for (const target of ['ep05', 'ep09', 'ep13', 'ep17', 'ep19', 'ep20']) {
+    for (const nextAspect of ['wide', 'tall', 'classic']) {
+      await setSelectValue(client, '选择画幅', nextAspect)
+      await sleep(120)
+      assert.equal(await client.eval(`document.querySelector('.desk')?.classList.contains('${nextAspect}')`), true)
+    }
+
+    for (const target of ['ep05', 'ep09', 'ep13', 'ep17', 'ep18', 'ep19', 'ep20']) {
       await setSelectValue(client, '选择剧集', target)
       await sleep(220)
       const check = await client.eval(`({
@@ -762,7 +972,7 @@ async function run() {
 
     assert.deepEqual(errors, [], `检测到页面控制台或运行时错误:\n${errors.join('\n')}`)
     console.log(
-      `E2E PASS: All 5 Seasons (scope=${scope}, EP01-EP20 × 16:9/9:16 + Personal/Public Desktop Profiles + Explorer + StationDesk + standalone file:// OK), 0 console/page errors.`
+      `E2E PASS: All 5 Seasons (scope=${scope}, default 4:3 1024x768/1440x1080 + 16:9/9:16 switching + S5 framing/playhead/key-zoom + standalone file:// OK), 0 console/page errors.`
     )
   } finally {
     client?.close()

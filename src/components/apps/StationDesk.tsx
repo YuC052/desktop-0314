@@ -2,9 +2,21 @@ import { useStage } from '../context'
 import { Icon } from '../xp/Icon'
 import { XPWindow } from '../xp/Window'
 
-const WAVE_L = [18, 26, 22, 34, 48, 30, 24, 58, 20, 62, 22, 66, 18, 72, 70, 56, 44, 38, 42, 30, 26, 20, 16, 14, 12, 10, 10, 12, 10, 9, 10, 11]
-const WAVE_R = [14, 18, 16, 24, 36, 22, 18, 60, 18, 64, 18, 68, 16, 74, 68, 52, 34, 28, 30, 18, 12, 8, 6, 5, 5, 4, 4, 5, 4, 4, 5, 4]
+const WAVE_L = [18, 26, 22, 34, 48, 30, 24, 58, 20, 62, 22, 66, 18, 72, 70, 56, 16, 14, 17, 15, 16, 14, 15, 16, 14, 15, 16, 14, 15, 14, 15, 14]
+const WAVE_R = [14, 18, 16, 24, 36, 22, 18, 60, 18, 64, 18, 68, 16, 74, 68, 52, 14, 13, 15, 14, 14, 13, 15, 13, 14, 13, 14, 13, 14, 13, 14, 13]
 const NODES = ['01 邮电', '02 二中', '03 星河', '04 电台', '05 医院', '06 车站', '07 省城']
+const RULER_TICKS = [
+  { sec: 0, label: '00:00', pct: 0 },
+  { sec: 2, label: '00:02', pct: 25 },
+  { sec: 4, label: '00:04', pct: 50, splice: true },
+  { sec: 6, label: '00:06', pct: 75 },
+  { sec: 8, label: '00:08', pct: 100 }
+]
+
+function formatSec(sec: number): string {
+  const clamped = Math.max(0, Math.min(8, sec))
+  return `00:0${clamped.toFixed(1)}`
+}
 
 export function StationDesk() {
   const { s, store, d } = useStage()
@@ -112,46 +124,78 @@ export function StationDesk() {
         </div>
       )}
 
-      {mode === 'audio' && (
+      {mode === 'audio' && (() => {
+        const playhead = Math.max(0, Math.min(8, st.audioPlayhead ?? 0))
+        const playPct = (playhead / 8) * 100
+        const selStart = st.audioSelectionStart ?? 0
+        const selEnd = st.audioSelectionEnd ?? 8
+        const showHatched = Boolean(st.audioHatchedSilence)
+        return (
         <div className="st-body st-audio-bg" id="station-audio">
           <div className="st-audio-bar">
             <span><b>双声道核对</b>{st.audioSlow ? ' · 0.5x 降速播放中' : ' · 1.0x 原速'}</span>
-            <span className="st-audio-time">标尺：00:00 — 00:08</span>
+            <span className="st-audio-time" id="station-audio-time">
+              当前：{formatSec(playhead)} / 00:08.0　｜　标尺：00:00 — 00:08
+            </span>
+          </div>
+          <div className="st-ruler" id="station-audio-ruler">
+            {RULER_TICKS.map(tick => (
+              <span
+                key={tick.sec}
+                className={'st-tick' + (tick.splice ? ' splice' : '') + (tick.pct === 0 ? ' first' : tick.pct === 100 ? ' last' : '')}
+                style={{ left: `${tick.pct}%` }}
+              >
+                <span>{tick.label}</span><i />
+              </span>
+            ))}
+            <span className="st-ruler-head" style={{ left: `${playPct}%` }} aria-hidden="true" />
           </div>
           <div className="st-tracks">
             <div className="st-track">
-              <div className="st-track-label">L 左声道：{st.leftTrack}</div>
+              <div className="st-track-label">L 左声道：{(st.leftTrack ?? '').replace(/^L:\s*/i, '')}</div>
               <div className="st-wave">
-                {WAVE_L.map((h, i) => (
-                  <i key={i} className={i >= 7 && i <= 14 ? 'cart-mark' : ''} style={{ height: `${h}%` }} />
-                ))}
+                {WAVE_L.map((h, i) => {
+                  const isTail = i >= 16
+                  const cls = isTail
+                    ? (showHatched ? 'tail-filled' : 'tail-empty')
+                    : (i >= 7 && i <= 14 ? 'cart-mark' : '')
+                  return <i key={i} className={cls} style={{ height: `${isTail && !showHatched ? 7 : h}%` }} />
+                })}
                 <div
                   id="station-wave-select"
-                  className="st-sel"
+                  className={'st-sel' + (showHatched ? ' extended' : '')}
                   style={{
-                    left: `${((st.audioSelectionStart ?? 0) / 8) * 100}%`,
-                    width: `${(((st.audioSelectionEnd ?? 8) - (st.audioSelectionStart ?? 0)) / 8) * 100}%`
+                    left: `${(selStart / 8) * 100}%`,
+                    width: `${((selEnd - selStart) / 8) * 100}%`
                   }}
                 >
-                  {st.audioHatchedSilence && <div className="st-hatched">环境声 / 空段补齐</div>}
+                  {showHatched && <div className="st-hatched">00:04—00:08 环境声 / 空段补齐</div>}
                 </div>
+                <div className={'st-splice-line' + (showHatched ? ' active' : '')} aria-hidden="true" />
+                <div id="station-playhead" className="st-playhead" style={{ left: `${playPct}%` }} aria-hidden="true" />
               </div>
             </div>
             <div className="st-track">
-              <div className="st-track-label">R 右声道：{st.rightTrack}</div>
+              <div className="st-track-label">R 右声道：{(st.rightTrack ?? '').replace(/^R:\s*/i, '')}</div>
               <div className="st-wave right">
-                {WAVE_R.map((h, i) => (
-                  <i key={i} className={i >= 7 && i <= 14 ? 'cart-mark' : ''} style={{ height: `${h}%` }} />
-                ))}
+                {WAVE_R.map((h, i) => {
+                  const isTail = i >= 16
+                  const cls = isTail
+                    ? (showHatched ? 'tail-filled' : 'tail-empty')
+                    : (i >= 7 && i <= 14 ? 'cart-mark' : '')
+                  return <i key={i} className={cls} style={{ height: `${isTail && !showHatched ? 7 : h}%` }} />
+                })}
                 <div
-                  className="st-sel"
+                  className={'st-sel' + (showHatched ? ' extended' : '')}
                   style={{
-                    left: `${((st.audioSelectionStart ?? 0) / 8) * 100}%`,
-                    width: `${(((st.audioSelectionEnd ?? 8) - (st.audioSelectionStart ?? 0)) / 8) * 100}%`
+                    left: `${(selStart / 8) * 100}%`,
+                    width: `${((selEnd - selStart) / 8) * 100}%`
                   }}
                 >
-                  {st.audioHatchedSilence && <div className="st-hatched" />}
+                  {showHatched && <div className="st-hatched">已自动补齐至定长 00:08</div>}
                 </div>
+                <div className={'st-splice-line' + (showHatched ? ' active' : '')} aria-hidden="true" />
+                <div className="st-playhead" style={{ left: `${playPct}%` }} aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -170,7 +214,8 @@ export function StationDesk() {
             </div>
           )}
         </div>
-      )}
+        )
+      })()}
 
       {mode === 'consign' && (
         <div className="st-body" id="station-consign">

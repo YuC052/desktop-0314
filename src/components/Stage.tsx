@@ -97,7 +97,11 @@ function Control({clean,episodes,episodeId,onEpisodeChange,onAspectChange}:Omit<
       </select>}
       <select aria-label="选择幕" value={snap.scene} onChange={e=>{d.seek(+e.target.value);e.target.blur()}}>
         {d.show.scenes.map((a,i)=><option key={a.title} value={i}>{'0'+(i+1)}　{a.title}</option>)}</select>
-      <button title="切换画幅并重置本幕" onClick={()=>{const next=s.aspect==='wide'?'tall':'wide';d.aspect(next);onAspectChange?.(next)}}>{s.aspect==='wide'?'16:9':'9:16'}</button>
+      <select aria-label="选择画幅" title="切换画幅并重置本幕" value={s.aspect} onChange={e=>{const next=e.target.value as Aspect;d.aspect(next);onAspectChange?.(next);e.target.blur()}}>
+        <option value="classic">4:3</option>
+        <option value="wide">16:9</option>
+        <option value="tall">9:16</option>
+      </select>
       <button onClick={()=>setSettings(!settings)}>滤镜 ▾</button>
       <button title="切换声音" onClick={()=>{d.audio.mute(!muted);setMuted(!muted)}}>{muted?'已静音':'声音'}</button>
       <button onClick={fullscreen} title="全屏 (F)">全屏</button>
